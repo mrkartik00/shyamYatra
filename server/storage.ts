@@ -1,37 +1,431 @@
-import { type User, type InsertUser } from "@shared/schema";
+import { 
+  type Bus, type InsertBus,
+  type Hotel, type InsertHotel,
+  type BusBooking, type InsertBusBooking,
+  type HotelBooking, type InsertHotelBooking,
+  type TempleInfo, type InsertTempleInfo,
+  type Festival, type InsertFestival,
+  type DarshanTiming, type InsertDarshanTiming,
+  type AartiSchedule, type InsertAartiSchedule
+} from "@shared/schema";
 import { randomUUID } from "crypto";
 
-// modify the interface with any CRUD methods
-// you might need
-
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  // Buses
+  getAllBuses(): Promise<Bus[]>;
+  getBusById(id: string): Promise<Bus | undefined>;
+  searchBuses(from: string, to: string, date: string): Promise<Bus[]>;
+  createBus(bus: InsertBus): Promise<Bus>;
+  updateBusSeats(id: string, seatsBooked: number): Promise<Bus | undefined>;
+
+  // Hotels
+  getAllHotels(): Promise<Hotel[]>;
+  getHotelById(id: string): Promise<Hotel | undefined>;
+  searchHotels(checkIn: string, checkOut: string): Promise<Hotel[]>;
+  createHotel(hotel: InsertHotel): Promise<Hotel>;
+  updateHotelRooms(id: string, roomsBooked: number): Promise<Hotel | undefined>;
+
+  // Bus Bookings
+  getAllBusBookings(): Promise<BusBooking[]>;
+  getBusBookingById(id: string): Promise<BusBooking | undefined>;
+  createBusBooking(booking: InsertBusBooking): Promise<BusBooking>;
+
+  // Hotel Bookings
+  getAllHotelBookings(): Promise<HotelBooking[]>;
+  getHotelBookingById(id: string): Promise<HotelBooking | undefined>;
+  createHotelBooking(booking: InsertHotelBooking): Promise<HotelBooking>;
+
+  // Temple Information
+  getAllTempleInfo(): Promise<TempleInfo[]>;
+  getTempleInfoByCategory(category: string): Promise<TempleInfo[]>;
+  createTempleInfo(info: InsertTempleInfo): Promise<TempleInfo>;
+
+  // Festivals
+  getAllFestivals(): Promise<Festival[]>;
+  getUpcomingFestivals(): Promise<Festival[]>;
+  createFestival(festival: InsertFestival): Promise<Festival>;
+
+  // Darshan Timings
+  getAllDarshanTimings(): Promise<DarshanTiming[]>;
+  createDarshanTiming(timing: InsertDarshanTiming): Promise<DarshanTiming>;
+
+  // Aarti Schedule
+  getAllAartiSchedule(): Promise<AartiSchedule[]>;
+  createAartiSchedule(schedule: InsertAartiSchedule): Promise<AartiSchedule>;
 }
 
 export class MemStorage implements IStorage {
-  private users: Map<string, User>;
+  private buses: Map<string, Bus>;
+  private hotels: Map<string, Hotel>;
+  private busBookings: Map<string, BusBooking>;
+  private hotelBookings: Map<string, HotelBooking>;
+  private templeInfo: Map<string, TempleInfo>;
+  private festivals: Map<string, Festival>;
+  private darshanTimings: Map<string, DarshanTiming>;
+  private aartiSchedule: Map<string, AartiSchedule>;
 
   constructor() {
-    this.users = new Map();
+    this.buses = new Map();
+    this.hotels = new Map();
+    this.busBookings = new Map();
+    this.hotelBookings = new Map();
+    this.templeInfo = new Map();
+    this.festivals = new Map();
+    this.darshanTimings = new Map();
+    this.aartiSchedule = new Map();
+    
+    this.seedData();
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+  private seedData() {
+    // Seed Buses
+    const sampleBuses: InsertBus[] = [
+      {
+        operatorName: "Shyam Travels",
+        busType: "AC Sleeper",
+        fromCity: "Delhi",
+        toCity: "Khatu",
+        departureTime: "10:00 PM",
+        arrivalTime: "6:00 AM",
+        duration: "8h",
+        fare: 1200,
+        totalSeats: 40,
+        availableSeats: 15,
+        amenities: ["WiFi", "TV", "Blanket", "Water"],
+        rating: 4
+      },
+      {
+        operatorName: "Royal Roadways",
+        busType: "AC Seater",
+        fromCity: "Delhi",
+        toCity: "Khatu",
+        departureTime: "11:30 PM",
+        arrivalTime: "7:30 AM",
+        duration: "8h",
+        fare: 900,
+        totalSeats: 50,
+        availableSeats: 25,
+        amenities: ["WiFi", "Charging Point"],
+        rating: 4
+      },
+      {
+        operatorName: "Shyam Express",
+        busType: "Volvo AC",
+        fromCity: "Jaipur",
+        toCity: "Khatu",
+        departureTime: "6:00 AM",
+        arrivalTime: "9:30 AM",
+        duration: "3.5h",
+        fare: 600,
+        totalSeats: 45,
+        availableSeats: 20,
+        amenities: ["WiFi", "TV", "Snacks"],
+        rating: 5
+      }
+    ];
+    sampleBuses.forEach(bus => this.createBus(bus));
+
+    // Seed Hotels
+    const sampleHotels: InsertHotel[] = [
+      {
+        name: "Shyam Palace Hotel",
+        location: "Near Temple Gate",
+        distanceFromTemple: "0.5 km",
+        rating: 5,
+        pricePerNight: 2500,
+        roomTypes: ["Deluxe", "Suite", "Family"],
+        amenities: ["Free WiFi", "Restaurant", "Parking", "AC"],
+        images: ["hotel1.jpg"],
+        description: "Luxurious hotel with temple view and modern amenities",
+        totalRooms: 50,
+        availableRooms: 12
+      },
+      {
+        name: "Devotee's Rest Inn",
+        location: "Main Market Road",
+        distanceFromTemple: "1.2 km",
+        rating: 4,
+        pricePerNight: 1800,
+        roomTypes: ["Standard", "Deluxe"],
+        amenities: ["Free WiFi", "Parking", "AC", "Hot Water"],
+        images: ["hotel2.jpg"],
+        description: "Comfortable accommodation for pilgrims at affordable rates",
+        totalRooms: 30,
+        availableRooms: 8
+      },
+      {
+        name: "Temple View Lodge",
+        location: "Opposite Temple",
+        distanceFromTemple: "0.2 km",
+        rating: 4,
+        pricePerNight: 2200,
+        roomTypes: ["Deluxe", "Family"],
+        amenities: ["Free WiFi", "Restaurant", "AC", "Room Service"],
+        images: ["hotel3.jpg"],
+        description: "Perfect location for early morning darshan",
+        totalRooms: 25,
+        availableRooms: 5
+      }
+    ];
+    sampleHotels.forEach(hotel => this.createHotel(hotel));
+
+    // Seed Festivals
+    const sampleFestivals: InsertFestival[] = [
+      {
+        name: "Shyam Baba Mela",
+        date: "March 15, 2024",
+        description: "The grand annual fair celebrating Khatu Shyam Ji",
+        significance: "Thousands of devotees gather for this auspicious celebration",
+        isUpcoming: true
+      },
+      {
+        name: "Janmashtami",
+        date: "August 26, 2024",
+        description: "Birth celebration of Lord Krishna",
+        significance: "Special aarti and bhajan programs organized",
+        isUpcoming: true
+      },
+      {
+        name: "Diwali Celebration",
+        date: "November 1, 2024",
+        description: "Festival of lights celebrated with grandeur",
+        significance: "Temple decorated with thousands of diyas",
+        isUpcoming: true
+      }
+    ];
+    sampleFestivals.forEach(festival => this.createFestival(festival));
+
+    // Seed Temple Info
+    const sampleTempleInfo: InsertTempleInfo[] = [
+      {
+        title: "Temple History",
+        content: "Khatu Shyam Ji Mandir is dedicated to Barbarika, the grandson of Bhima from the Mahabharata. The temple holds immense religious significance for devotees across India.",
+        category: "history",
+        order: 1
+      },
+      {
+        title: "Dress Code",
+        content: "Traditional and modest clothing is recommended. Please cover your head while entering the main temple.",
+        category: "guidelines",
+        order: 1
+      },
+      {
+        title: "Photography Rules",
+        content: "Photography is allowed in designated areas. Please avoid using flash inside the main sanctum.",
+        category: "guidelines",
+        order: 2
+      }
+    ];
+    sampleTempleInfo.forEach(info => this.createTempleInfo(info));
+
+    // Seed Darshan Timings
+    const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+    days.forEach((day, index) => {
+      this.createDarshanTiming({
+        day,
+        morningOpen: "5:30 AM",
+        morningClose: "12:00 PM",
+        eveningOpen: "4:00 PM",
+        eveningClose: "9:00 PM",
+        specialNotes: day === "Sunday" ? "Extended hours on festivals" : null
+      });
+    });
+
+    // Seed Aarti Schedule
+    const sampleAarti: InsertAartiSchedule[] = [
+      {
+        name: "Mangala Aarti",
+        time: "5:30 AM",
+        description: "Early morning aarti to wake the deity",
+        order: 1
+      },
+      {
+        name: "Sandhya Aarti",
+        time: "7:00 PM",
+        description: "Evening aarti with bhajan and prayers",
+        order: 2
+      },
+      {
+        name: "Shayan Aarti",
+        time: "9:00 PM",
+        description: "Night aarti before closing",
+        order: 3
+      }
+    ];
+    sampleAarti.forEach(aarti => this.createAartiSchedule(aarti));
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
+  // Buses
+  async getAllBuses(): Promise<Bus[]> {
+    return Array.from(this.buses.values());
+  }
+
+  async getBusById(id: string): Promise<Bus | undefined> {
+    return this.buses.get(id);
+  }
+
+  async searchBuses(from: string, to: string, date: string): Promise<Bus[]> {
+    return Array.from(this.buses.values()).filter(
+      bus => bus.fromCity.toLowerCase().includes(from.toLowerCase()) &&
+             bus.toCity.toLowerCase().includes(to.toLowerCase())
     );
   }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
+  async createBus(insertBus: InsertBus): Promise<Bus> {
     const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+    const bus: Bus = { ...insertBus, id };
+    this.buses.set(id, bus);
+    return bus;
+  }
+
+  async updateBusSeats(id: string, seatsBooked: number): Promise<Bus | undefined> {
+    const bus = this.buses.get(id);
+    if (bus) {
+      bus.availableSeats = Math.max(0, bus.availableSeats - seatsBooked);
+      this.buses.set(id, bus);
+      return bus;
+    }
+    return undefined;
+  }
+
+  // Hotels
+  async getAllHotels(): Promise<Hotel[]> {
+    return Array.from(this.hotels.values());
+  }
+
+  async getHotelById(id: string): Promise<Hotel | undefined> {
+    return this.hotels.get(id);
+  }
+
+  async searchHotels(checkIn: string, checkOut: string): Promise<Hotel[]> {
+    return Array.from(this.hotels.values()).filter(hotel => hotel.availableRooms > 0);
+  }
+
+  async createHotel(insertHotel: InsertHotel): Promise<Hotel> {
+    const id = randomUUID();
+    const hotel: Hotel = { ...insertHotel, id };
+    this.hotels.set(id, hotel);
+    return hotel;
+  }
+
+  async updateHotelRooms(id: string, roomsBooked: number): Promise<Hotel | undefined> {
+    const hotel = this.hotels.get(id);
+    if (hotel) {
+      hotel.availableRooms = Math.max(0, hotel.availableRooms - roomsBooked);
+      this.hotels.set(id, hotel);
+      return hotel;
+    }
+    return undefined;
+  }
+
+  // Bus Bookings
+  async getAllBusBookings(): Promise<BusBooking[]> {
+    return Array.from(this.busBookings.values());
+  }
+
+  async getBusBookingById(id: string): Promise<BusBooking | undefined> {
+    return this.busBookings.get(id);
+  }
+
+  async createBusBooking(insertBooking: InsertBusBooking): Promise<BusBooking> {
+    const id = randomUUID();
+    const bookingReference = `BSB${Date.now().toString().slice(-6)}`;
+    const booking: BusBooking = { 
+      ...insertBooking, 
+      id,
+      bookingDate: new Date(),
+      bookingReference
+    };
+    this.busBookings.set(id, booking);
+    
+    // Update bus seats
+    await this.updateBusSeats(insertBooking.busId, insertBooking.numberOfSeats);
+    
+    return booking;
+  }
+
+  // Hotel Bookings
+  async getAllHotelBookings(): Promise<HotelBooking[]> {
+    return Array.from(this.hotelBookings.values());
+  }
+
+  async getHotelBookingById(id: string): Promise<HotelBooking | undefined> {
+    return this.hotelBookings.get(id);
+  }
+
+  async createHotelBooking(insertBooking: InsertHotelBooking): Promise<HotelBooking> {
+    const id = randomUUID();
+    const bookingReference = `HTL${Date.now().toString().slice(-6)}`;
+    const booking: HotelBooking = { 
+      ...insertBooking, 
+      id,
+      bookingDate: new Date(),
+      bookingReference
+    };
+    this.hotelBookings.set(id, booking);
+    
+    // Update hotel rooms
+    await this.updateHotelRooms(insertBooking.hotelId, insertBooking.numberOfRooms);
+    
+    return booking;
+  }
+
+  // Temple Information
+  async getAllTempleInfo(): Promise<TempleInfo[]> {
+    return Array.from(this.templeInfo.values()).sort((a, b) => a.order - b.order);
+  }
+
+  async getTempleInfoByCategory(category: string): Promise<TempleInfo[]> {
+    return Array.from(this.templeInfo.values())
+      .filter(info => info.category === category)
+      .sort((a, b) => a.order - b.order);
+  }
+
+  async createTempleInfo(insertInfo: InsertTempleInfo): Promise<TempleInfo> {
+    const id = randomUUID();
+    const info: TempleInfo = { ...insertInfo, id };
+    this.templeInfo.set(id, info);
+    return info;
+  }
+
+  // Festivals
+  async getAllFestivals(): Promise<Festival[]> {
+    return Array.from(this.festivals.values());
+  }
+
+  async getUpcomingFestivals(): Promise<Festival[]> {
+    return Array.from(this.festivals.values()).filter(festival => festival.isUpcoming);
+  }
+
+  async createFestival(insertFestival: InsertFestival): Promise<Festival> {
+    const id = randomUUID();
+    const festival: Festival = { ...insertFestival, id };
+    this.festivals.set(id, festival);
+    return festival;
+  }
+
+  // Darshan Timings
+  async getAllDarshanTimings(): Promise<DarshanTiming[]> {
+    return Array.from(this.darshanTimings.values());
+  }
+
+  async createDarshanTiming(insertTiming: InsertDarshanTiming): Promise<DarshanTiming> {
+    const id = randomUUID();
+    const timing: DarshanTiming = { ...insertTiming, id };
+    this.darshanTimings.set(id, timing);
+    return timing;
+  }
+
+  // Aarti Schedule
+  async getAllAartiSchedule(): Promise<AartiSchedule[]> {
+    return Array.from(this.aartiSchedule.values()).sort((a, b) => a.order - b.order);
+  }
+
+  async createAartiSchedule(insertSchedule: InsertAartiSchedule): Promise<AartiSchedule> {
+    const id = randomUUID();
+    const schedule: AartiSchedule = { ...insertSchedule, id };
+    this.aartiSchedule.set(id, schedule);
+    return schedule;
   }
 }
 

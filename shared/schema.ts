@@ -1,18 +1,149 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, timestamp, boolean } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const users = pgTable("users", {
+// Bus Routes and Schedules
+export const buses = pgTable("buses", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
+  operatorName: text("operator_name").notNull(),
+  busType: text("bus_type").notNull(),
+  fromCity: text("from_city").notNull(),
+  toCity: text("to_city").notNull(),
+  departureTime: text("departure_time").notNull(),
+  arrivalTime: text("arrival_time").notNull(),
+  duration: text("duration").notNull(),
+  fare: integer("fare").notNull(),
+  totalSeats: integer("total_seats").notNull(),
+  availableSeats: integer("available_seats").notNull(),
+  amenities: text("amenities").array().notNull(),
+  rating: integer("rating").notNull(),
 });
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
+export const insertBusSchema = createInsertSchema(buses).omit({ id: true });
+export type InsertBus = z.infer<typeof insertBusSchema>;
+export type Bus = typeof buses.$inferSelect;
+
+// Hotels
+export const hotels = pgTable("hotels", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  location: text("location").notNull(),
+  distanceFromTemple: text("distance_from_temple").notNull(),
+  rating: integer("rating").notNull(),
+  pricePerNight: integer("price_per_night").notNull(),
+  roomTypes: text("room_types").array().notNull(),
+  amenities: text("amenities").array().notNull(),
+  images: text("images").array().notNull(),
+  description: text("description").notNull(),
+  totalRooms: integer("total_rooms").notNull(),
+  availableRooms: integer("available_rooms").notNull(),
 });
 
-export type InsertUser = z.infer<typeof insertUserSchema>;
-export type User = typeof users.$inferSelect;
+export const insertHotelSchema = createInsertSchema(hotels).omit({ id: true });
+export type InsertHotel = z.infer<typeof insertHotelSchema>;
+export type Hotel = typeof hotels.$inferSelect;
+
+// Bus Bookings
+export const busBookings = pgTable("bus_bookings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  busId: varchar("bus_id").notNull(),
+  passengerName: text("passenger_name").notNull(),
+  passengerEmail: text("passenger_email").notNull(),
+  passengerPhone: text("passenger_phone").notNull(),
+  numberOfSeats: integer("number_of_seats").notNull(),
+  totalAmount: integer("total_amount").notNull(),
+  travelDate: text("travel_date").notNull(),
+  bookingDate: timestamp("booking_date").notNull().defaultNow(),
+  status: text("status").notNull().default("confirmed"),
+  bookingReference: text("booking_reference").notNull(),
+});
+
+export const insertBusBookingSchema = createInsertSchema(busBookings).omit({ 
+  id: true, 
+  bookingDate: true,
+  bookingReference: true 
+});
+export type InsertBusBooking = z.infer<typeof insertBusBookingSchema>;
+export type BusBooking = typeof busBookings.$inferSelect;
+
+// Hotel Bookings
+export const hotelBookings = pgTable("hotel_bookings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  hotelId: varchar("hotel_id").notNull(),
+  guestName: text("guest_name").notNull(),
+  guestEmail: text("guest_email").notNull(),
+  guestPhone: text("guest_phone").notNull(),
+  roomType: text("room_type").notNull(),
+  numberOfRooms: integer("number_of_rooms").notNull(),
+  checkInDate: text("check_in_date").notNull(),
+  checkOutDate: text("check_out_date").notNull(),
+  numberOfNights: integer("number_of_nights").notNull(),
+  totalAmount: integer("total_amount").notNull(),
+  bookingDate: timestamp("booking_date").notNull().defaultNow(),
+  status: text("status").notNull().default("confirmed"),
+  bookingReference: text("booking_reference").notNull(),
+});
+
+export const insertHotelBookingSchema = createInsertSchema(hotelBookings).omit({ 
+  id: true, 
+  bookingDate: true,
+  bookingReference: true 
+});
+export type InsertHotelBooking = z.infer<typeof insertHotelBookingSchema>;
+export type HotelBooking = typeof hotelBookings.$inferSelect;
+
+// Temple Information
+export const templeInfo = pgTable("temple_info", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: text("title").notNull(),
+  content: text("content").notNull(),
+  category: text("category").notNull(),
+  order: integer("order").notNull(),
+});
+
+export const insertTempleInfoSchema = createInsertSchema(templeInfo).omit({ id: true });
+export type InsertTempleInfo = z.infer<typeof insertTempleInfoSchema>;
+export type TempleInfo = typeof templeInfo.$inferSelect;
+
+// Festivals
+export const festivals = pgTable("festivals", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  date: text("date").notNull(),
+  description: text("description").notNull(),
+  significance: text("significance").notNull(),
+  isUpcoming: boolean("is_upcoming").notNull().default(true),
+});
+
+export const insertFestivalSchema = createInsertSchema(festivals).omit({ id: true });
+export type InsertFestival = z.infer<typeof insertFestivalSchema>;
+export type Festival = typeof festivals.$inferSelect;
+
+// Darshan Timings
+export const darshanTimings = pgTable("darshan_timings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  day: text("day").notNull(),
+  morningOpen: text("morning_open").notNull(),
+  morningClose: text("morning_close").notNull(),
+  eveningOpen: text("evening_open").notNull(),
+  eveningClose: text("evening_close").notNull(),
+  specialNotes: text("special_notes"),
+});
+
+export const insertDarshanTimingSchema = createInsertSchema(darshanTimings).omit({ id: true });
+export type InsertDarshanTiming = z.infer<typeof insertDarshanTimingSchema>;
+export type DarshanTiming = typeof darshanTimings.$inferSelect;
+
+// Aarti Schedule
+export const aartiSchedule = pgTable("aarti_schedule", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  time: text("time").notNull(),
+  description: text("description").notNull(),
+  order: integer("order").notNull(),
+});
+
+export const insertAartiScheduleSchema = createInsertSchema(aartiSchedule).omit({ id: true });
+export type InsertAartiSchedule = z.infer<typeof insertAartiScheduleSchema>;
+export type AartiSchedule = typeof aartiSchedule.$inferSelect;
