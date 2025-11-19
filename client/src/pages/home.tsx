@@ -12,7 +12,7 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-background">
       {/* Hero Section */}
-      <section className="relative h-[85vh] flex items-center justify-center overflow-hidden">
+      <section className="relative h-[65vh] flex items-center justify-center overflow-hidden">
         <div 
           className="absolute inset-0 bg-cover bg-center"
           style={{ backgroundImage: `url(${heroImage})` }}
@@ -316,7 +316,7 @@ export default function Home() {
             <div className="w-24 h-1 bg-primary mx-auto rounded-full"></div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div className="max-w-2xl mx-auto">
             <Card className="hover-elevate">
               <CardHeader>
                 <CardTitle className="text-2xl">Get in Touch</CardTitle>
@@ -366,47 +366,6 @@ export default function Home() {
                     </Button>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
-
-            <Card className="hover-elevate">
-              <CardHeader>
-                <CardTitle className="text-2xl">Send us a Message</CardTitle>
-                <CardDescription>We'll get back to you within 24 hours</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <form className="space-y-4">
-                  <div>
-                    <label className="text-sm font-medium mb-2 block">Name</label>
-                    <input 
-                      type="text" 
-                      className="w-full px-4 py-3 rounded-md border border-input bg-background"
-                      placeholder="Your name"
-                      data-testid="input-contact-name"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium mb-2 block">Email</label>
-                    <input 
-                      type="email" 
-                      className="w-full px-4 py-3 rounded-md border border-input bg-background"
-                      placeholder="your@email.com"
-                      data-testid="input-contact-email"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium mb-2 block">Message</label>
-                    <textarea 
-                      className="w-full px-4 py-3 rounded-md border border-input bg-background resize-none"
-                      rows={4}
-                      placeholder="How can we help you?"
-                      data-testid="input-contact-message"
-                    ></textarea>
-                  </div>
-                  <Button type="submit" className="w-full" size="lg" data-testid="button-send-message">
-                    Send Message
-                  </Button>
-                </form>
               </CardContent>
             </Card>
           </div>
