@@ -31,8 +31,10 @@ export default function BookHotel() {
   const { data: hotel, isLoading } = useQuery<HotelType>({
     queryKey: ['/api/hotels', id],
     enabled: !!id,
-    queryFn: async () => {
-      const response = await fetch(`/api/hotels/${id}`);
+    queryFn: async ({ queryKey }) => {
+      const [, hotelId] = queryKey as [string, string];
+      if (!hotelId) throw new Error('Hotel ID is required');
+      const response = await fetch(`/api/hotels/${hotelId}`);
       if (!response.ok) throw new Error('Failed to fetch hotel');
       return response.json();
     },

@@ -27,8 +27,10 @@ export default function BookBus() {
   const { data: bus, isLoading } = useQuery<BusType>({
     queryKey: ['/api/buses', id],
     enabled: !!id,
-    queryFn: async () => {
-      const response = await fetch(`/api/buses/${id}`);
+    queryFn: async ({ queryKey }) => {
+      const [, busId] = queryKey as [string, string];
+      if (!busId) throw new Error('Bus ID is required');
+      const response = await fetch(`/api/buses/${busId}`);
       if (!response.ok) throw new Error('Failed to fetch bus');
       return response.json();
     },
