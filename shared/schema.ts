@@ -24,6 +24,9 @@ export const insertBusSchema = createInsertSchema(buses).omit({ id: true });
 export type InsertBus = z.infer<typeof insertBusSchema>;
 export type Bus = typeof buses.$inferSelect;
 
+export const updateBusSchema = insertBusSchema.partial();
+export type UpdateBus = z.infer<typeof updateBusSchema>;
+
 // Hotels
 export const hotels = pgTable("hotels", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -43,6 +46,9 @@ export const hotels = pgTable("hotels", {
 export const insertHotelSchema = createInsertSchema(hotels).omit({ id: true });
 export type InsertHotel = z.infer<typeof insertHotelSchema>;
 export type Hotel = typeof hotels.$inferSelect;
+
+export const updateHotelSchema = insertHotelSchema.partial();
+export type UpdateHotel = z.infer<typeof updateHotelSchema>;
 
 // Bus Bookings
 export const busBookings = pgTable("bus_bookings", {
@@ -106,6 +112,9 @@ export const insertTempleInfoSchema = createInsertSchema(templeInfo).omit({ id: 
 export type InsertTempleInfo = z.infer<typeof insertTempleInfoSchema>;
 export type TempleInfo = typeof templeInfo.$inferSelect;
 
+export const updateTempleInfoSchema = insertTempleInfoSchema.partial();
+export type UpdateTempleInfo = z.infer<typeof updateTempleInfoSchema>;
+
 // Festivals
 export const festivals = pgTable("festivals", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -119,6 +128,9 @@ export const festivals = pgTable("festivals", {
 export const insertFestivalSchema = createInsertSchema(festivals).omit({ id: true });
 export type InsertFestival = z.infer<typeof insertFestivalSchema>;
 export type Festival = typeof festivals.$inferSelect;
+
+export const updateFestivalSchema = insertFestivalSchema.partial();
+export type UpdateFestival = z.infer<typeof updateFestivalSchema>;
 
 // Darshan Timings
 export const darshanTimings = pgTable("darshan_timings", {
@@ -135,6 +147,9 @@ export const insertDarshanTimingSchema = createInsertSchema(darshanTimings).omit
 export type InsertDarshanTiming = z.infer<typeof insertDarshanTimingSchema>;
 export type DarshanTiming = typeof darshanTimings.$inferSelect;
 
+export const updateDarshanTimingSchema = insertDarshanTimingSchema.partial();
+export type UpdateDarshanTiming = z.infer<typeof updateDarshanTimingSchema>;
+
 // Aarti Schedule
 export const aartiSchedule = pgTable("aarti_schedule", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -147,3 +162,6 @@ export const aartiSchedule = pgTable("aarti_schedule", {
 export const insertAartiScheduleSchema = createInsertSchema(aartiSchedule).omit({ id: true });
 export type InsertAartiSchedule = z.infer<typeof insertAartiScheduleSchema>;
 export type AartiSchedule = typeof aartiSchedule.$inferSelect;
+
+export const updateAartiScheduleSchema = insertAartiScheduleSchema.partial();
+export type UpdateAartiSchedule = z.infer<typeof updateAartiScheduleSchema>;

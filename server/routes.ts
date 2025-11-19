@@ -3,7 +3,19 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { 
   insertBusBookingSchema, 
-  insertHotelBookingSchema 
+  insertHotelBookingSchema,
+  insertBusSchema,
+  updateBusSchema,
+  insertHotelSchema,
+  updateHotelSchema,
+  insertTempleInfoSchema,
+  updateTempleInfoSchema,
+  insertFestivalSchema,
+  updateFestivalSchema,
+  insertDarshanTimingSchema,
+  updateDarshanTimingSchema,
+  insertAartiScheduleSchema,
+  updateAartiScheduleSchema
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -187,6 +199,242 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(schedule);
     } catch (error: any) {
       res.status(500).json({ message: "Error fetching aarti schedule: " + error.message });
+    }
+  });
+
+  // ============================================
+  // ADMIN ROUTES
+  // ============================================
+
+  // Admin - Bus Management
+  app.post("/api/admin/buses", async (req, res) => {
+    try {
+      const validatedData = insertBusSchema.parse(req.body);
+      const bus = await storage.createBus(validatedData);
+      res.status(201).json(bus);
+    } catch (error: any) {
+      res.status(400).json({ message: "Error creating bus: " + error.message });
+    }
+  });
+
+  app.put("/api/admin/buses/:id", async (req, res) => {
+    try {
+      const validatedData = updateBusSchema.parse(req.body);
+      const bus = await storage.updateBus(req.params.id, validatedData);
+      if (!bus) {
+        return res.status(404).json({ message: "Bus not found" });
+      }
+      res.json(bus);
+    } catch (error: any) {
+      res.status(400).json({ message: "Error updating bus: " + error.message });
+    }
+  });
+
+  app.delete("/api/admin/buses/:id", async (req, res) => {
+    try {
+      const deleted = await storage.deleteBus(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ message: "Bus not found" });
+      }
+      res.json({ message: "Bus deleted successfully" });
+    } catch (error: any) {
+      res.status(500).json({ message: "Error deleting bus: " + error.message });
+    }
+  });
+
+  // Admin - Hotel Management
+  app.post("/api/admin/hotels", async (req, res) => {
+    try {
+      const validatedData = insertHotelSchema.parse(req.body);
+      const hotel = await storage.createHotel(validatedData);
+      res.status(201).json(hotel);
+    } catch (error: any) {
+      res.status(400).json({ message: "Error creating hotel: " + error.message });
+    }
+  });
+
+  app.put("/api/admin/hotels/:id", async (req, res) => {
+    try {
+      const validatedData = updateHotelSchema.parse(req.body);
+      const hotel = await storage.updateHotel(req.params.id, validatedData);
+      if (!hotel) {
+        return res.status(404).json({ message: "Hotel not found" });
+      }
+      res.json(hotel);
+    } catch (error: any) {
+      res.status(400).json({ message: "Error updating hotel: " + error.message });
+    }
+  });
+
+  app.delete("/api/admin/hotels/:id", async (req, res) => {
+    try {
+      const deleted = await storage.deleteHotel(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ message: "Hotel not found" });
+      }
+      res.json({ message: "Hotel deleted successfully" });
+    } catch (error: any) {
+      res.status(500).json({ message: "Error deleting hotel: " + error.message });
+    }
+  });
+
+  // Admin - Temple Info Management
+  app.post("/api/admin/temple-info", async (req, res) => {
+    try {
+      const validatedData = insertTempleInfoSchema.parse(req.body);
+      const info = await storage.createTempleInfo(validatedData);
+      res.status(201).json(info);
+    } catch (error: any) {
+      res.status(400).json({ message: "Error creating temple info: " + error.message });
+    }
+  });
+
+  app.put("/api/admin/temple-info/:id", async (req, res) => {
+    try {
+      const validatedData = updateTempleInfoSchema.parse(req.body);
+      const info = await storage.updateTempleInfo(req.params.id, validatedData);
+      if (!info) {
+        return res.status(404).json({ message: "Temple info not found" });
+      }
+      res.json(info);
+    } catch (error: any) {
+      res.status(400).json({ message: "Error updating temple info: " + error.message });
+    }
+  });
+
+  app.delete("/api/admin/temple-info/:id", async (req, res) => {
+    try {
+      const deleted = await storage.deleteTempleInfo(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ message: "Temple info not found" });
+      }
+      res.json({ message: "Temple info deleted successfully" });
+    } catch (error: any) {
+      res.status(500).json({ message: "Error deleting temple info: " + error.message });
+    }
+  });
+
+  // Admin - Festival Management
+  app.post("/api/admin/festivals", async (req, res) => {
+    try {
+      const validatedData = insertFestivalSchema.parse(req.body);
+      const festival = await storage.createFestival(validatedData);
+      res.status(201).json(festival);
+    } catch (error: any) {
+      res.status(400).json({ message: "Error creating festival: " + error.message });
+    }
+  });
+
+  app.put("/api/admin/festivals/:id", async (req, res) => {
+    try {
+      const validatedData = updateFestivalSchema.parse(req.body);
+      const festival = await storage.updateFestival(req.params.id, validatedData);
+      if (!festival) {
+        return res.status(404).json({ message: "Festival not found" });
+      }
+      res.json(festival);
+    } catch (error: any) {
+      res.status(400).json({ message: "Error updating festival: " + error.message });
+    }
+  });
+
+  app.delete("/api/admin/festivals/:id", async (req, res) => {
+    try {
+      const deleted = await storage.deleteFestival(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ message: "Festival not found" });
+      }
+      res.json({ message: "Festival deleted successfully" });
+    } catch (error: any) {
+      res.status(500).json({ message: "Error deleting festival: " + error.message });
+    }
+  });
+
+  // Admin - Darshan Timing Management
+  app.post("/api/admin/darshan-timings", async (req, res) => {
+    try {
+      const validatedData = insertDarshanTimingSchema.parse(req.body);
+      const timing = await storage.createDarshanTiming(validatedData);
+      res.status(201).json(timing);
+    } catch (error: any) {
+      res.status(400).json({ message: "Error creating darshan timing: " + error.message });
+    }
+  });
+
+  app.put("/api/admin/darshan-timings/:id", async (req, res) => {
+    try {
+      const validatedData = updateDarshanTimingSchema.parse(req.body);
+      const timing = await storage.updateDarshanTiming(req.params.id, validatedData);
+      if (!timing) {
+        return res.status(404).json({ message: "Darshan timing not found" });
+      }
+      res.json(timing);
+    } catch (error: any) {
+      res.status(400).json({ message: "Error updating darshan timing: " + error.message });
+    }
+  });
+
+  app.delete("/api/admin/darshan-timings/:id", async (req, res) => {
+    try {
+      const deleted = await storage.deleteDarshanTiming(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ message: "Darshan timing not found" });
+      }
+      res.json({ message: "Darshan timing deleted successfully" });
+    } catch (error: any) {
+      res.status(500).json({ message: "Error deleting darshan timing: " + error.message });
+    }
+  });
+
+  // Admin - Aarti Schedule Management
+  app.post("/api/admin/aarti-schedule", async (req, res) => {
+    try {
+      const validatedData = insertAartiScheduleSchema.parse(req.body);
+      const schedule = await storage.createAartiSchedule(validatedData);
+      res.status(201).json(schedule);
+    } catch (error: any) {
+      res.status(400).json({ message: "Error creating aarti schedule: " + error.message });
+    }
+  });
+
+  app.put("/api/admin/aarti-schedule/:id", async (req, res) => {
+    try {
+      const validatedData = updateAartiScheduleSchema.parse(req.body);
+      const schedule = await storage.updateAartiSchedule(req.params.id, validatedData);
+      if (!schedule) {
+        return res.status(404).json({ message: "Aarti schedule not found" });
+      }
+      res.json(schedule);
+    } catch (error: any) {
+      res.status(400).json({ message: "Error updating aarti schedule: " + error.message });
+    }
+  });
+
+  app.delete("/api/admin/aarti-schedule/:id", async (req, res) => {
+    try {
+      const deleted = await storage.deleteAartiSchedule(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ message: "Aarti schedule not found" });
+      }
+      res.json({ message: "Aarti schedule deleted successfully" });
+    } catch (error: any) {
+      res.status(500).json({ message: "Error deleting aarti schedule: " + error.message });
+    }
+  });
+
+  // Admin - All Bookings View
+  app.get("/api/admin/all-bookings", async (req, res) => {
+    try {
+      const [busBookings, hotelBookings] = await Promise.all([
+        storage.getAllBusBookings(),
+        storage.getAllHotelBookings()
+      ]);
+      res.json({
+        busBookings,
+        hotelBookings
+      });
+    } catch (error: any) {
+      res.status(500).json({ message: "Error fetching all bookings: " + error.message });
     }
   });
 

@@ -1,12 +1,12 @@
 import { 
-  type Bus, type InsertBus,
-  type Hotel, type InsertHotel,
+  type Bus, type InsertBus, type UpdateBus,
+  type Hotel, type InsertHotel, type UpdateHotel,
   type BusBooking, type InsertBusBooking,
   type HotelBooking, type InsertHotelBooking,
-  type TempleInfo, type InsertTempleInfo,
-  type Festival, type InsertFestival,
-  type DarshanTiming, type InsertDarshanTiming,
-  type AartiSchedule, type InsertAartiSchedule
+  type TempleInfo, type InsertTempleInfo, type UpdateTempleInfo,
+  type Festival, type InsertFestival, type UpdateFestival,
+  type DarshanTiming, type InsertDarshanTiming, type UpdateDarshanTiming,
+  type AartiSchedule, type InsertAartiSchedule, type UpdateAartiSchedule
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 
@@ -16,6 +16,8 @@ export interface IStorage {
   getBusById(id: string): Promise<Bus | undefined>;
   searchBuses(from: string, to: string, date: string): Promise<Bus[]>;
   createBus(bus: InsertBus): Promise<Bus>;
+  updateBus(id: string, bus: UpdateBus): Promise<Bus | undefined>;
+  deleteBus(id: string): Promise<boolean>;
   updateBusSeats(id: string, seatsBooked: number): Promise<Bus | undefined>;
 
   // Hotels
@@ -23,6 +25,8 @@ export interface IStorage {
   getHotelById(id: string): Promise<Hotel | undefined>;
   searchHotels(checkIn: string, checkOut: string): Promise<Hotel[]>;
   createHotel(hotel: InsertHotel): Promise<Hotel>;
+  updateHotel(id: string, hotel: UpdateHotel): Promise<Hotel | undefined>;
+  deleteHotel(id: string): Promise<boolean>;
   updateHotelRooms(id: string, roomsBooked: number): Promise<Hotel | undefined>;
 
   // Bus Bookings
@@ -39,19 +43,27 @@ export interface IStorage {
   getAllTempleInfo(): Promise<TempleInfo[]>;
   getTempleInfoByCategory(category: string): Promise<TempleInfo[]>;
   createTempleInfo(info: InsertTempleInfo): Promise<TempleInfo>;
+  updateTempleInfo(id: string, info: UpdateTempleInfo): Promise<TempleInfo | undefined>;
+  deleteTempleInfo(id: string): Promise<boolean>;
 
   // Festivals
   getAllFestivals(): Promise<Festival[]>;
   getUpcomingFestivals(): Promise<Festival[]>;
   createFestival(festival: InsertFestival): Promise<Festival>;
+  updateFestival(id: string, festival: UpdateFestival): Promise<Festival | undefined>;
+  deleteFestival(id: string): Promise<boolean>;
 
   // Darshan Timings
   getAllDarshanTimings(): Promise<DarshanTiming[]>;
   createDarshanTiming(timing: InsertDarshanTiming): Promise<DarshanTiming>;
+  updateDarshanTiming(id: string, timing: UpdateDarshanTiming): Promise<DarshanTiming | undefined>;
+  deleteDarshanTiming(id: string): Promise<boolean>;
 
   // Aarti Schedule
   getAllAartiSchedule(): Promise<AartiSchedule[]>;
   createAartiSchedule(schedule: InsertAartiSchedule): Promise<AartiSchedule>;
+  updateAartiSchedule(id: string, schedule: UpdateAartiSchedule): Promise<AartiSchedule | undefined>;
+  deleteAartiSchedule(id: string): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
@@ -278,6 +290,20 @@ export class MemStorage implements IStorage {
     return bus;
   }
 
+  async updateBus(id: string, updateData: UpdateBus): Promise<Bus | undefined> {
+    const bus = this.buses.get(id);
+    if (bus) {
+      const updated = { ...bus, ...updateData };
+      this.buses.set(id, updated);
+      return updated;
+    }
+    return undefined;
+  }
+
+  async deleteBus(id: string): Promise<boolean> {
+    return this.buses.delete(id);
+  }
+
   async updateBusSeats(id: string, seatsBooked: number): Promise<Bus | undefined> {
     const bus = this.buses.get(id);
     if (bus) {
@@ -306,6 +332,20 @@ export class MemStorage implements IStorage {
     const hotel: Hotel = { ...insertHotel, id };
     this.hotels.set(id, hotel);
     return hotel;
+  }
+
+  async updateHotel(id: string, updateData: UpdateHotel): Promise<Hotel | undefined> {
+    const hotel = this.hotels.get(id);
+    if (hotel) {
+      const updated = { ...hotel, ...updateData };
+      this.hotels.set(id, updated);
+      return updated;
+    }
+    return undefined;
+  }
+
+  async deleteHotel(id: string): Promise<boolean> {
+    return this.hotels.delete(id);
   }
 
   async updateHotelRooms(id: string, roomsBooked: number): Promise<Hotel | undefined> {
@@ -388,6 +428,20 @@ export class MemStorage implements IStorage {
     return info;
   }
 
+  async updateTempleInfo(id: string, updateData: UpdateTempleInfo): Promise<TempleInfo | undefined> {
+    const info = this.templeInfo.get(id);
+    if (info) {
+      const updated = { ...info, ...updateData };
+      this.templeInfo.set(id, updated);
+      return updated;
+    }
+    return undefined;
+  }
+
+  async deleteTempleInfo(id: string): Promise<boolean> {
+    return this.templeInfo.delete(id);
+  }
+
   // Festivals
   async getAllFestivals(): Promise<Festival[]> {
     return Array.from(this.festivals.values());
@@ -404,6 +458,20 @@ export class MemStorage implements IStorage {
     return festival;
   }
 
+  async updateFestival(id: string, updateData: UpdateFestival): Promise<Festival | undefined> {
+    const festival = this.festivals.get(id);
+    if (festival) {
+      const updated = { ...festival, ...updateData };
+      this.festivals.set(id, updated);
+      return updated;
+    }
+    return undefined;
+  }
+
+  async deleteFestival(id: string): Promise<boolean> {
+    return this.festivals.delete(id);
+  }
+
   // Darshan Timings
   async getAllDarshanTimings(): Promise<DarshanTiming[]> {
     return Array.from(this.darshanTimings.values());
@@ -416,6 +484,20 @@ export class MemStorage implements IStorage {
     return timing;
   }
 
+  async updateDarshanTiming(id: string, updateData: UpdateDarshanTiming): Promise<DarshanTiming | undefined> {
+    const timing = this.darshanTimings.get(id);
+    if (timing) {
+      const updated = { ...timing, ...updateData };
+      this.darshanTimings.set(id, updated);
+      return updated;
+    }
+    return undefined;
+  }
+
+  async deleteDarshanTiming(id: string): Promise<boolean> {
+    return this.darshanTimings.delete(id);
+  }
+
   // Aarti Schedule
   async getAllAartiSchedule(): Promise<AartiSchedule[]> {
     return Array.from(this.aartiSchedule.values()).sort((a, b) => a.order - b.order);
@@ -426,6 +508,20 @@ export class MemStorage implements IStorage {
     const schedule: AartiSchedule = { ...insertSchedule, id };
     this.aartiSchedule.set(id, schedule);
     return schedule;
+  }
+
+  async updateAartiSchedule(id: string, updateData: UpdateAartiSchedule): Promise<AartiSchedule | undefined> {
+    const schedule = this.aartiSchedule.get(id);
+    if (schedule) {
+      const updated = { ...schedule, ...updateData };
+      this.aartiSchedule.set(id, updated);
+      return updated;
+    }
+    return undefined;
+  }
+
+  async deleteAartiSchedule(id: string): Promise<boolean> {
+    return this.aartiSchedule.delete(id);
   }
 }
 
