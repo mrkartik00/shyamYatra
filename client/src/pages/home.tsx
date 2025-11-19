@@ -428,6 +428,9 @@ export default function Home() {
           <div className="border-t border-secondary-foreground/20 pt-8 text-center text-sm">
             <p>&copy; 2024 Khatu Shyam Ji Mandir. All rights reserved.</p>
             <p className="mt-2 text-secondary-foreground/70">Jai Shri Shyam | जय श्री श्याम</p>
+            <p className="mt-2">
+              <Link href="/admin" className="text-xs text-muted-foreground hover:text-primary transition-colors">Admin Panel</Link>
+            </p>
           </div>
         </div>
       </footer>
