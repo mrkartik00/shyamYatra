@@ -10,7 +10,7 @@ import festivalImage from "@assets/generated_images/Festival_celebration_scene_3
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-background">
+    <div>
       {/* Hero Section */}
       <section className="relative h-[65vh] flex items-center justify-center overflow-hidden">
         <div 

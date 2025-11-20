@@ -5,11 +5,14 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AdminSidebar } from "@/components/admin-sidebar";
+import { AuthProvider, useAuth } from "@/contexts/AuthContext";
+import { Navbar } from "@/components/Navbar";
 import Home from "@/pages/home";
 import Buses from "@/pages/buses";
 import Hotels from "@/pages/hotels";
 import BookBus from "@/pages/book-bus";
 import BookHotel from "@/pages/book-hotel";
+import Login from "@/pages/login";
 import AdminDashboard from "@/pages/admin/dashboard";
 import AdminBuses from "@/pages/admin/buses";
 import AdminHotels from "@/pages/admin/hotels";
@@ -18,9 +21,25 @@ import AdminBookings from "@/pages/admin/bookings";
 import NotFound from "@/pages/not-found";
 
 function AdminLayout({ children }: { children: React.ReactNode }) {
+  const { isAdmin, loading } = useAuth();
   const sidebarStyle = {
     "--sidebar-width": "16rem",
   };
+
+  if (loading) {
+    return <div className="flex h-screen items-center justify-center">Loading...</div>;
+  }
+
+  if (!isAdmin) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold mb-2">Access Denied</h1>
+          <p className="text-muted-foreground">You need admin privileges to access this page.</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <SidebarProvider style={sidebarStyle as React.CSSProperties}>
@@ -40,14 +59,35 @@ function AdminLayout({ children }: { children: React.ReactNode }) {
   );
 }
 
+function PublicLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="min-h-screen bg-background">
+      <Navbar />
+      {children}
+    </div>
+  );
+}
+
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={Home} />
-      <Route path="/buses" component={Buses} />
-      <Route path="/hotels" component={Hotels} />
-      <Route path="/book-bus/:id" component={BookBus} />
-      <Route path="/book-hotel/:id" component={BookHotel} />
+      <Route path="/login" component={Login} />
+      
+      <Route path="/">
+        {() => <PublicLayout><Home /></PublicLayout>}
+      </Route>
+      <Route path="/buses">
+        {() => <PublicLayout><Buses /></PublicLayout>}
+      </Route>
+      <Route path="/hotels">
+        {() => <PublicLayout><Hotels /></PublicLayout>}
+      </Route>
+      <Route path="/book-bus/:id">
+        {() => <PublicLayout><BookBus /></PublicLayout>}
+      </Route>
+      <Route path="/book-hotel/:id">
+        {() => <PublicLayout><BookHotel /></PublicLayout>}
+      </Route>
       
       <Route path="/admin">
         {() => <AdminLayout><AdminDashboard /></AdminLayout>}
@@ -73,10 +113,12 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Router />
-      </TooltipProvider>
+      <AuthProvider>
+        <TooltipProvider>
+          <Toaster />
+          <Router />
+        </TooltipProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }
