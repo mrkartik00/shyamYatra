@@ -16,6 +16,7 @@ export default function Login() {
   const { toast } = useToast();
   
   const [phoneNumber, setPhoneNumber] = useState("");
+  const [phoneDigits, setPhoneDigits] = useState("");
   const [otp, setOtp] = useState("");
   const [otpSent, setOtpSent] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -36,16 +37,20 @@ export default function Login() {
 
   const handleSendOTP = async (e: React.FormEvent) => {
     e.preventDefault();
-    const normalizedPhone = phoneNumber.replace(/\s+/g, '').trim();
     
-    if (!normalizedPhone.startsWith('+91')) {
+    // Validate 10-digit phone number
+    const digits = phoneDigits.replace(/\D/g, '');
+    if (digits.length !== 10) {
       toast({
         title: "Invalid Phone",
-        description: "Phone number must start with +91",
+        description: "Please enter a valid 10-digit phone number",
         variant: "destructive"
       });
       return;
     }
+
+    const normalizedPhone = `+91${digits}`;
+    setPhoneNumber(normalizedPhone);
 
     try {
       setLoading(true);
@@ -71,7 +76,6 @@ export default function Login() {
 
   const handleVerifyOTP = async (e: React.FormEvent) => {
     e.preventDefault();
-    const normalizedPhone = phoneNumber.replace(/\s+/g, '').trim();
     
     if (otp.length !== 6) {
       toast({
@@ -84,7 +88,7 @@ export default function Login() {
 
     try {
       setLoading(true);
-      const { error } = await verifyOTP(normalizedPhone, otp);
+      const { error } = await verifyOTP(phoneNumber, otp);
       
       if (error) throw error;
       
@@ -141,17 +145,27 @@ export default function Login() {
                   <form onSubmit={handleSendOTP} className="space-y-4">
                     <div>
                       <Label htmlFor="phone">Phone Number</Label>
-                      <Input
-                        id="phone"
-                        type="tel"
-                        placeholder="+91 9876543210"
-                        value={phoneNumber}
-                        onChange={(e) => setPhoneNumber(e.target.value)}
-                        required
-                        data-testid="input-phone"
-                      />
+                      <div className="flex gap-2">
+                        <div className="flex items-center px-3 py-2 border border-input rounded-md bg-muted">
+                          <span className="text-sm font-medium">+91</span>
+                        </div>
+                        <Input
+                          id="phone"
+                          type="tel"
+                          placeholder="9876543210"
+                          value={phoneDigits}
+                          onChange={(e) => {
+                            const digits = e.target.value.replace(/\D/g, '').slice(0, 10);
+                            setPhoneDigits(digits);
+                          }}
+                          maxLength={10}
+                          required
+                          data-testid="input-phone"
+                          className="flex-1"
+                        />
+                      </div>
                       <p className="text-xs text-muted-foreground mt-1">
-                        Enter your phone number with country code (+91)
+                        Enter your 10-digit mobile number
                       </p>
                     </div>
                     <Button
@@ -188,6 +202,8 @@ export default function Login() {
                         onClick={() => {
                           setOtpSent(false);
                           setOtp("");
+                          setPhoneDigits("");
+                          setPhoneNumber("");
                         }}
                         data-testid="button-change-number"
                       >
