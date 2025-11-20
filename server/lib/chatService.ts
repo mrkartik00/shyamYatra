@@ -45,22 +45,60 @@ export async function generateChatResponse(
       }]
     });
 
-    // Check if response exists (handles safety blocks and errors)
+    // Check if response exists
     if (!result.response) {
       console.error('Gemini returned no response');
       return "I apologize, but I couldn't generate a response. Please try again.";
     }
 
-    // Check if candidates exist (safety blocks return empty candidates)
+    // Check if candidates exist
     if (!result.response.candidates || result.response.candidates.length === 0) {
-      console.error('Gemini returned no candidates (likely safety block)');
+      console.error('Gemini returned no candidates');
       return "I apologize, but I couldn't process that message. Please rephrase your question.";
     }
 
-    // React automatically escapes text content, so no need to double-escape here
-    // Access the text via result.response.text() method
-    const responseText = result.response.text();
-    return responseText || "I apologize, but I couldn't generate a response. Please try again.";
+    // Iterate through all candidates to find the first viable text response
+    // (some candidates may be safety-blocked while others contain valid text)
+    for (const candidate of result.response.candidates) {
+      // Skip candidates with SAFETY finish reason
+      if (candidate.finishReason === 'SAFETY') {
+        console.log('Skipping candidate with SAFETY finish reason');
+        continue;
+      }
+
+      // Skip candidates that are safety-blocked via safety ratings
+      if (candidate.safetyRatings && candidate.safetyRatings.some((rating: any) => rating.blocked)) {
+        console.log('Skipping safety-blocked candidate (safetyRatings)');
+        continue;
+      }
+
+      // Check if candidate has content with parts
+      if (!candidate.content || !candidate.content.parts || candidate.content.parts.length === 0) {
+        console.log('Skipping candidate with no content');
+        continue;
+      }
+
+      // Find the first text part in this candidate
+      for (const part of candidate.content.parts) {
+        // Skip parts with safety finish reason (if exists)
+        if ((part as any).finishReason === 'SAFETY') {
+          console.log('Skipping part with SAFETY finish reason');
+          continue;
+        }
+
+        // Only process parts that have actual text content
+        // Skip function_call, executable code, or other non-text parts
+        if (part.text && typeof part.text === 'string' && part.text.trim().length > 0) {
+          // Found viable text response!
+          console.log('Found viable text response');
+          return part.text;
+        }
+      }
+    }
+
+    // If we get here, all candidates were either blocked or had no text
+    console.error('No viable text found in any candidate (likely all safety-blocked)');
+    return "I apologize, but I cannot respond to that message due to safety guidelines. Please ask a different question about the temple.";
   } catch (error: any) {
     console.error('Gemini API Error:', error);
     

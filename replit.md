@@ -36,6 +36,8 @@ Preferred communication style: Simple, everyday language.
 **Authentication Flow**
 - Supabase integration for authentication services
 - Multi-provider support: Google OAuth and phone OTP authentication
+- **Phone OTP UX Enhancement**: Login page displays locked +91 prefix, user enters 10 digits only
+- Phone number validation: Strips non-numeric characters, limits to 10 digits, formats to E.164 (+91XXXXXXXXXX)
 - Session persistence with automatic token refresh
 - Server-side JWT verification via Supabase admin client
 - Admin role checking via Supabase app_metadata (server-controlled, prevents privilege escalation)
@@ -58,7 +60,18 @@ Preferred communication style: Simple, everyday language.
   - `/api/festivals` - Festival listings (public)
   - `/api/darshan-timings` - Darshan schedule information (public)
   - `/api/aarti-schedules` - Aarti timing information (public)
+  - `/api/chat` - AI chatbot endpoint with Google Gemini (public, rate-limited)
   - `/api/admin/*` - All admin CRUD operations (authenticated + admin-only)
+
+**AI Chatbot Integration**
+- Google Gemini 2.5-flash model for natural language Q&A about temple information
+- Rate limiting: 5 requests per minute per IP address (in-memory Map-based)
+- Input validation: Zod schema with 500 character maximum
+- HTML tag sanitization on user input for security
+- Temple-specific knowledge base with darshan timings, festivals, travel guidance
+- Comprehensive error handling: safety blocks, multiple candidates, non-text parts
+- Robust candidate iteration to find first viable text response
+- Environment variable required: `GEMINI_API_KEY`
 
 **Data Validation**
 - Zod schemas for runtime type validation on all API inputs
@@ -112,6 +125,9 @@ Preferred communication style: Simple, everyday language.
 - Accessible form controls with proper labeling
 - Toast notifications for user feedback
 - Sidebar navigation for admin interface
+- **Floating AI Chatbot**: Bottom-right positioned button (z-50), globally available across all pages
+- **Chatbot Dialog UI**: 500px width x 600px height, message history with user/assistant styling
+- **Navigation**: wouter Link integration with Radix UI asChild pattern for accessible routing
 
 ### Admin Interface
 
@@ -130,7 +146,13 @@ Preferred communication style: Simple, everyday language.
 
 **Authentication & User Management**
 - Supabase: Provides OAuth (Google) and phone OTP authentication, session management
-- Environment variables required: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`
+- Environment variables required: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
+
+**AI & Natural Language Processing**
+- Google Gemini API: Powers the AI chatbot for temple information Q&A
+- Model: gemini-2.5-flash for fast, accurate responses
+- @google/genai SDK for API integration
+- Environment variable required: `GEMINI_API_KEY` (get from https://aistudio.google.com/apikey)
 
 **Database Infrastructure**
 - Neon Serverless PostgreSQL: Cloud-hosted database with serverless drivers

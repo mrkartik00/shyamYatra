@@ -18,7 +18,7 @@ export default function Chatbot() {
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "assistant",
-      content: "Jai Shyam! 🙏 How can I help you with your pilgrimage to Khatu Shyam Ji Mandir?"
+      content: "Jai Shyam! How can I help you with your pilgrimage to Khatu Shyam Ji Mandir?"
     }
   ]);
   const [input, setInput] = useState("");
