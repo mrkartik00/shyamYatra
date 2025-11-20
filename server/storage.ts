@@ -1,8 +1,8 @@
 import { 
   type Bus, type InsertBus, type UpdateBus,
   type Hotel, type InsertHotel, type UpdateHotel,
-  type BusBooking, type InsertBusBooking,
-  type HotelBooking, type InsertHotelBooking,
+  type BusBooking, type ServerBusBookingInput,
+  type HotelBooking, type ServerHotelBookingInput,
   type TempleInfo, type InsertTempleInfo, type UpdateTempleInfo,
   type Festival, type InsertFestival, type UpdateFestival,
   type DarshanTiming, type InsertDarshanTiming, type UpdateDarshanTiming,
@@ -35,13 +35,13 @@ export interface IStorage {
   getAllBusBookings(): Promise<BusBooking[]>;
   getBusBookingById(id: string): Promise<BusBooking | undefined>;
   getBusBookingsByUserId(userId: string): Promise<BusBooking[]>;
-  createBusBooking(booking: InsertBusBooking): Promise<BusBooking>;
+  createBusBooking(booking: ServerBusBookingInput): Promise<BusBooking>;
 
   // Hotel Bookings
   getAllHotelBookings(): Promise<HotelBooking[]>;
   getHotelBookingById(id: string): Promise<HotelBooking | undefined>;
   getHotelBookingsByUserId(userId: string): Promise<HotelBooking[]>;
-  createHotelBooking(booking: InsertHotelBooking): Promise<HotelBooking>;
+  createHotelBooking(booking: ServerHotelBookingInput): Promise<HotelBooking>;
 
   // Temple Information
   getAllTempleInfo(): Promise<TempleInfo[]>;
@@ -375,12 +375,13 @@ export class MemStorage implements IStorage {
     return Array.from(this.busBookings.values()).filter(b => b.userId === userId);
   }
 
-  async createBusBooking(insertBooking: InsertBusBooking): Promise<BusBooking> {
+  async createBusBooking(insertBooking: ServerBusBookingInput): Promise<BusBooking> {
     const id = randomUUID();
     const bookingReference = `BSB${Date.now().toString().slice(-6)}`;
     const booking: BusBooking = { 
       ...insertBooking, 
       id,
+      status: insertBooking.status ?? "confirmed",
       bookingDate: new Date(),
       bookingReference
     };
@@ -405,12 +406,13 @@ export class MemStorage implements IStorage {
     return Array.from(this.hotelBookings.values()).filter(b => b.userId === userId);
   }
 
-  async createHotelBooking(insertBooking: InsertHotelBooking): Promise<HotelBooking> {
+  async createHotelBooking(insertBooking: ServerHotelBookingInput): Promise<HotelBooking> {
     const id = randomUUID();
     const bookingReference = `HTL${Date.now().toString().slice(-6)}`;
     const booking: HotelBooking = { 
       ...insertBooking, 
       id,
+      status: insertBooking.status ?? "confirmed",
       bookingDate: new Date(),
       bookingReference
     };
@@ -465,7 +467,11 @@ export class MemStorage implements IStorage {
 
   async createFestival(insertFestival: InsertFestival): Promise<Festival> {
     const id = randomUUID();
-    const festival: Festival = { ...insertFestival, id };
+    const festival: Festival = { 
+      ...insertFestival, 
+      id,
+      isUpcoming: insertFestival.isUpcoming ?? false
+    };
     this.festivals.set(id, festival);
     return festival;
   }
@@ -491,7 +497,11 @@ export class MemStorage implements IStorage {
 
   async createDarshanTiming(insertTiming: InsertDarshanTiming): Promise<DarshanTiming> {
     const id = randomUUID();
-    const timing: DarshanTiming = { ...insertTiming, id };
+    const timing: DarshanTiming = { 
+      ...insertTiming, 
+      id,
+      specialNotes: insertTiming.specialNotes ?? null
+    };
     this.darshanTimings.set(id, timing);
     return timing;
   }

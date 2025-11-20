@@ -16,8 +16,10 @@ import {
   insertDarshanTimingSchema,
   updateDarshanTimingSchema,
   insertAartiScheduleSchema,
-  updateAartiScheduleSchema
+  updateAartiScheduleSchema,
+  chatMessageSchema
 } from "@shared/schema";
+import { generateChatResponse } from "./lib/chatService";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Bus Routes
@@ -450,6 +452,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error: any) {
       res.status(500).json({ message: "Error fetching all bookings: " + error.message });
+    }
+  });
+
+  // Chatbot Endpoint - Public with rate limiting
+  // Simple in-memory rate limiting (5 requests per minute per IP)
+  const chatRateLimiter = new Map<string, { count: number; resetTime: number }>();
+  
+  app.post("/api/chat", async (req, res) => {
+    try {
+      // Rate limiting check
+      const clientIp = req.ip || 'unknown';
+      const now = Date.now();
+      const rateLimit = chatRateLimiter.get(clientIp);
+      
+      if (rateLimit) {
+        if (now < rateLimit.resetTime) {
+          if (rateLimit.count >= 5) {
+            return res.status(429).json({ 
+              message: "Too many requests. Please wait a minute before trying again." 
+            });
+          }
+          rateLimit.count++;
+        } else {
+          chatRateLimiter.set(clientIp, { count: 1, resetTime: now + 60000 });
+        }
+      } else {
+        chatRateLimiter.set(clientIp, { count: 1, resetTime: now + 60000 });
+      }
+
+      // Validate input
+      const validatedData = chatMessageSchema.parse(req.body);
+      
+      // Generate response using Gemini
+      const response = await generateChatResponse(
+        validatedData.message,
+        validatedData.context
+      );
+      
+      res.json({ response });
+    } catch (error: any) {
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ message: "Invalid request: " + error.message });
+      }
+      res.status(500).json({ 
+        message: error.message || "Failed to process your message. Please try again." 
+      });
     }
   });
 

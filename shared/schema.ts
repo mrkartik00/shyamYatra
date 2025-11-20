@@ -3,6 +3,14 @@ import { pgTable, text, varchar, integer, timestamp, boolean } from "drizzle-orm
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
+// Chat Message Schema (for API validation, not stored in DB)
+export const chatMessageSchema = z.object({
+  message: z.string().min(1, "Message cannot be empty").max(500, "Message too long (max 500 characters)"),
+  context: z.string().optional(),
+});
+
+export type ChatMessage = z.infer<typeof chatMessageSchema>;
+
 // Bus Routes and Schedules
 export const buses = pgTable("buses", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -73,6 +81,9 @@ export const insertBusBookingSchema = createInsertSchema(busBookings).omit({
   bookingReference: true 
 });
 export type InsertBusBooking = z.infer<typeof insertBusBookingSchema>;
+
+// Server-side type with userId injected (not from client)
+export type ServerBusBookingInput = InsertBusBooking & { userId: string };
 export type BusBooking = typeof busBookings.$inferSelect;
 
 // Hotel Bookings
@@ -101,6 +112,9 @@ export const insertHotelBookingSchema = createInsertSchema(hotelBookings).omit({
   bookingReference: true 
 });
 export type InsertHotelBooking = z.infer<typeof insertHotelBookingSchema>;
+
+// Server-side type with userId injected (not from client)
+export type ServerHotelBookingInput = InsertHotelBooking & { userId: string };
 export type HotelBooking = typeof hotelBookings.$inferSelect;
 
 // Temple Information
