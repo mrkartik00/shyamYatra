@@ -59,7 +59,13 @@ export function Navbar() {
                   </>
                 )}
                 <DropdownMenuItem
-                  onClick={() => signOut()}
+                  onClick={async () => {
+                    try {
+                      await signOut();
+                    } catch (error) {
+                      console.error('Logout failed:', error);
+                    }
+                  }}
                   data-testid="button-logout"
                 >
                   <LogOut className="mr-2 h-4 w-4" />

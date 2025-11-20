@@ -36,7 +36,9 @@ export default function Login() {
 
   const handleSendOTP = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!phoneNumber.startsWith('+91')) {
+    const normalizedPhone = phoneNumber.replace(/\s+/g, '').trim();
+    
+    if (!normalizedPhone.startsWith('+91')) {
       toast({
         title: "Invalid Phone",
         description: "Phone number must start with +91",
@@ -47,7 +49,7 @@ export default function Login() {
 
     try {
       setLoading(true);
-      const { error } = await signInWithOTP(phoneNumber);
+      const { error } = await signInWithOTP(normalizedPhone);
       
       if (error) throw error;
       
@@ -69,6 +71,7 @@ export default function Login() {
 
   const handleVerifyOTP = async (e: React.FormEvent) => {
     e.preventDefault();
+    const normalizedPhone = phoneNumber.replace(/\s+/g, '').trim();
     
     if (otp.length !== 6) {
       toast({
@@ -81,7 +84,7 @@ export default function Login() {
 
     try {
       setLoading(true);
-      const { error } = await verifyOTP(phoneNumber, otp);
+      const { error } = await verifyOTP(normalizedPhone, otp);
       
       if (error) throw error;
       
@@ -199,6 +202,17 @@ export default function Login() {
                         {loading ? "Verifying..." : "Verify OTP"}
                       </Button>
                     </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={handleSendOTP}
+                      disabled={loading}
+                      className="w-full mt-2"
+                      data-testid="button-resend-otp"
+                    >
+                      Resend OTP
+                    </Button>
                   </form>
                 )}
               </TabsContent>
