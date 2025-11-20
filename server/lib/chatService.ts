@@ -2,7 +2,7 @@
 // Using blueprint:javascript_gemini
 import { GoogleGenAI } from "@google/genai";
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
+const ai = new GoogleGenAI({ apiKey: process.env.GOOGLE_API_KEY || "" });
 
 // Temple-specific knowledge base for grounding responses
 const TEMPLE_CONTEXT = `
@@ -32,9 +32,9 @@ export async function generateChatResponse(
 ): Promise<string> {
   try {
     // Check if API key is configured
-    if (!process.env.GEMINI_API_KEY) {
-      console.error('GEMINI_API_KEY is not set');
-      return "Chatbot service is not configured. Please contact the administrator to add the Gemini API key.";
+    if (!process.env.GOOGLE_API_KEY) {
+      console.error('GOOGLE_API_KEY is not set');
+      return "Chatbot service is not configured. Please contact the administrator to add the Google API key.";
     }
 
     // Sanitize input - remove any HTML tags

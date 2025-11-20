@@ -69,9 +69,8 @@ Preferred communication style: Simple, everyday language.
 - Input validation: Zod schema with 500 character maximum
 - HTML tag sanitization on user input for security
 - Temple-specific knowledge base with darshan timings, festivals, travel guidance
-- Comprehensive error handling: safety blocks, multiple candidates, non-text parts
-- Robust candidate iteration to find first viable text response
-- Environment variable required: `GOOGLE_API_KEY`
+- Simplified response handling using Gemini blueprint pattern
+- Environment variable required: `GOOGLE_API_KEY` (get from https://aistudio.google.com/apikey)
 
 **Data Validation**
 - Zod schemas for runtime type validation on all API inputs
@@ -151,7 +150,7 @@ Preferred communication style: Simple, everyday language.
 **AI & Natural Language Processing**
 - Google Gemini API: Powers the AI chatbot for temple information Q&A
 - Model: gemini-2.5-flash for fast, accurate responses
-- @google/genai SDK for API integration
+- @google/genai SDK for API integration (using blueprint:javascript_gemini pattern)
 - Environment variable required: `GOOGLE_API_KEY` (get from https://aistudio.google.com/apikey)
 
 **Database Infrastructure**
