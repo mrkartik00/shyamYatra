@@ -37,7 +37,9 @@ Preferred communication style: Simple, everyday language.
 - Supabase integration for authentication services
 - Multi-provider support: Google OAuth and phone OTP authentication
 - Session persistence with automatic token refresh
-- Admin role checking via email validation (admin@khatushyamji.com)
+- Server-side JWT verification via Supabase admin client
+- Admin role checking via Supabase app_metadata (server-controlled, prevents privilege escalation)
+- All API requests include Authorization Bearer token from frontend
 
 ### Backend Architecture
 
@@ -48,14 +50,15 @@ Preferred communication style: Simple, everyday language.
 
 **API Design Pattern**
 - RESTful API endpoints organized by resource:
-  - `/api/buses` - Bus search, listings, and CRUD operations
-  - `/api/hotels` - Hotel search, listings, and CRUD operations
-  - `/api/bus-bookings` - Bus reservation management
-  - `/api/hotel-bookings` - Hotel reservation management
-  - `/api/temple-info` - Temple information by category
-  - `/api/festivals` - Festival listings and management
-  - `/api/darshan-timings` - Darshan schedule information
-  - `/api/aarti-schedules` - Aarti timing information
+  - `/api/buses` - Bus search, listings (public)
+  - `/api/hotels` - Hotel search, listings (public)
+  - `/api/bus-bookings` - Bus reservation management (authenticated, user-scoped)
+  - `/api/hotel-bookings` - Hotel reservation management (authenticated, user-scoped)
+  - `/api/temple-info` - Temple information by category (public)
+  - `/api/festivals` - Festival listings (public)
+  - `/api/darshan-timings` - Darshan schedule information (public)
+  - `/api/aarti-schedules` - Aarti timing information (public)
+  - `/api/admin/*` - All admin CRUD operations (authenticated + admin-only)
 
 **Data Validation**
 - Zod schemas for runtime type validation on all API inputs
@@ -77,8 +80,8 @@ Preferred communication style: Simple, everyday language.
 **Data Models**
 - **Buses**: Operator details, routes (from/to cities), schedules, pricing, seat availability, amenities, ratings
 - **Hotels**: Property information, location, distance from temple, room types, pricing, amenities, availability
-- **Bus Bookings**: Passenger details, seat selection, booking references, payment status
-- **Hotel Bookings**: Guest information, room selection, check-in/out dates, booking status
+- **Bus Bookings**: userId (server-set), passenger details, seat selection, booking references, payment status
+- **Hotel Bookings**: userId (server-set), guest information, room selection, check-in/out dates, booking status
 - **Temple Info**: Categorized content (darshan timings, rules, history, facilities)
 - **Festivals**: Upcoming events with dates, descriptions, and special arrangements
 - **Darshan Timings**: Daily schedule information
