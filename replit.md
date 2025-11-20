@@ -67,8 +67,14 @@ Preferred communication style: Simple, everyday language.
 - Google Gemini 2.5-flash model for natural language Q&A about temple information
 - Rate limiting: 5 requests per minute per IP address (in-memory Map-based)
 - Input validation: Zod schema with 500 character maximum
-- HTML tag sanitization on user input for security
-- Temple-specific knowledge base with darshan timings, festivals, travel guidance
+- **Security Features:**
+  - Topic validation: Only temple-related questions allowed
+  - Prompt injection prevention: Detects and blocks malicious patterns
+  - Input sanitization: Removes HTML tags and special characters
+  - Output filtering: Prevents system information leakage
+  - Response length limiting: Max 800 characters
+  - Keyword-based topic filtering with allowed/forbidden patterns
+- Temple-specific knowledge base with strict scope limitation
 - Simplified response handling using Gemini blueprint pattern
 - Environment variable required: `GOOGLE_API_KEY` (get from https://aistudio.google.com/apikey)
 
