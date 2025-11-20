@@ -31,12 +31,19 @@ export async function generateChatResponse(
   context?: string
 ): Promise<string> {
   try {
+    // Check if API key is configured
+    if (!process.env.GOOGLE_API_KEY) {
+      console.error('GOOGLE_API_KEY is not set');
+      return "Chatbot service is not configured. Please contact the administrator to add the Google API key.";
+    }
+
     // Sanitize input - remove any HTML tags
     const sanitizedMessage = userMessage.replace(/<[^>]*>/g, '');
     
     // Construct prompt with temple context
     const fullPrompt = `${TEMPLE_CONTEXT}\n\n${context ? `Context: ${context}\n\n` : ''}User Question: ${sanitizedMessage}\n\nProvide a helpful, concise response:`;
 
+    console.log('Calling Gemini API...');
     const result = await ai.models.generateContent({
       model: "gemini-2.5-flash",
       contents: [{ 
@@ -45,21 +52,19 @@ export async function generateChatResponse(
       }]
     });
 
-    // Check if response exists
-    if (!result.response) {
-      console.error('Gemini returned no response');
-      return "I apologize, but I couldn't generate a response. Please try again.";
-    }
+    console.log('Gemini API response received:', {
+      hasCandidates: result.candidates?.length || 0
+    });
 
     // Check if candidates exist
-    if (!result.response.candidates || result.response.candidates.length === 0) {
+    if (!result.candidates || result.candidates.length === 0) {
       console.error('Gemini returned no candidates');
-      return "I apologize, but I couldn't process that message. Please rephrase your question.";
+      return "I apologize, but I couldn't process that message. Please try again.";
     }
 
     // Iterate through all candidates to find the first viable text response
     // (some candidates may be safety-blocked while others contain valid text)
-    for (const candidate of result.response.candidates) {
+    for (const candidate of result.candidates) {
       // Skip candidates with SAFETY finish reason
       if (candidate.finishReason === 'SAFETY') {
         console.log('Skipping candidate with SAFETY finish reason');
