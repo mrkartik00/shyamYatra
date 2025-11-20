@@ -53,6 +53,7 @@ export type UpdateHotel = z.infer<typeof updateHotelSchema>;
 // Bus Bookings
 export const busBookings = pgTable("bus_bookings", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(),
   busId: varchar("bus_id").notNull(),
   passengerName: text("passenger_name").notNull(),
   passengerEmail: text("passenger_email").notNull(),
@@ -76,6 +77,7 @@ export type BusBooking = typeof busBookings.$inferSelect;
 // Hotel Bookings
 export const hotelBookings = pgTable("hotel_bookings", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(),
   hotelId: varchar("hotel_id").notNull(),
   guestName: text("guest_name").notNull(),
   guestEmail: text("guest_email").notNull(),

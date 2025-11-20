@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { requireAuth, requireAdmin, type AuthRequest } from "./middleware/auth";
 import { 
   insertBusBookingSchema, 
   insertHotelBookingSchema,
@@ -85,30 +86,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Bus Booking Routes
-  app.post("/api/bus-bookings", async (req, res) => {
+  app.post("/api/bus-bookings", requireAuth, async (req: AuthRequest, res) => {
     try {
       const validatedData = insertBusBookingSchema.parse(req.body);
-      const booking = await storage.createBusBooking(validatedData);
+      const booking = await storage.createBusBooking({
+        ...validatedData,
+        userId: req.user!.id
+      });
       res.status(201).json(booking);
     } catch (error: any) {
       res.status(400).json({ message: "Error creating bus booking: " + error.message });
     }
   });
 
-  app.get("/api/bus-bookings", async (req, res) => {
+  app.get("/api/bus-bookings", requireAuth, async (req: AuthRequest, res) => {
     try {
-      const bookings = await storage.getAllBusBookings();
+      const bookings = await storage.getBusBookingsByUserId(req.user!.id);
       res.json(bookings);
     } catch (error: any) {
       res.status(500).json({ message: "Error fetching bus bookings: " + error.message });
     }
   });
 
-  app.get("/api/bus-bookings/:id", async (req, res) => {
+  app.get("/api/bus-bookings/:id", requireAuth, async (req: AuthRequest, res) => {
     try {
       const booking = await storage.getBusBookingById(req.params.id);
       if (!booking) {
         return res.status(404).json({ message: "Booking not found" });
+      }
+      if (booking.userId !== req.user!.id && !req.user!.isAdmin) {
+        return res.status(403).json({ message: "Forbidden" });
       }
       res.json(booking);
     } catch (error: any) {
@@ -117,10 +124,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Hotel Booking Routes
-  app.post("/api/hotel-bookings", async (req, res) => {
+  app.post("/api/hotel-bookings", requireAuth, async (req: AuthRequest, res) => {
     try {
       const validatedData = insertHotelBookingSchema.parse(req.body);
-      const booking = await storage.createHotelBooking(validatedData);
+      const booking = await storage.createHotelBooking({
+        ...validatedData,
+        userId: req.user!.id
+      });
       res.status(201).json(booking);
     } catch (error: any) {
       res.status(400).json({ message: "Error creating hotel booking: " + error.message });

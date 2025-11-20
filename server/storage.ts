@@ -32,11 +32,13 @@ export interface IStorage {
   // Bus Bookings
   getAllBusBookings(): Promise<BusBooking[]>;
   getBusBookingById(id: string): Promise<BusBooking | undefined>;
+  getBusBookingsByUserId(userId: string): Promise<BusBooking[]>;
   createBusBooking(booking: InsertBusBooking): Promise<BusBooking>;
 
   // Hotel Bookings
   getAllHotelBookings(): Promise<HotelBooking[]>;
   getHotelBookingById(id: string): Promise<HotelBooking | undefined>;
+  getHotelBookingsByUserId(userId: string): Promise<HotelBooking[]>;
   createHotelBooking(booking: InsertHotelBooking): Promise<HotelBooking>;
 
   // Temple Information
