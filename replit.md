@@ -1,0 +1,161 @@
+# Khatu Shyam Ji Mandir - Spiritual Travel Platform
+
+## Overview
+
+This is a full-stack spiritual travel booking platform for the Khatu Shyam Ji Mandir (temple). The application enables devotees to plan their pilgrimage by providing comprehensive services including temple information (darshan timings, aarti schedules, festivals), bus ticket bookings, and hotel accommodations near the temple. The platform combines modern travel booking functionality with spiritual authenticity, drawing design inspiration from MakeMyTrip's user interface and Iskcon.org's spiritual aesthetic.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+
+**Framework & Build System**
+- React 18+ with TypeScript for type-safe component development
+- Vite as the build tool and development server for fast hot module replacement
+- Wouter for lightweight client-side routing instead of React Router
+
+**UI Component System**
+- Shadcn UI component library (New York style variant) with Radix UI primitives for accessible, unstyled components
+- Tailwind CSS for utility-first styling with custom design tokens
+- Class Variance Authority (CVA) for component variant management
+- Custom spiritual color palette: Primary saffron (#FF6B35), temple brown (#8B4513), golden accents (#FFD700), cream backgrounds (#FFF8DC)
+
+**Typography Strategy**
+- Multi-script support: Inter for English UI, Noto Sans Devanagari for Hindi/sacred text
+- Google Fonts integration for web font loading
+- Font hierarchy configured for temple names, section headers, and body content
+
+**State Management**
+- TanStack Query (React Query) for server state management, caching, and API synchronization
+- React Context API for authentication state (AuthContext)
+- Local component state with React hooks
+
+**Authentication Flow**
+- Supabase integration for authentication services
+- Multi-provider support: Google OAuth and phone OTP authentication
+- Session persistence with automatic token refresh
+- Admin role checking via email validation (admin@khatushyamji.com)
+
+### Backend Architecture
+
+**Server Framework**
+- Express.js for HTTP server and API routing
+- TypeScript for type safety across backend code
+- Custom middleware for request logging and JSON parsing with raw body preservation
+
+**API Design Pattern**
+- RESTful API endpoints organized by resource:
+  - `/api/buses` - Bus search, listings, and CRUD operations
+  - `/api/hotels` - Hotel search, listings, and CRUD operations
+  - `/api/bus-bookings` - Bus reservation management
+  - `/api/hotel-bookings` - Hotel reservation management
+  - `/api/temple-info` - Temple information by category
+  - `/api/festivals` - Festival listings and management
+  - `/api/darshan-timings` - Darshan schedule information
+  - `/api/aarti-schedules` - Aarti timing information
+
+**Data Validation**
+- Zod schemas for runtime type validation on all API inputs
+- Drizzle-Zod integration for automatic schema generation from database models
+- Separate insert and update schemas for different operation contexts
+
+**Development Environment**
+- Vite middleware integration for seamless development with HMR
+- Conditional Replit plugin loading for deployment platform features
+- Environment-aware serving (development vs. production builds)
+
+### Database Architecture
+
+**ORM & Schema Management**
+- Drizzle ORM for type-safe database queries and migrations
+- PostgreSQL as the primary relational database (via Neon serverless driver)
+- Schema-first development with TypeScript inference
+
+**Data Models**
+- **Buses**: Operator details, routes (from/to cities), schedules, pricing, seat availability, amenities, ratings
+- **Hotels**: Property information, location, distance from temple, room types, pricing, amenities, availability
+- **Bus Bookings**: Passenger details, seat selection, booking references, payment status
+- **Hotel Bookings**: Guest information, room selection, check-in/out dates, booking status
+- **Temple Info**: Categorized content (darshan timings, rules, history, facilities)
+- **Festivals**: Upcoming events with dates, descriptions, and special arrangements
+- **Darshan Timings**: Daily schedule information
+- **Aarti Schedules**: Prayer timing details
+
+**Storage Layer**
+- Abstract storage interface (IStorage) for potential future database swaps
+- CRUD operations encapsulated in storage service
+- Support for search queries (date-based bus/hotel availability)
+
+### Design System
+
+**Spiritual Theming**
+- Custom CSS variables for light/dark mode support
+- Elevation system with hover and active states for interactive elements
+- Border treatments and shadow primitives (shadow-2xs, shadow-xs)
+- Custom border colors for spiritual aesthetic (sacred red, golden accents)
+
+**Responsive Layout**
+- Mobile-first approach with Tailwind breakpoints
+- Consistent spacing system (2, 4, 6, 8, 12, 16 units)
+- Container strategy: full-width heroes, max-w-7xl content, constrained forms
+- Hero section at 65vh with background images and gradient overlays
+
+**Component Patterns**
+- Card-based layouts for information display
+- Badge components for status indicators
+- Accessible form controls with proper labeling
+- Toast notifications for user feedback
+- Sidebar navigation for admin interface
+
+### Admin Interface
+
+**Access Control**
+- Role-based access restricted to admin email
+- Protected routes with loading states and access denied screens
+- Sidebar navigation for administrative sections
+
+**Admin Capabilities**
+- Dashboard overview of bookings and system status
+- CRUD interfaces for buses and hotels
+- Temple information content management
+- Booking management and oversight
+
+## External Dependencies
+
+**Authentication & User Management**
+- Supabase: Provides OAuth (Google) and phone OTP authentication, session management
+- Environment variables required: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`
+
+**Database Infrastructure**
+- Neon Serverless PostgreSQL: Cloud-hosted database with serverless drivers
+- Environment variable required: `DATABASE_URL`
+- Drizzle Kit for migrations (stored in `/migrations` directory)
+
+**UI Component Libraries**
+- Radix UI: 20+ primitive components (accordion, dialog, dropdown, select, etc.)
+- Embla Carousel: For image carousels
+- React Day Picker: Calendar component for date selection
+- CMDK: Command menu component
+- Vaul: Drawer component for mobile interfaces
+
+**Developer Tools**
+- Replit-specific plugins for development banner and cartographer (conditional loading)
+- Runtime error modal overlay for development
+
+**Asset Management**
+- Static images stored in `attached_assets/generated_images/` directory
+- Vite alias configuration for `@assets` path resolution
+- Temple photos, hotel images, bus images, and festival imagery
+
+**Fonts & Icons**
+- Google Fonts: Inter, Noto Sans Devanagari, Roboto
+- Lucide React: Icon library for UI elements
+- React Icons: Additional icon support (Google logo)
+
+**Build & Development**
+- ESBuild: Server bundle compilation for production
+- TSX: TypeScript execution for development server
+- PostCSS with Autoprefixer: CSS processing pipeline
