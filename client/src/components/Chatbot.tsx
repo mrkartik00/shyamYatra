@@ -24,6 +24,9 @@ export default function Chatbot() {
   const [input, setInput] = useState("");
   const { toast } = useToast();
 
+  // Debug: Log to confirm component is rendering
+  console.log('Chatbot component rendered');
+
   const chatMutation = useMutation({
     mutationFn: async (message: string) => {
       const response = await apiRequest("POST", "/api/chat", { message });
@@ -65,16 +68,32 @@ export default function Chatbot() {
 
   return (
     <>
-      {/* Floating Chat Button */}
-      <Button
-        onClick={() => setIsOpen(true)}
-        size="icon"
-        className="fixed bottom-6 right-6 h-14 w-14 rounded-full shadow-lg hover:shadow-xl transition-shadow"
-        style={{ zIndex: 9999 }}
+      {/* Floating Chat Button - Always visible in bottom right */}
+      <button
+        onClick={() => {
+          console.log('Chatbot button clicked!');
+          setIsOpen(true);
+        }}
+        className="fixed h-16 w-16 rounded-full shadow-2xl hover:shadow-xl transition-all"
+        style={{ 
+          zIndex: 9999,
+          position: 'fixed',
+          bottom: '24px',
+          right: '24px',
+          backgroundColor: '#FF6B35',
+          color: 'white',
+          border: 'none',
+          cursor: 'pointer',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center'
+        }}
         data-testid="button-open-chatbot"
+        aria-label="Open Chat"
+        type="button"
       >
-        <MessageCircle className="h-6 w-6" />
-      </Button>
+        <MessageCircle className="h-8 w-8" />
+      </button>
 
       {/* Chat Dialog */}
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
