@@ -30,7 +30,7 @@ export async function requireAuth(req: AuthRequest, res: Response, next: NextFun
       id: user.id,
       email: user.email,
       phone: user.phone,
-      isAdmin: user.email === 'admin@khatushyamji.com'
+      isAdmin: user.app_metadata?.isAdmin === true
     };
 
     next();

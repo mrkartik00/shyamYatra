@@ -68,6 +68,7 @@ export const busBookings = pgTable("bus_bookings", {
 
 export const insertBusBookingSchema = createInsertSchema(busBookings).omit({ 
   id: true, 
+  userId: true,
   bookingDate: true,
   bookingReference: true 
 });
@@ -95,6 +96,7 @@ export const hotelBookings = pgTable("hotel_bookings", {
 
 export const insertHotelBookingSchema = createInsertSchema(hotelBookings).omit({ 
   id: true, 
+  userId: true,
   bookingDate: true,
   bookingReference: true 
 });

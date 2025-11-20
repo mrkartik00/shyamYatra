@@ -10,6 +10,8 @@ import {
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 
+const SYSTEM_USER_ID = "system";
+
 export interface IStorage {
   // Buses
   getAllBuses(): Promise<Bus[]>;
@@ -369,6 +371,10 @@ export class MemStorage implements IStorage {
     return this.busBookings.get(id);
   }
 
+  async getBusBookingsByUserId(userId: string): Promise<BusBooking[]> {
+    return Array.from(this.busBookings.values()).filter(b => b.userId === userId);
+  }
+
   async createBusBooking(insertBooking: InsertBusBooking): Promise<BusBooking> {
     const id = randomUUID();
     const bookingReference = `BSB${Date.now().toString().slice(-6)}`;
@@ -393,6 +399,10 @@ export class MemStorage implements IStorage {
 
   async getHotelBookingById(id: string): Promise<HotelBooking | undefined> {
     return this.hotelBookings.get(id);
+  }
+
+  async getHotelBookingsByUserId(userId: string): Promise<HotelBooking[]> {
+    return Array.from(this.hotelBookings.values()).filter(b => b.userId === userId);
   }
 
   async createHotelBooking(insertBooking: InsertHotelBooking): Promise<HotelBooking> {

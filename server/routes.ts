@@ -137,20 +137,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/hotel-bookings", async (req, res) => {
+  app.get("/api/hotel-bookings", requireAuth, async (req: AuthRequest, res) => {
     try {
-      const bookings = await storage.getAllHotelBookings();
+      const bookings = req.user!.isAdmin 
+        ? await storage.getAllHotelBookings()
+        : await storage.getHotelBookingsByUserId(req.user!.id);
       res.json(bookings);
     } catch (error: any) {
       res.status(500).json({ message: "Error fetching hotel bookings: " + error.message });
     }
   });
 
-  app.get("/api/hotel-bookings/:id", async (req, res) => {
+  app.get("/api/hotel-bookings/:id", requireAuth, async (req: AuthRequest, res) => {
     try {
       const booking = await storage.getHotelBookingById(req.params.id);
       if (!booking) {
         return res.status(404).json({ message: "Booking not found" });
+      }
+      if (booking.userId !== req.user!.id && !req.user!.isAdmin) {
+        return res.status(403).json({ message: "Forbidden" });
       }
       res.json(booking);
     } catch (error: any) {
@@ -217,7 +222,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // ============================================
 
   // Admin - Bus Management
-  app.post("/api/admin/buses", async (req, res) => {
+  app.post("/api/admin/buses", requireAuth, requireAdmin, async (req: AuthRequest, res) => {
     try {
       const validatedData = insertBusSchema.parse(req.body);
       const bus = await storage.createBus(validatedData);
@@ -227,7 +232,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/admin/buses/:id", async (req, res) => {
+  app.put("/api/admin/buses/:id", requireAuth, requireAdmin, async (req: AuthRequest, res) => {
     try {
       const validatedData = updateBusSchema.parse(req.body);
       const bus = await storage.updateBus(req.params.id, validatedData);
@@ -240,7 +245,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/admin/buses/:id", async (req, res) => {
+  app.delete("/api/admin/buses/:id", requireAuth, requireAdmin, async (req: AuthRequest, res) => {
     try {
       const deleted = await storage.deleteBus(req.params.id);
       if (!deleted) {
@@ -253,7 +258,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin - Hotel Management
-  app.post("/api/admin/hotels", async (req, res) => {
+  app.post("/api/admin/hotels", requireAuth, requireAdmin, async (req: AuthRequest, res) => {
     try {
       const validatedData = insertHotelSchema.parse(req.body);
       const hotel = await storage.createHotel(validatedData);
@@ -263,7 +268,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/admin/hotels/:id", async (req, res) => {
+  app.put("/api/admin/hotels/:id", requireAuth, requireAdmin, async (req: AuthRequest, res) => {
     try {
       const validatedData = updateHotelSchema.parse(req.body);
       const hotel = await storage.updateHotel(req.params.id, validatedData);
@@ -276,7 +281,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/admin/hotels/:id", async (req, res) => {
+  app.delete("/api/admin/hotels/:id", requireAuth, requireAdmin, async (req: AuthRequest, res) => {
     try {
       const deleted = await storage.deleteHotel(req.params.id);
       if (!deleted) {
@@ -289,7 +294,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin - Temple Info Management
-  app.post("/api/admin/temple-info", async (req, res) => {
+  app.post("/api/admin/temple-info", requireAuth, requireAdmin, async (req: AuthRequest, res) => {
     try {
       const validatedData = insertTempleInfoSchema.parse(req.body);
       const info = await storage.createTempleInfo(validatedData);
@@ -299,7 +304,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/admin/temple-info/:id", async (req, res) => {
+  app.put("/api/admin/temple-info/:id", requireAuth, requireAdmin, async (req: AuthRequest, res) => {
     try {
       const validatedData = updateTempleInfoSchema.parse(req.body);
       const info = await storage.updateTempleInfo(req.params.id, validatedData);
@@ -312,7 +317,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/admin/temple-info/:id", async (req, res) => {
+  app.delete("/api/admin/temple-info/:id", requireAuth, requireAdmin, async (req: AuthRequest, res) => {
     try {
       const deleted = await storage.deleteTempleInfo(req.params.id);
       if (!deleted) {
@@ -325,7 +330,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin - Festival Management
-  app.post("/api/admin/festivals", async (req, res) => {
+  app.post("/api/admin/festivals", requireAuth, requireAdmin, async (req: AuthRequest, res) => {
     try {
       const validatedData = insertFestivalSchema.parse(req.body);
       const festival = await storage.createFestival(validatedData);
@@ -335,7 +340,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/admin/festivals/:id", async (req, res) => {
+  app.put("/api/admin/festivals/:id", requireAuth, requireAdmin, async (req: AuthRequest, res) => {
     try {
       const validatedData = updateFestivalSchema.parse(req.body);
       const festival = await storage.updateFestival(req.params.id, validatedData);
@@ -348,7 +353,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/admin/festivals/:id", async (req, res) => {
+  app.delete("/api/admin/festivals/:id", requireAuth, requireAdmin, async (req: AuthRequest, res) => {
     try {
       const deleted = await storage.deleteFestival(req.params.id);
       if (!deleted) {
@@ -361,7 +366,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin - Darshan Timing Management
-  app.post("/api/admin/darshan-timings", async (req, res) => {
+  app.post("/api/admin/darshan-timings", requireAuth, requireAdmin, async (req: AuthRequest, res) => {
     try {
       const validatedData = insertDarshanTimingSchema.parse(req.body);
       const timing = await storage.createDarshanTiming(validatedData);
@@ -371,7 +376,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/admin/darshan-timings/:id", async (req, res) => {
+  app.put("/api/admin/darshan-timings/:id", requireAuth, requireAdmin, async (req: AuthRequest, res) => {
     try {
       const validatedData = updateDarshanTimingSchema.parse(req.body);
       const timing = await storage.updateDarshanTiming(req.params.id, validatedData);
@@ -384,7 +389,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/admin/darshan-timings/:id", async (req, res) => {
+  app.delete("/api/admin/darshan-timings/:id", requireAuth, requireAdmin, async (req: AuthRequest, res) => {
     try {
       const deleted = await storage.deleteDarshanTiming(req.params.id);
       if (!deleted) {
@@ -397,7 +402,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin - Aarti Schedule Management
-  app.post("/api/admin/aarti-schedule", async (req, res) => {
+  app.post("/api/admin/aarti-schedule", requireAuth, requireAdmin, async (req: AuthRequest, res) => {
     try {
       const validatedData = insertAartiScheduleSchema.parse(req.body);
       const schedule = await storage.createAartiSchedule(validatedData);
@@ -407,7 +412,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/admin/aarti-schedule/:id", async (req, res) => {
+  app.put("/api/admin/aarti-schedule/:id", requireAuth, requireAdmin, async (req: AuthRequest, res) => {
     try {
       const validatedData = updateAartiScheduleSchema.parse(req.body);
       const schedule = await storage.updateAartiSchedule(req.params.id, validatedData);
@@ -420,7 +425,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/admin/aarti-schedule/:id", async (req, res) => {
+  app.delete("/api/admin/aarti-schedule/:id", requireAuth, requireAdmin, async (req: AuthRequest, res) => {
     try {
       const deleted = await storage.deleteAartiSchedule(req.params.id);
       if (!deleted) {
@@ -433,7 +438,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin - All Bookings View
-  app.get("/api/admin/all-bookings", async (req, res) => {
+  app.get("/api/admin/all-bookings", requireAuth, requireAdmin, async (req: AuthRequest, res) => {
     try {
       const [busBookings, hotelBookings] = await Promise.all([
         storage.getAllBusBookings(),
