@@ -69,7 +69,8 @@ export default function Chatbot() {
       <Button
         onClick={() => setIsOpen(true)}
         size="icon"
-        className="fixed bottom-6 right-6 h-14 w-14 rounded-full shadow-lg z-50"
+        className="fixed bottom-6 right-6 h-14 w-14 rounded-full shadow-lg hover:shadow-xl transition-shadow"
+        style={{ zIndex: 9999 }}
         data-testid="button-open-chatbot"
       >
         <MessageCircle className="h-6 w-6" />
