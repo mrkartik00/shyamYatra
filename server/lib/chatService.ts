@@ -2,7 +2,7 @@
 // Using blueprint:javascript_gemini
 import { GoogleGenAI } from "@google/genai";
 
-const ai = new GoogleGenAI({ apiKey: process.env.GOOGLE_API_KEY || "" });
+const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
 
 // Temple-specific knowledge base for grounding responses
 const TEMPLE_CONTEXT = `
@@ -32,9 +32,9 @@ export async function generateChatResponse(
 ): Promise<string> {
   try {
     // Check if API key is configured
-    if (!process.env.GOOGLE_API_KEY) {
-      console.error('GOOGLE_API_KEY is not set');
-      return "Chatbot service is not configured. Please contact the administrator to add the Google API key.";
+    if (!process.env.GEMINI_API_KEY) {
+      console.error('GEMINI_API_KEY is not set');
+      return "Chatbot service is not configured. Please contact the administrator to add the Gemini API key.";
     }
 
     // Sanitize input - remove any HTML tags
@@ -43,67 +43,18 @@ export async function generateChatResponse(
     // Construct prompt with temple context
     const fullPrompt = `${TEMPLE_CONTEXT}\n\n${context ? `Context: ${context}\n\n` : ''}User Question: ${sanitizedMessage}\n\nProvide a helpful, concise response:`;
 
-    console.log('Calling Gemini API...');
-    const result = await ai.models.generateContent({
+    console.log('Calling Gemini API with prompt length:', fullPrompt.length);
+    
+    // Use simple string format as per Gemini blueprint
+    const response = await ai.models.generateContent({
       model: "gemini-2.5-flash",
-      contents: [{ 
-        role: "user", 
-        parts: [{ text: fullPrompt }] 
-      }]
+      contents: fullPrompt,
     });
 
-    console.log('Gemini API response received:', {
-      hasCandidates: result.candidates?.length || 0
-    });
+    console.log('Gemini API response received, has text:', !!response.text);
 
-    // Check if candidates exist
-    if (!result.candidates || result.candidates.length === 0) {
-      console.error('Gemini returned no candidates');
-      return "I apologize, but I couldn't process that message. Please try again.";
-    }
-
-    // Iterate through all candidates to find the first viable text response
-    // (some candidates may be safety-blocked while others contain valid text)
-    for (const candidate of result.candidates) {
-      // Skip candidates with SAFETY finish reason
-      if (candidate.finishReason === 'SAFETY') {
-        console.log('Skipping candidate with SAFETY finish reason');
-        continue;
-      }
-
-      // Skip candidates that are safety-blocked via safety ratings
-      if (candidate.safetyRatings && candidate.safetyRatings.some((rating: any) => rating.blocked)) {
-        console.log('Skipping safety-blocked candidate (safetyRatings)');
-        continue;
-      }
-
-      // Check if candidate has content with parts
-      if (!candidate.content || !candidate.content.parts || candidate.content.parts.length === 0) {
-        console.log('Skipping candidate with no content');
-        continue;
-      }
-
-      // Find the first text part in this candidate
-      for (const part of candidate.content.parts) {
-        // Skip parts with safety finish reason (if exists)
-        if ((part as any).finishReason === 'SAFETY') {
-          console.log('Skipping part with SAFETY finish reason');
-          continue;
-        }
-
-        // Only process parts that have actual text content
-        // Skip function_call, executable code, or other non-text parts
-        if (part.text && typeof part.text === 'string' && part.text.trim().length > 0) {
-          // Found viable text response!
-          console.log('Found viable text response');
-          return part.text;
-        }
-      }
-    }
-
-    // If we get here, all candidates were either blocked or had no text
-    console.error('No viable text found in any candidate (likely all safety-blocked)');
-    return "I apologize, but I cannot respond to that message due to safety guidelines. Please ask a different question about the temple.";
+    // Return the text response directly
+    return response.text || "I apologize, but I couldn't generate a response. Please try again.";
   } catch (error: any) {
     console.error('Gemini API Error:', error);
     
