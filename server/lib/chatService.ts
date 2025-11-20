@@ -37,7 +37,7 @@ export async function generateChatResponse(
     // Construct prompt with temple context
     const fullPrompt = `${TEMPLE_CONTEXT}\n\n${context ? `Context: ${context}\n\n` : ''}User Question: ${sanitizedMessage}\n\nProvide a helpful, concise response:`;
 
-    const response = await ai.models.generateContent({
+    const result = await ai.models.generateContent({
       model: "gemini-2.5-flash",
       contents: [{ 
         role: "user", 
@@ -45,9 +45,21 @@ export async function generateChatResponse(
       }]
     });
 
+    // Check if response exists (handles safety blocks and errors)
+    if (!result.response) {
+      console.error('Gemini returned no response');
+      return "I apologize, but I couldn't generate a response. Please try again.";
+    }
+
+    // Check if candidates exist (safety blocks return empty candidates)
+    if (!result.response.candidates || result.response.candidates.length === 0) {
+      console.error('Gemini returned no candidates (likely safety block)');
+      return "I apologize, but I couldn't process that message. Please rephrase your question.";
+    }
+
     // React automatically escapes text content, so no need to double-escape here
-    // response.text is a property, not a method
-    const responseText = response.text;
+    // Access the text via result.response.text() method
+    const responseText = result.response.text();
     return responseText || "I apologize, but I couldn't generate a response. Please try again.";
   } catch (error: any) {
     console.error('Gemini API Error:', error);

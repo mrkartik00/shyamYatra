@@ -17,21 +17,19 @@ export function Navbar() {
   return (
     <nav className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-16 items-center justify-between">
-        <Link href="/">
-          <a className="flex items-center space-x-2 hover:opacity-80 transition-opacity">
-            <h1 className="text-xl font-bold font-serif" data-testid="text-logo">
-              Khatu Shyam Ji Mandir
-            </h1>
-          </a>
+        <Link href="/" className="flex items-center space-x-2 hover:opacity-80 transition-opacity">
+          <h1 className="text-xl font-bold font-serif" data-testid="text-logo">
+            Khatu Shyam Ji Mandir
+          </h1>
         </Link>
 
         <div className="flex items-center gap-4">
-          <Link href="/buses">
-            <Button variant="ghost" data-testid="link-buses">Buses</Button>
-          </Link>
-          <Link href="/hotels">
-            <Button variant="ghost" data-testid="link-hotels">Hotels</Button>
-          </Link>
+          <Button variant="ghost" asChild data-testid="link-buses">
+            <Link href="/buses">Buses</Link>
+          </Button>
+          <Button variant="ghost" asChild data-testid="link-hotels">
+            <Link href="/hotels">Hotels</Link>
+          </Button>
 
           {user ? (
             <DropdownMenu>
@@ -47,12 +45,10 @@ export function Navbar() {
                 <DropdownMenuSeparator />
                 {isAdmin && (
                   <>
-                    <DropdownMenuItem asChild>
+                    <DropdownMenuItem asChild data-testid="link-admin">
                       <Link href="/admin">
-                        <a className="flex items-center cursor-pointer w-full" data-testid="link-admin">
-                          <Shield className="mr-2 h-4 w-4" />
-                          Admin Panel
-                        </a>
+                        <Shield className="mr-2 h-4 w-4" />
+                        Admin Panel
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
@@ -74,9 +70,9 @@ export function Navbar() {
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <Link href="/login">
-              <Button data-testid="button-login">Login</Button>
-            </Link>
+            <Button asChild data-testid="button-login">
+              <Link href="/login">Login</Link>
+            </Button>
           )}
         </div>
       </div>
