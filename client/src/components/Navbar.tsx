@@ -17,32 +17,32 @@ export function Navbar() {
 
   return (
     <nav className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-16 items-center justify-between">
-        <Link href="/" className="flex items-center gap-3 hover:opacity-80 transition-opacity">
+      <div className="container flex h-16 items-center justify-between px-4">
+        <Link href="/" className="flex items-center gap-2 md:gap-3 hover:opacity-80 transition-opacity">
           <img 
             src={basuriLogo} 
             alt="Khatu Shyam Yatra Logo" 
-            className="w-10 h-10 object-contain"
+            className="w-8 h-8 md:w-10 md:h-10 object-contain flex-shrink-0"
             data-testid="img-logo"
           />
-          <h1 className="text-xl font-bold font-serif text-primary" data-testid="text-logo">
+          <h1 className="text-base sm:text-lg md:text-xl font-bold font-serif text-primary whitespace-nowrap" data-testid="text-logo">
             Khatu Shyam Yatra
           </h1>
         </Link>
 
-        <div className="flex items-center gap-4">
-          <Button variant="ghost" asChild data-testid="link-buses">
+        <div className="flex items-center gap-1 sm:gap-2 md:gap-4">
+          <Button variant="ghost" size="sm" asChild data-testid="link-buses" className="text-xs sm:text-sm">
             <Link href="/buses">Buses</Link>
           </Button>
-          <Button variant="ghost" asChild data-testid="link-hotels">
+          <Button variant="ghost" size="sm" asChild data-testid="link-hotels" className="text-xs sm:text-sm">
             <Link href="/hotels">Hotels</Link>
           </Button>
 
           {user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="icon" data-testid="button-user-menu">
-                  <User className="h-4 w-4" />
+                <Button variant="outline" size="icon" data-testid="button-user-menu" className="h-8 w-8 sm:h-9 sm:w-9">
+                  <User className="h-3 w-3 sm:h-4 sm:w-4" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
@@ -66,7 +66,7 @@ export function Navbar() {
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <Button asChild data-testid="button-login">
+            <Button size="sm" asChild data-testid="button-login" className="text-xs sm:text-sm">
               <Link href="/login">Login</Link>
             </Button>
           )}
