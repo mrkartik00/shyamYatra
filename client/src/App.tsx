@@ -9,6 +9,7 @@ import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { HelmetProvider } from "react-helmet-async";
 import { Navbar } from "@/components/Navbar";
 import Chatbot from "@/components/Chatbot";
+import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import Home from "@/pages/home";
 import Buses from "@/pages/buses";
 import Hotels from "@/pages/hotels";
@@ -146,6 +147,7 @@ function App() {
             <Toaster />
             <Router />
             <Chatbot />
+            <FloatingWhatsApp />
           </TooltipProvider>
         </AuthProvider>
       </QueryClientProvider>

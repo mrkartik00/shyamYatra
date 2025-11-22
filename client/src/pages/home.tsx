@@ -4,6 +4,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Calendar, Clock, MapPin, Phone, Star, Users, Bus, Hotel, Mail, Facebook, Twitter, Instagram } from "lucide-react";
 import { Link } from "wouter";
 import { SEO } from "@/components/SEO";
+import { SiWhatsapp } from "react-icons/si";
 import heroImage from "@assets/generated_images/Temple_hero_entrance_sunset_af364189.png";
 import templeInterior from "@assets/generated_images/Temple_interior_deity_darshan_c79f2f3a.png";
 import devotees from "@assets/generated_images/Devotees_in_prayer_bbb9d15b.png";
@@ -44,14 +45,26 @@ export default function Home() {
             >
               <Link href="#booking">Plan Your Darshan</Link>
             </Button>
-            <a 
-              href="tel:9649098116"
-              className="flex items-center gap-2 text-white hover:text-accent transition-colors"
-              data-testid="link-hero-contact"
-            >
-              <Phone className="w-5 h-5" />
-              <span className="text-lg font-semibold">9649098116</span>
-            </a>
+            <div className="flex items-center gap-4">
+              <a 
+                href="tel:9649098116"
+                className="flex items-center gap-2 text-white hover:text-accent transition-colors"
+                data-testid="link-hero-contact"
+              >
+                <Phone className="w-5 h-5" />
+                <span className="text-lg font-semibold">9649098116</span>
+              </a>
+              <a
+                href="https://wa.me/919649098116"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600 transition-colors"
+                data-testid="button-hero-whatsapp"
+              >
+                <SiWhatsapp className="w-5 h-5" />
+                <span className="font-semibold">WhatsApp</span>
+              </a>
+            </div>
           </div>
           
           <div className="bg-accent/20 backdrop-blur-md border border-accent/30 rounded-md px-6 py-3 inline-block">
@@ -415,10 +428,24 @@ export default function Home() {
             <div>
               <h3 className="text-lg font-bold mb-4 font-serif">Contact Us</h3>
               <div className="space-y-3 text-sm">
-                <p className="flex items-center gap-2">
+                <div className="flex items-center gap-3">
                   <Phone className="w-4 h-4" />
-                  9649098116
-                </p>
+                  <a href="tel:9649098116" className="hover:text-primary transition-colors">
+                    9649098116
+                  </a>
+                </div>
+                <div className="flex items-center gap-3">
+                  <SiWhatsapp className="w-4 h-4 text-green-500" />
+                  <a 
+                    href="https://wa.me/919649098116" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="hover:text-primary transition-colors"
+                    data-testid="link-footer-whatsapp"
+                  >
+                    WhatsApp Us
+                  </a>
+                </div>
                 <p className="flex items-center gap-2">
                   <Mail className="w-4 h-4" />
                   info@khatushyamji.com
