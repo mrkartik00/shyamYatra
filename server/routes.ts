@@ -501,6 +501,65 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // One-time admin setup endpoint
+  // Visit this URL once to automatically set admin privileges
+  app.get("/api/setup-admin", async (req, res) => {
+    try {
+      const { supabaseAdmin } = await import("./lib/supabase");
+      const adminEmail = "ajaysamota500@gmail.com";
+      
+      // Find user by email
+      const { data: users, error: listError } = await supabaseAdmin.auth.admin.listUsers();
+      
+      if (listError) {
+        return res.status(500).json({ 
+          error: "Failed to fetch users", 
+          details: listError.message 
+        });
+      }
+      
+      const adminUser = users.users.find(u => u.email === adminEmail);
+      
+      if (!adminUser) {
+        return res.status(404).json({ 
+          error: `User ${adminEmail} not found. Please login with Google first.` 
+        });
+      }
+      
+      // Update user's app_metadata to set isAdmin flag
+      const { data, error: updateError } = await supabaseAdmin.auth.admin.updateUserById(
+        adminUser.id,
+        {
+          app_metadata: {
+            ...adminUser.app_metadata,
+            isAdmin: true
+          }
+        }
+      );
+      
+      if (updateError) {
+        return res.status(500).json({ 
+          error: "Failed to update user", 
+          details: updateError.message 
+        });
+      }
+      
+      res.json({ 
+        success: true,
+        message: `✅ Admin privileges granted to ${adminEmail}`,
+        user: {
+          email: data.user.email,
+          isAdmin: data.user.app_metadata?.isAdmin
+        }
+      });
+    } catch (error: any) {
+      res.status(500).json({ 
+        error: "Setup failed", 
+        details: error.message 
+      });
+    }
+  });
+
   const httpServer = createServer(app);
 
   return httpServer;
