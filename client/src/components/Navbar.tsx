@@ -10,6 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { User, LogOut } from "lucide-react";
+import basuriLogo from "@assets/generated_images/spiritual_basuri_flute_logo.png";
 
 export function Navbar() {
   const { user, signOut } = useAuth();
@@ -17,10 +18,19 @@ export function Navbar() {
   return (
     <nav className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-16 items-center justify-between">
-        <Link href="/" className="flex items-center space-x-2 hover:opacity-80 transition-opacity">
-          <h1 className="text-xl font-bold font-serif" data-testid="text-logo">
-            Khatu Shyam Ji Mandir
-          </h1>
+        <Link href="/" className="flex items-center gap-3 hover:opacity-80 transition-opacity">
+          <img 
+            src={basuriLogo} 
+            alt="Khatu Shyam Yatra Logo" 
+            className="w-10 h-10 object-contain"
+            data-testid="img-logo"
+          />
+          <div className="flex flex-col">
+            <h1 className="text-lg font-bold font-serif text-primary" data-testid="text-logo">
+              Khatu Shyam Yatra
+            </h1>
+            <p className="text-xs text-muted-foreground font-devanagari">खातू श्याम यात्रा</p>
+          </div>
         </Link>
 
         <div className="flex items-center gap-4">

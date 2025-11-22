@@ -12,6 +12,7 @@ import {
   SidebarFooter
 } from "@/components/ui/sidebar";
 import { LayoutDashboard, Bus, Hotel, Building2, ShoppingBag, Home } from "lucide-react";
+import basuriLogo from "@assets/generated_images/spiritual_basuri_flute_logo.png";
 
 const menuItems = [
   {
@@ -47,9 +48,16 @@ export function AdminSidebar() {
   return (
     <Sidebar>
       <SidebarHeader className="border-b px-6 py-4">
-        <div className="flex items-center gap-2">
-          <Building2 className="h-6 w-6 text-primary" />
-          <span className="text-lg font-bold">Admin Panel</span>
+        <div className="flex items-center gap-3">
+          <img 
+            src={basuriLogo} 
+            alt="Khatu Shyam Yatra" 
+            className="w-8 h-8 object-contain"
+          />
+          <div className="flex flex-col">
+            <span className="text-base font-bold text-primary">Khatu Shyam Yatra</span>
+            <span className="text-xs text-muted-foreground">Admin Panel</span>
+          </div>
         </div>
       </SidebarHeader>
       <SidebarContent>

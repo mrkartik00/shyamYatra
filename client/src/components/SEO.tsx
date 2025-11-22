@@ -11,11 +11,11 @@ interface SEOProps {
 export function SEO({ 
   title, 
   description, 
-  keywords = "Khatu Shyam Ji Mandir, खातू श्याम जी, Shyam Baba Temple, Darshan Timings, Temple Aarti, Bus Booking, Hotel Booking Khatu, Rajasthan Temple, Sikar Temple, Hindu Pilgrimage",
+  keywords = "Khatu Shyam Yatra, खातू श्याम यात्रा, Khatu Shyam Ji Mandir, Shyam Baba Temple, Darshan Timings, Temple Aarti, Bus Booking, Hotel Booking Khatu, Rajasthan Temple, Sikar Temple, Hindu Pilgrimage",
   ogImage = "https://shrikhatushyamyatra.com/og-image.jpg",
   canonical
 }: SEOProps) {
-  const fullTitle = `${title} | Khatu Shyam Ji Mandir`;
+  const fullTitle = `${title} | Khatu Shyam Yatra`;
   const url = canonical || `https://shrikhatushyamyatra.com${window.location.pathname}`;
 
   return (
