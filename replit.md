@@ -137,9 +137,12 @@ Preferred communication style: Simple, everyday language.
 ### Admin Interface
 
 **Access Control**
-- Role-based access restricted to admin email
+- Role-based access restricted to admin email: **ajaysamota500@gmail.com**
+- Frontend: Email-based admin check in AuthContext for UI visibility
+- Backend: Supabase app_metadata.isAdmin flag for secure API authorization
 - Protected routes with loading states and access denied screens
 - Sidebar navigation for administrative sections
+- Admin panel accessible only via direct URL: /admin (no public links)
 
 **Admin Capabilities**
 - Dashboard overview of bookings and system status

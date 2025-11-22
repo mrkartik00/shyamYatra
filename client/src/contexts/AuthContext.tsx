@@ -22,13 +22,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null);
-      setIsAdmin(session?.user?.email === 'admin@khatushyamji.com' || false);
+      setIsAdmin(session?.user?.email === 'ajaysamota500@gmail.com' || false);
       setLoading(false);
     });
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
-      setIsAdmin(session?.user?.email === 'admin@khatushyamji.com' || false);
+      setIsAdmin(session?.user?.email === 'ajaysamota500@gmail.com' || false);
       setLoading(false);
     });
 
