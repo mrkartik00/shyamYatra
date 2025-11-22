@@ -14,7 +14,7 @@ export default function Home() {
   return (
     <div>
       <SEO 
-        title="खातू श्याम जी मंदिर - Darshan, Bus & Hotel Booking"
+        title="Khatu Shyam Yatra - Darshan, Bus & Hotel Booking"
         description="Complete spiritual travel platform for Khatu Shyam Ji devotees. Get darshan timings, aarti schedules, festival information, and book bus & hotel online. Contact: 9649098116"
         canonical="https://shrikhatushyamyatra.com"
       />
@@ -28,11 +28,11 @@ export default function Home() {
         </div>
         
         <div className="relative z-10 text-center px-4 max-w-5xl mx-auto">
-          <h1 className="text-5xl md:text-7xl font-bold text-white mb-4 font-serif" data-testid="text-hero-title">
-            खातू श्याम जी मंदिर
+          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-4 font-serif" data-testid="text-hero-title">
+            Khatu Shyam Yatra
           </h1>
-          <p className="text-2xl md:text-3xl text-white/90 mb-2">Khatu Shyam Ji Mandir</p>
-          <p className="text-lg md:text-xl text-white/80 mb-8 max-w-2xl mx-auto">
+          <p className="text-xl sm:text-2xl md:text-3xl text-white/90 mb-2 font-devanagari">खातू श्याम यात्रा</p>
+          <p className="text-base sm:text-lg md:text-xl text-white/80 mb-8 max-w-2xl mx-auto">
             Plan your sacred darshan journey with complete travel arrangements
           </p>
           
@@ -79,7 +79,7 @@ export default function Home() {
       <section className="py-16 px-4 bg-background">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4 font-serif" data-testid="text-section-temple-info">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-4 font-serif" data-testid="text-section-temple-info">
               Temple Information
             </h2>
             <div className="w-24 h-1 bg-primary mx-auto rounded-full"></div>
@@ -161,11 +161,11 @@ export default function Home() {
       <section id="booking" className="py-16 px-4 bg-card">
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold text-card-foreground mb-4 font-serif" data-testid="text-section-booking">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-card-foreground mb-4 font-serif" data-testid="text-section-booking">
               Plan Your Journey
             </h2>
             <div className="w-24 h-1 bg-primary mx-auto rounded-full"></div>
-            <p className="text-muted-foreground mt-4">Book bus tickets and hotel accommodations for your darshan</p>
+            <p className="text-sm sm:text-base text-muted-foreground mt-4">Book bus tickets and hotel accommodations for your darshan</p>
           </div>
 
           <Card>
@@ -185,9 +185,9 @@ export default function Home() {
                 <TabsContent value="bus" className="space-y-6">
                   <div className="text-center py-8">
                     <Bus className="w-16 h-16 text-primary mx-auto mb-4" />
-                    <h3 className="text-2xl font-semibold mb-2">Book Your Bus Journey</h3>
-                    <p className="text-muted-foreground mb-6">
-                      Comfortable and safe travel to Khatu Shyam Ji Mandir
+                    <h3 className="text-xl sm:text-2xl font-semibold mb-2">Book Your Bus Journey</h3>
+                    <p className="text-sm sm:text-base text-muted-foreground mb-6">
+                      Comfortable and safe travel to Khatu Shyam Ji Temple
                     </p>
                     <Button size="lg" asChild data-testid="button-search-buses">
                       <Link href="/buses">Search Available Buses</Link>
@@ -198,8 +198,8 @@ export default function Home() {
                 <TabsContent value="hotel" className="space-y-6">
                   <div className="text-center py-8">
                     <Hotel className="w-16 h-16 text-primary mx-auto mb-4" />
-                    <h3 className="text-2xl font-semibold mb-2">Book Your Stay</h3>
-                    <p className="text-muted-foreground mb-6">
+                    <h3 className="text-xl sm:text-2xl font-semibold mb-2">Book Your Stay</h3>
+                    <p className="text-sm sm:text-base text-muted-foreground mb-6">
                       Comfortable accommodations near the temple
                     </p>
                     <Button size="lg" asChild data-testid="button-search-hotels">
@@ -218,21 +218,21 @@ export default function Home() {
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div>
-              <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-6 font-serif" data-testid="text-section-history">
+              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-6 font-serif" data-testid="text-section-history">
                 Temple History & Significance
               </h2>
               <div className="space-y-4 text-muted-foreground">
-                <p className="leading-relaxed">
-                  Khatu Shyam Ji Mandir is one of the most sacred pilgrimage sites dedicated to Barbarika, 
+                <p className="text-sm sm:text-base leading-relaxed">
+                  Khatu Shyam Ji Temple is one of the most sacred pilgrimage sites dedicated to Barbarika, 
                   the grandson of Bhima from the Mahabharata. The temple holds immense religious significance 
                   for devotees across India.
                 </p>
-                <p className="leading-relaxed">
+                <p className="text-sm sm:text-base leading-relaxed">
                   Located in Khatu village of Sikar district in Rajasthan, the temple attracts millions of 
                   devotees every year, especially during the Phalguna Mela. The deity is believed to fulfill 
                   the wishes of true devotees who visit with pure hearts.
                 </p>
-                <p className="leading-relaxed">
+                <p className="text-sm sm:text-base leading-relaxed">
                   The temple's unique architecture showcases traditional Rajasthani design with beautiful 
                   marble work and intricate carvings. The serene atmosphere provides a perfect setting for 
                   spiritual reflection and devotion.
@@ -267,7 +267,7 @@ export default function Home() {
       <section className="py-16 px-4 bg-card">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold text-card-foreground mb-4 font-serif" data-testid="text-section-guidelines">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-card-foreground mb-4 font-serif" data-testid="text-section-guidelines">
               Visitor Guidelines & Resources
             </h2>
             <div className="w-24 h-1 bg-primary mx-auto rounded-full"></div>
