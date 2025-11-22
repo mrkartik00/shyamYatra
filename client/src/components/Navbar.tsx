@@ -25,12 +25,9 @@ export function Navbar() {
             className="w-10 h-10 object-contain"
             data-testid="img-logo"
           />
-          <div className="flex flex-col">
-            <h1 className="text-lg font-bold font-serif text-primary" data-testid="text-logo">
-              Khatu Shyam Yatra
-            </h1>
-            <p className="text-xs text-muted-foreground font-devanagari">खातू श्याम यात्रा</p>
-          </div>
+          <h1 className="text-xl font-bold font-serif text-primary" data-testid="text-logo">
+            Khatu Shyam Yatra
+          </h1>
         </Link>
 
         <div className="flex items-center gap-4">
