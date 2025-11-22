@@ -3,6 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Calendar, Clock, MapPin, Phone, Star, Users, Bus, Hotel, Mail, Facebook, Twitter, Instagram } from "lucide-react";
 import { Link } from "wouter";
+import { SEO } from "@/components/SEO";
 import heroImage from "@assets/generated_images/Temple_hero_entrance_sunset_af364189.png";
 import templeInterior from "@assets/generated_images/Temple_interior_deity_darshan_c79f2f3a.png";
 import devotees from "@assets/generated_images/Devotees_in_prayer_bbb9d15b.png";
@@ -11,6 +12,11 @@ import festivalImage from "@assets/generated_images/Festival_celebration_scene_3
 export default function Home() {
   return (
     <div>
+      <SEO 
+        title="खातू श्याम जी मंदिर - Darshan, Bus & Hotel Booking"
+        description="Complete spiritual travel platform for Khatu Shyam Ji devotees. Get darshan timings, aarti schedules, festival information, and book bus & hotel online. Contact: 9649098116"
+        canonical="https://shrikhatushyamyatra.com"
+      />
       {/* Hero Section */}
       <section className="relative h-[65vh] flex items-center justify-center overflow-hidden">
         <div 

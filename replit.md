@@ -43,6 +43,20 @@ Preferred communication style: Simple, everyday language.
 - Admin role checking via Supabase app_metadata (server-controlled, prevents privilege escalation)
 - All API requests include Authorization Bearer token from frontend
 
+**SEO Implementation**
+- React Helmet Async for dynamic page-level SEO meta tags
+- Comprehensive HTML meta tags: title, description, keywords, canonical URLs
+- Open Graph (OG) tags for social media sharing (Facebook, WhatsApp)
+- Twitter Card tags for Twitter sharing optimization
+- Schema.org structured data (JSON-LD) for HinduTemple entity
+- Multilingual support: lang="hi" with Hindi and English keywords
+- robots.txt file with admin and API routes disallowed
+- XML sitemap (sitemap.xml) with priority and changefreq settings
+- Mobile-optimized meta tags (theme-color, apple-mobile-web-app)
+- Reusable SEO component for all pages with consistent metadata
+- Page-specific meta descriptions for Home, Buses, Hotels, and Login pages
+- Canonical URLs to prevent duplicate content issues
+
 ### Backend Architecture
 
 **Server Framework**

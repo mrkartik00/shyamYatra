@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowLeft, Bus, Clock, Users, Star, Wifi, Tv, Coffee } from "lucide-react";
 import { Link, useLocation } from "wouter";
+import { SEO } from "@/components/SEO";
 import type { Bus as BusType } from "@shared/schema";
 import busImage from "@assets/generated_images/Tourist_bus_travel_594971e0.png";
 
@@ -43,6 +44,11 @@ export default function Buses() {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEO 
+        title="Bus Booking to Khatu Shyam Ji Temple"
+        description="Book comfortable bus tickets to Khatu Shyam Ji Temple from major cities. AC/Non-AC buses with online booking. Safe journey for devotees to Shyam Baba Temple, Rajasthan."
+        keywords="Khatu Shyam Ji bus booking, bus to Khatu, Shyam Baba bus tickets, temple bus service, Rajasthan bus booking, Sikar bus"
+      />
       {/* Header */}
       <div className="bg-primary text-primary-foreground py-6 px-4">
         <div className="max-w-7xl mx-auto">

@@ -9,6 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
 import { Phone, Mail, ArrowLeft } from "lucide-react";
 import { SiGoogle } from "react-icons/si";
+import { SEO } from "@/components/SEO";
 
 export default function Login() {
   const [, setLocation] = useLocation();
@@ -110,6 +111,11 @@ export default function Login() {
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
+      <SEO 
+        title="Login - Devotee Account Access"
+        description="Sign in to your Khatu Shyam Ji Mandir account to book bus and hotel, view darshan information, and manage your spiritual journey bookings."
+        keywords="Khatu Shyam Ji login, devotee login, temple booking account, Shyam Baba login"
+      />
       <div className="w-full max-w-md">
         <div className="mb-6">
           <Button

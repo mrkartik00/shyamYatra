@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowLeft, Hotel, MapPin, Star, Wifi, Coffee, Utensils, ParkingCircle } from "lucide-react";
 import { Link, useLocation } from "wouter";
+import { SEO } from "@/components/SEO";
 import type { Hotel as HotelType } from "@shared/schema";
 import hotelImage from "@assets/generated_images/Hotel_room_accommodation_a2b379ed.png";
 
@@ -42,6 +43,11 @@ export default function Hotels() {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEO 
+        title="Hotel Booking Near Khatu Shyam Ji Temple"
+        description="Book hotels near Khatu Shyam Ji Temple, Sikar, Rajasthan. Budget to luxury rooms for devotees with WiFi, parking, and dining facilities. Online hotel booking near Shyam Baba Temple."
+        keywords="Khatu Shyam Ji hotels, hotel booking Khatu, accommodation near temple, guest house Khatu, Sikar hotels, Shyam Baba hotel booking"
+      />
       {/* Header */}
       <div className="bg-primary text-primary-foreground py-6 px-4">
         <div className="max-w-7xl mx-auto">
