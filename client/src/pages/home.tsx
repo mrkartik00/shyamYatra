@@ -470,7 +470,7 @@ export default function Home() {
           </div>
 
           <div className="border-t border-secondary-foreground/20 pt-8 text-center text-sm">
-            <p>&copy; 2024 Khatu Shyam Yatra. All rights reserved.</p>
+            <p>&copy; 2024 Khatu Shyam Ji Mandir. All rights reserved.</p>
             <p className="mt-2 text-secondary-foreground/70">Contact: <a href="tel:+919649098116" className="hover:text-primary transition-colors font-semibold">+91 9649098116</a></p>
             <p className="mt-2 text-secondary-foreground/70">Jai Shri Shyam | जय श्री श्याम</p>
           </div>
