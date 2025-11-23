@@ -51,11 +51,11 @@ export function AdminSidebar() {
         <div className="flex items-center gap-3">
           <img 
             src={basuriLogo} 
-            alt="Khatu Shyam Yatra" 
+            alt="Khatu Shyam Ji Mandir" 
             className="w-8 h-8 object-contain"
           />
           <div className="flex flex-col">
-            <span className="text-base font-bold text-primary">Khatu Shyam Yatra</span>
+            <span className="text-base font-bold text-primary">Khatu Shyam Ji Mandir</span>
             <span className="text-xs text-muted-foreground">Admin Panel</span>
           </div>
         </div>

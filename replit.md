@@ -1,8 +1,14 @@
-# Khatu Shyam Yatra - Spiritual Travel Platform
+# Khatu Shyam Ji Mandir - Spiritual Travel Platform
 
 ## Overview
 
-This is a full-stack spiritual travel booking platform branded as **"Khatu Shyam Yatra" (खातू श्याम यात्रा)** for devotees of Khatu Shyam Ji Mandir (temple). The application features a **basuri (flute) logo** representing Lord Krishna's divine instrument, symbolizing the spiritual journey. The platform enables devotees to plan their pilgrimage by providing comprehensive services including temple information (darshan timings, aarti schedules, festivals), bus ticket bookings, and hotel accommodations near the temple. The platform combines modern travel booking functionality with spiritual authenticity, drawing design inspiration from MakeMyTrip's user interface and Iskcon.org's spiritual aesthetic.
+This is a full-stack spiritual travel booking platform branded as **"Khatu Shyam Ji Mandir" (खातू श्याम जी मंदिर)** for devotees of Khatu Shyam Ji Temple. The application features a **basuri (flute) logo** representing Lord Krishna's divine instrument, symbolizing the spiritual journey. The platform enables devotees to plan their pilgrimage by providing comprehensive services including temple information (darshan timings, aarti schedules, festivals), bus ticket bookings, and hotel accommodations near the temple. The platform combines modern travel booking functionality with spiritual authenticity, drawing design inspiration from MakeMyTrip's user interface and Iskcon.org's spiritual aesthetic.
+
+**NAP Consistency (Name, Address, Phone):**
+- **Business Name:** Khatu Shyam Ji Mandir (consistent across entire website and Google Business Profile)
+- **Phone:** +91 9649098116 (displayed in footer, hero section, contact sections, and schema markup)
+- **Address:** Khatu, Sikar, Rajasthan (consistent across all pages and structured data)
+- All pages use Schema.org structured data with consistent NAP information for SEO and local search optimization
 
 ## User Preferences
 

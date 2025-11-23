@@ -14,8 +14,8 @@ export default function Home() {
   return (
     <div>
       <SEO 
-        title="Khatu Shyam Yatra - Darshan, Bus & Hotel Booking"
-        description="Complete spiritual travel platform for Khatu Shyam Ji devotees. Get darshan timings, aarti schedules, festival information, and book bus & hotel online. Contact: 9649098116"
+        title="Khatu Shyam Ji Mandir - Darshan, Bus & Hotel Booking"
+        description="Complete spiritual travel platform for Khatu Shyam Ji Temple devotees. Get darshan timings, aarti schedules, festival information, and book bus & hotel online. Contact: +91 9649098116"
         canonical="https://shrikhatushyamyatra.com"
       />
       {/* Hero Section */}
@@ -29,9 +29,9 @@ export default function Home() {
         
         <div className="relative z-10 text-center px-4 max-w-5xl mx-auto">
           <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-4 font-serif" data-testid="text-hero-title">
-            Khatu Shyam Yatra
+            Khatu Shyam Ji Mandir
           </h1>
-          <p className="text-xl sm:text-2xl md:text-3xl text-white/90 mb-2 font-devanagari">खातू श्याम यात्रा</p>
+          <p className="text-xl sm:text-2xl md:text-3xl text-white/90 mb-2 font-devanagari">खातू श्याम जी मंदिर</p>
           <p className="text-base sm:text-lg md:text-xl text-white/80 mb-8 max-w-2xl mx-auto">
             Plan your sacred darshan journey with complete travel arrangements
           </p>

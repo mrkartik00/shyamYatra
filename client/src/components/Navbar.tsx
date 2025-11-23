@@ -21,12 +21,12 @@ export function Navbar() {
         <Link href="/" className="flex items-center gap-2 md:gap-3 hover:opacity-80 transition-opacity">
           <img 
             src={basuriLogo} 
-            alt="Khatu Shyam Yatra Logo" 
+            alt="Khatu Shyam Ji Mandir Logo" 
             className="w-8 h-8 md:w-10 md:h-10 object-contain flex-shrink-0"
             data-testid="img-logo"
           />
           <h1 className="text-base sm:text-lg md:text-xl font-bold font-serif text-primary whitespace-nowrap" data-testid="text-logo">
-            Khatu Shyam Yatra
+            Khatu Shyam Ji Mandir
           </h1>
         </Link>
 
