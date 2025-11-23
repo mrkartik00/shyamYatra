@@ -430,8 +430,13 @@ export default function Home() {
               <div className="space-y-3 text-sm">
                 <div className="flex items-center gap-3">
                   <Phone className="w-4 h-4" />
-                  <a href="tel:9649098116" className="hover:text-primary transition-colors">
-                    9649098116
+                  <a 
+                    href="tel:+919649098116" 
+                    className="hover:text-primary transition-colors"
+                    itemProp="telephone"
+                    data-testid="link-footer-phone"
+                  >
+                    +91 9649098116
                   </a>
                 </div>
                 <div className="flex items-center gap-3">
@@ -443,23 +448,30 @@ export default function Home() {
                     className="hover:text-primary transition-colors"
                     data-testid="link-footer-whatsapp"
                   >
-                    WhatsApp Us
+                    WhatsApp: +91 9649098116
                   </a>
                 </div>
                 <p className="flex items-center gap-2">
                   <Mail className="w-4 h-4" />
-                  info@khatushyamji.com
+                  <a 
+                    href="mailto:info@khatushyamji.com"
+                    className="hover:text-primary transition-colors"
+                    itemProp="email"
+                  >
+                    info@khatushyamji.com
+                  </a>
                 </p>
-                <p className="flex items-center gap-2">
+                <p className="flex items-center gap-2" itemProp="address" itemScope itemType="https://schema.org/PostalAddress">
                   <MapPin className="w-4 h-4" />
-                  Khatu, Sikar, Rajasthan
+                  <span itemProp="addressLocality">Khatu</span>, <span itemProp="addressRegion">Sikar, Rajasthan</span>
                 </p>
               </div>
             </div>
           </div>
 
           <div className="border-t border-secondary-foreground/20 pt-8 text-center text-sm">
-            <p>&copy; 2024 Khatu Shyam Ji Mandir. All rights reserved.</p>
+            <p>&copy; 2024 Khatu Shyam Yatra. All rights reserved.</p>
+            <p className="mt-2 text-secondary-foreground/70">Contact: <a href="tel:+919649098116" className="hover:text-primary transition-colors font-semibold">+91 9649098116</a></p>
             <p className="mt-2 text-secondary-foreground/70">Jai Shri Shyam | जय श्री श्याम</p>
           </div>
         </div>

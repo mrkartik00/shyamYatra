@@ -18,6 +18,32 @@ export function SEO({
   const fullTitle = `${title} | Khatu Shyam Yatra`;
   const url = canonical || `https://shrikhatushyamyatra.com${window.location.pathname}`;
 
+  const organizationSchema = {
+    "@context": "https://schema.org",
+    "@type": "TravelAgency",
+    "name": "Khatu Shyam Yatra",
+    "alternateName": "खातू श्याम यात्रा",
+    "url": "https://shrikhatushyamyatra.com",
+    "logo": "https://shrikhatushyamyatra.com/logo.png",
+    "description": "Complete spiritual travel platform for Khatu Shyam Ji Temple devotees with bus and hotel booking services",
+    "telephone": "+91-9649098116",
+    "email": "info@khatushyamji.com",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Khatu",
+      "addressRegion": "Sikar, Rajasthan",
+      "addressCountry": "IN"
+    },
+    "sameAs": [
+      "https://wa.me/919649098116"
+    ],
+    "serviceType": "Pilgrimage Travel Services",
+    "areaServed": {
+      "@type": "Place",
+      "name": "India"
+    }
+  };
+
   return (
     <Helmet>
       <title>{fullTitle}</title>
@@ -35,6 +61,10 @@ export function SEO({
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={ogImage} />
+
+      <script type="application/ld+json">
+        {JSON.stringify(organizationSchema)}
+      </script>
     </Helmet>
   );
 }
