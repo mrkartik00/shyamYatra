@@ -27,7 +27,7 @@ export default function AdminTemple() {
   // Aarti state
   const [aartiDialog, setAartiDialog] = useState(false);
   const [editingAarti, setEditingAarti] = useState<any>(null);
-  const [aartiForm, setAartiForm] = useState({ name: "", time: "", description: "", order: "1" });
+  const [aartiForm, setAartiForm] = useState({ name: "", winterTime: "", summerTime: "", description: "", order: "1" });
 
   const { data: festivals = [] } = useQuery({ queryKey: ['/api/festivals'], queryFn: async () => (await fetch('/api/festivals')).json() });
   const { data: darshanTimings = [] } = useQuery({ queryKey: ['/api/darshan-timings'], queryFn: async () => (await fetch('/api/darshan-timings')).json() });
@@ -64,11 +64,11 @@ export default function AdminTemple() {
   // Aarti mutations
   const createAarti = useMutation({
     mutationFn: async (data: any) => apiRequest("POST", "/api/admin/aarti-schedule", data),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['/api/aarti-schedule'] }); toast({ title: "Success", description: "Aarti schedule added" }); setAartiDialog(false); setAartiForm({ name: "", time: "", description: "", order: "1" }); setEditingAarti(null); }
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['/api/aarti-schedule'] }); toast({ title: "Success", description: "Aarti schedule added" }); setAartiDialog(false); setAartiForm({ name: "", winterTime: "", summerTime: "", description: "", order: "1" }); setEditingAarti(null); }
   });
   const updateAarti = useMutation({
     mutationFn: async ({ id, data }: any) => apiRequest("PUT", `/api/admin/aarti-schedule/${id}`, data),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['/api/aarti-schedule'] }); toast({ title: "Success", description: "Aarti schedule updated" }); setAartiDialog(false); setAartiForm({ name: "", time: "", description: "", order: "1" }); setEditingAarti(null); }
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['/api/aarti-schedule'] }); toast({ title: "Success", description: "Aarti schedule updated" }); setAartiDialog(false); setAartiForm({ name: "", winterTime: "", summerTime: "", description: "", order: "1" }); setEditingAarti(null); }
   });
   const deleteAarti = useMutation({
     mutationFn: async (id: string) => apiRequest("DELETE", `/api/admin/aarti-schedule/${id}`),
@@ -182,7 +182,10 @@ export default function AdminTemple() {
                 <DialogHeader><DialogTitle>{editingAarti ? "Edit" : "Add"} Aarti Schedule</DialogTitle></DialogHeader>
                 <form onSubmit={(e) => { e.preventDefault(); const data = {...aartiForm, order: parseInt(aartiForm.order)}; editingAarti ? updateAarti.mutate({id: editingAarti.id, data}) : createAarti.mutate(data); }} className="space-y-4">
                   <div><Label>Name</Label><Input data-testid="input-aarti-name" value={aartiForm.name} onChange={(e) => setAartiForm({...aartiForm, name: e.target.value})} required /></div>
-                  <div><Label>Time</Label><Input data-testid="input-aarti-time" value={aartiForm.time} onChange={(e) => setAartiForm({...aartiForm, time: e.target.value})} required /></div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div><Label>Winter Time (शीतकालीन)</Label><Input data-testid="input-aarti-winter-time" placeholder="प्रातः 5:30 बजे" value={aartiForm.winterTime} onChange={(e) => setAartiForm({...aartiForm, winterTime: e.target.value})} required /></div>
+                    <div><Label>Summer Time (ग्रीष्मकालीन)</Label><Input data-testid="input-aarti-summer-time" placeholder="प्रातः 4:30 बजे" value={aartiForm.summerTime} onChange={(e) => setAartiForm({...aartiForm, summerTime: e.target.value})} required /></div>
+                  </div>
                   <div><Label>Description</Label><Textarea data-testid="input-aarti-description" value={aartiForm.description} onChange={(e) => setAartiForm({...aartiForm, description: e.target.value})} required /></div>
                   <div><Label>Order</Label><Input type="number" data-testid="input-aarti-order" value={aartiForm.order} onChange={(e) => setAartiForm({...aartiForm, order: e.target.value})} required /></div>
                   <div className="flex justify-end gap-2">
@@ -197,14 +200,20 @@ export default function AdminTemple() {
             <Card key={a.id} data-testid={`card-aarti-${a.id}`}>
               <CardHeader>
                 <div className="flex justify-between">
-                  <div><CardTitle>{a.name}</CardTitle><p className="text-sm text-muted-foreground">{a.time}</p></div>
+                  <CardTitle>{a.name}</CardTitle>
                   <div className="flex gap-2">
-                    <Button size="icon" variant="ghost" data-testid={`button-edit-aarti-${a.id}`} onClick={() => { setEditingAarti(a); setAartiForm({name: a.name, time: a.time, description: a.description, order: a.order.toString()}); setAartiDialog(true); }}><Pencil className="h-4 w-4" /></Button>
+                    <Button size="icon" variant="ghost" data-testid={`button-edit-aarti-${a.id}`} onClick={() => { setEditingAarti(a); setAartiForm({name: a.name, winterTime: a.winterTime, summerTime: a.summerTime, description: a.description, order: a.order.toString()}); setAartiDialog(true); }}><Pencil className="h-4 w-4" /></Button>
                     <Button size="icon" variant="ghost" data-testid={`button-delete-aarti-${a.id}`} onClick={() => confirm("Delete?") && deleteAarti.mutate(a.id)}><Trash2 className="h-4 w-4" /></Button>
                   </div>
                 </div>
               </CardHeader>
-              <CardContent><p className="text-sm">{a.description}</p></CardContent>
+              <CardContent>
+                <div className="grid grid-cols-2 gap-4 text-sm mb-3">
+                  <div><p className="text-muted-foreground">Winter Time (शीतकालीन)</p><p className="font-medium">{a.winterTime}</p></div>
+                  <div><p className="text-muted-foreground">Summer Time (ग्रीष्मकालीन)</p><p className="font-medium">{a.summerTime}</p></div>
+                </div>
+                <p className="text-sm text-muted-foreground">{a.description}</p>
+              </CardContent>
             </Card>
           ))}
         </TabsContent>

@@ -113,20 +113,46 @@ export default function Home() {
                 <div className="w-12 h-12 bg-accent/20 rounded-md flex items-center justify-center mb-4">
                   <Calendar className="w-6 h-6 text-accent-foreground" />
                 </div>
-                <CardTitle className="text-2xl">Today's Aarti</CardTitle>
+                <CardTitle className="text-2xl">Aarti Schedule</CardTitle>
               </CardHeader>
-              <CardContent className="space-y-3">
-                <div>
-                  <p className="font-semibold text-foreground">Mangala Aarti</p>
-                  <p className="text-muted-foreground">5:30 AM</p>
-                </div>
-                <div>
-                  <p className="font-semibold text-foreground">Sandhya Aarti</p>
-                  <p className="text-muted-foreground">7:00 PM</p>
-                </div>
-                <div>
-                  <p className="font-semibold text-foreground">Shayan Aarti</p>
-                  <p className="text-muted-foreground">9:00 PM</p>
+              <CardContent className="space-y-2">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-b">
+                        <th className="text-left py-2 font-semibold text-foreground">आरती</th>
+                        <th className="text-left py-2 font-semibold text-foreground">शीतकालीन</th>
+                        <th className="text-left py-2 font-semibold text-foreground">ग्रीष्मकालीन</th>
+                      </tr>
+                    </thead>
+                    <tbody className="text-muted-foreground">
+                      <tr className="border-b">
+                        <td className="py-2">मंगला आरती</td>
+                        <td className="py-2">5:30</td>
+                        <td className="py-2">4:30</td>
+                      </tr>
+                      <tr className="border-b">
+                        <td className="py-2">श्रृंगार आरती</td>
+                        <td className="py-2">8:00</td>
+                        <td className="py-2">7:00</td>
+                      </tr>
+                      <tr className="border-b">
+                        <td className="py-2">भोग आरती</td>
+                        <td className="py-2">12:30</td>
+                        <td className="py-2">12:30</td>
+                      </tr>
+                      <tr className="border-b">
+                        <td className="py-2">संध्या आरती</td>
+                        <td className="py-2">6:30</td>
+                        <td className="py-2">7:30</td>
+                      </tr>
+                      <tr>
+                        <td className="py-2">शयन आरती</td>
+                        <td className="py-2">9:00</td>
+                        <td className="py-2">10:00</td>
+                      </tr>
+                    </tbody>
+                  </table>
                 </div>
               </CardContent>
             </Card>

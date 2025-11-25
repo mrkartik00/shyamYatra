@@ -250,22 +250,39 @@ export class MemStorage implements IStorage {
     // Seed Aarti Schedule
     const sampleAarti: InsertAartiSchedule[] = [
       {
-        name: "Mangala Aarti",
-        time: "5:30 AM",
+        name: "मंगला आरती (Mangala Aarti)",
+        winterTime: "प्रातः 5:30 बजे",
+        summerTime: "प्रातः 4:30 बजे",
         description: "Early morning aarti to wake the deity",
         order: 1
       },
       {
-        name: "Sandhya Aarti",
-        time: "7:00 PM",
-        description: "Evening aarti with bhajan and prayers",
+        name: "श्रृंगार आरती (Shringar Aarti)",
+        winterTime: "प्रातः 8:00 बजे",
+        summerTime: "प्रातः 7:00 बजे",
+        description: "Decoration aarti with flowers and offerings",
         order: 2
       },
       {
-        name: "Shayan Aarti",
-        time: "9:00 PM",
-        description: "Night aarti before closing",
+        name: "भोग आरती (Bhog Aarti)",
+        winterTime: "दोपहर 12:30 बजे",
+        summerTime: "दोपहर 12:30 बजे",
+        description: "Afternoon aarti during prasad offering",
         order: 3
+      },
+      {
+        name: "संध्या आरती (Sandhya Aarti)",
+        winterTime: "शाम 6:30 बजे",
+        summerTime: "शाम 7:30 बजे",
+        description: "Evening aarti with bhajan and prayers",
+        order: 4
+      },
+      {
+        name: "शयन आरती (Shayan Aarti)",
+        winterTime: "रात्रि 9:00 बजे",
+        summerTime: "रात्रि 10:00 बजे",
+        description: "Night aarti before closing the temple",
+        order: 5
       }
     ];
     sampleAarti.forEach(aarti => this.createAartiSchedule(aarti));

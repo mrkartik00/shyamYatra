@@ -172,7 +172,8 @@ export type UpdateDarshanTiming = z.infer<typeof updateDarshanTimingSchema>;
 export const aartiSchedule = pgTable("aarti_schedule", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: text("name").notNull(),
-  time: text("time").notNull(),
+  winterTime: text("winter_time").notNull(),
+  summerTime: text("summer_time").notNull(),
   description: text("description").notNull(),
   order: integer("order").notNull(),
 });

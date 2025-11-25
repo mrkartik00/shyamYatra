@@ -122,8 +122,8 @@ Preferred communication style: Simple, everyday language.
 - **Hotel Bookings**: userId (server-set), guest information, room selection, check-in/out dates, booking status
 - **Temple Info**: Categorized content (darshan timings, rules, history, facilities)
 - **Festivals**: Upcoming events with dates, descriptions, and special arrangements
+- **Aarti Schedule**: 5 daily aartis (Mangala, Shringar, Bhog, Sandhya, Shayan) with seasonal timings - separate winter (शीतकालीन) and summer (ग्रीष्मकालीन) schedules
 - **Darshan Timings**: Daily schedule information
-- **Aarti Schedules**: Prayer timing details
 
 **Storage Layer**
 - Abstract storage interface (IStorage) for potential future database swaps
