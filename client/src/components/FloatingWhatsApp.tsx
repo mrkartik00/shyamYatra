@@ -9,10 +9,12 @@ export function FloatingWhatsApp() {
       href={`https://wa.me/${phoneNumber}?text=${message}`}
       target="_blank"
       rel="noopener noreferrer"
-      className="fixed right-4 sm:right-6 flex items-center justify-center w-16 h-16 sm:w-16 sm:h-16 bg-green-500 text-white rounded-full shadow-2xl hover:shadow-xl hover:bg-green-600 active:scale-95 transition-all"
+      className="flex items-center justify-center w-16 h-16 bg-green-500 text-white rounded-full shadow-2xl hover:shadow-xl hover:bg-green-600 active:scale-95 transition-all"
       style={{ 
+        position: 'fixed',
         zIndex: 9999,
-        bottom: '90px'
+        bottom: '90px',
+        right: '20px'
       }}
       aria-label="Contact us on WhatsApp"
       data-testid="button-floating-whatsapp"

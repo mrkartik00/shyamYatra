@@ -151,8 +151,8 @@ Preferred communication style: Simple, everyday language.
 - Toast notifications for user feedback
 - Sidebar navigation for admin interface
 - **Floating Buttons**: Always visible with position fixed (z-9999)
-  - **AI Chatbot**: Saffron orange button at bottom 20px, right 16px (64px size)
-  - **WhatsApp**: Green button at bottom 90px, right 16px (64px size)
+  - **AI Chatbot**: Saffron orange button at bottom 20px, right 20px (64px size)
+  - **WhatsApp**: Green button at bottom 90px, right 20px (64px size)
 - **Chatbot Dialog UI**: 
   - Mobile: Full-screen dialog with touch-optimized spacing and larger input area (min-h-80px)
   - Desktop: 500px width x 600px height fixed size

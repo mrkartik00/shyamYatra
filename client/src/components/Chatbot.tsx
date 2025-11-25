@@ -81,10 +81,12 @@ export default function Chatbot() {
     <>
       <button
         onClick={() => setIsOpen(true)}
-        className="fixed right-4 sm:right-6 w-16 h-16 sm:w-16 sm:h-16 rounded-full shadow-2xl hover:shadow-xl transition-all active:scale-95 flex items-center justify-center"
+        className="w-16 h-16 rounded-full shadow-2xl hover:shadow-xl transition-all active:scale-95 flex items-center justify-center"
         style={{ 
+          position: 'fixed',
           zIndex: 9999,
           bottom: '20px',
+          right: '20px',
           backgroundColor: '#FF6B35',
           color: 'white'
         }}
