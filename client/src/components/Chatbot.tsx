@@ -81,9 +81,10 @@ export default function Chatbot() {
     <>
       <button
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-4 sm:bottom-6 right-4 sm:right-6 h-14 w-14 sm:h-16 sm:w-16 rounded-full shadow-2xl hover:shadow-xl transition-all active:scale-95 flex items-center justify-center"
+        className="fixed right-4 sm:right-6 w-16 h-16 sm:w-16 sm:h-16 rounded-full shadow-2xl hover:shadow-xl transition-all active:scale-95 flex items-center justify-center"
         style={{ 
           zIndex: 9999,
+          bottom: '20px',
           backgroundColor: '#FF6B35',
           color: 'white'
         }}
@@ -91,7 +92,7 @@ export default function Chatbot() {
         aria-label="Open Chat Assistant"
         type="button"
       >
-        <MessageCircle className="h-7 w-7 sm:h-8 sm:w-8" />
+        <MessageCircle className="h-8 w-8" />
       </button>
 
       {/* Chat Dialog - Full Screen on Mobile, Fixed Size on Desktop */}

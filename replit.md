@@ -150,7 +150,9 @@ Preferred communication style: Simple, everyday language.
 - Accessible form controls with proper labeling
 - Toast notifications for user feedback
 - Sidebar navigation for admin interface
-- **Floating AI Chatbot**: Mobile-responsive button (14x14 mobile, 16x16 desktop), bottom-right positioned (z-9999), globally available across all pages
+- **Floating Buttons**: Always visible with position fixed (z-9999)
+  - **AI Chatbot**: Saffron orange button at bottom 20px, right 16px (64px size)
+  - **WhatsApp**: Green button at bottom 90px, right 16px (64px size)
 - **Chatbot Dialog UI**: 
   - Mobile: Full-screen dialog with touch-optimized spacing and larger input area (min-h-80px)
   - Desktop: 500px width x 600px height fixed size
