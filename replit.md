@@ -150,8 +150,15 @@ Preferred communication style: Simple, everyday language.
 - Accessible form controls with proper labeling
 - Toast notifications for user feedback
 - Sidebar navigation for admin interface
-- **Floating AI Chatbot**: Bottom-right positioned button (z-50), globally available across all pages
-- **Chatbot Dialog UI**: 500px width x 600px height, message history with user/assistant styling
+- **Floating AI Chatbot**: Mobile-responsive button (14x14 mobile, 16x16 desktop), bottom-right positioned (z-9999), globally available across all pages
+- **Chatbot Dialog UI**: 
+  - Mobile: Full-screen dialog with touch-optimized spacing and larger input area (min-h-80px)
+  - Desktop: 500px width x 600px height fixed size
+  - Auto-scroll to new messages with smooth animation
+  - Auto-focus textarea on dialog open
+  - Character counter (500 max) and loading states on send button
+  - Responsive padding and font sizes (text-base for better mobile readability)
+  - Message bubbles with max-width constraints (85% mobile, 80% desktop)
 - **Navigation**: wouter Link integration with Radix UI asChild pattern for accessible routing
 
 ### Admin Interface
