@@ -26,15 +26,10 @@ export default function Chatbot() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  // Debug: Log to confirm component is rendering
-  console.log('Chatbot component rendered');
-
-  // Auto-scroll to bottom when new message arrives
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  // Focus textarea when dialog opens
   useEffect(() => {
     if (isOpen) {
       setTimeout(() => {
@@ -84,28 +79,16 @@ export default function Chatbot() {
 
   return (
     <>
-      {/* Floating Chat Button - Mobile Responsive */}
       <button
-        onClick={() => {
-          console.log('Chatbot button clicked!');
-          setIsOpen(true);
-        }}
-        className="fixed h-14 w-14 sm:h-16 sm:w-16 rounded-full shadow-2xl hover:shadow-xl transition-all active:scale-95"
+        onClick={() => setIsOpen(true)}
+        className="fixed bottom-4 sm:bottom-6 right-4 sm:right-6 h-14 w-14 sm:h-16 sm:w-16 rounded-full shadow-2xl hover:shadow-xl transition-all active:scale-95 flex items-center justify-center"
         style={{ 
           zIndex: 9999,
-          position: 'fixed',
-          bottom: '16px',
-          right: '16px',
           backgroundColor: '#FF6B35',
-          color: 'white',
-          border: 'none',
-          cursor: 'pointer',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center'
+          color: 'white'
         }}
         data-testid="button-open-chatbot"
-        aria-label="Open Chat"
+        aria-label="Open Chat Assistant"
         type="button"
       >
         <MessageCircle className="h-7 w-7 sm:h-8 sm:w-8" />
