@@ -22,6 +22,11 @@ import {
 import { generateChatResponse } from "./lib/chatService";
 import { googleBusinessService } from "./lib/googleBusinessService";
 
+// Google OAuth configuration for Business Profile API
+const GOOGLE_OAUTH_SCOPES = [
+  'https://www.googleapis.com/auth/business.manage'
+];
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // Bus Routes
   app.get("/api/buses", async (req, res) => {
@@ -500,6 +505,183 @@ export async function registerRoutes(app: Express): Promise<Server> {
         message: error.message || "Failed to process your message. Please try again." 
       });
     }
+  });
+
+  // ============================================
+  // Google OAuth Routes for Business Profile API
+  // ============================================
+
+  // Get OAuth authorization URL
+  app.get("/api/admin/google-oauth/authorize", requireAuth as RequestHandler, requireAdmin as RequestHandler, async (req, res) => {
+    try {
+      const clientId = process.env.GOOGLE_OAUTH_CLIENT_ID;
+      const redirectUri = `${req.protocol}://${req.get('host')}/api/admin/google-oauth/callback`;
+      
+      if (!clientId) {
+        return res.status(500).json({ message: "GOOGLE_OAUTH_CLIENT_ID not configured" });
+      }
+
+      const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?` +
+        `client_id=${encodeURIComponent(clientId)}` +
+        `&redirect_uri=${encodeURIComponent(redirectUri)}` +
+        `&response_type=code` +
+        `&scope=${encodeURIComponent(GOOGLE_OAUTH_SCOPES.join(' '))}` +
+        `&access_type=offline` +
+        `&prompt=consent`;
+
+      res.json({ authUrl, redirectUri });
+    } catch (error: any) {
+      console.error('Error generating auth URL:', error.message);
+      res.status(500).json({ message: "Failed to generate authorization URL" });
+    }
+  });
+
+  // OAuth callback - exchange code for tokens
+  app.get("/api/admin/google-oauth/callback", async (req, res) => {
+    try {
+      const { code, error } = req.query;
+      
+      if (error) {
+        return res.send(`
+          <html>
+            <head><title>Authorization Failed</title></head>
+            <body style="font-family: Arial; padding: 40px; text-align: center;">
+              <h1 style="color: #dc2626;">Authorization Failed</h1>
+              <p>Error: ${error}</p>
+              <a href="/admin">Go back to Admin Panel</a>
+            </body>
+          </html>
+        `);
+      }
+
+      if (!code) {
+        return res.status(400).send('No authorization code received');
+      }
+
+      const clientId = process.env.GOOGLE_OAUTH_CLIENT_ID;
+      const clientSecret = process.env.GOOGLE_OAUTH_CLIENT_SECRET;
+      const redirectUri = `${req.protocol}://${req.get('host')}/api/admin/google-oauth/callback`;
+
+      // Exchange code for tokens
+      const tokenResponse = await fetch('https://oauth2.googleapis.com/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          code: code as string,
+          client_id: clientId!,
+          client_secret: clientSecret!,
+          redirect_uri: redirectUri,
+          grant_type: 'authorization_code'
+        })
+      });
+
+      const tokens = await tokenResponse.json();
+
+      if (tokens.error) {
+        return res.send(`
+          <html>
+            <head><title>Token Error</title></head>
+            <body style="font-family: Arial; padding: 40px; text-align: center;">
+              <h1 style="color: #dc2626;">Token Exchange Failed</h1>
+              <p>Error: ${tokens.error_description || tokens.error}</p>
+              <a href="/admin">Go back to Admin Panel</a>
+            </body>
+          </html>
+        `);
+      }
+
+      // Success - show the refresh token to copy
+      res.send(`
+        <html>
+          <head>
+            <title>Authorization Successful</title>
+            <style>
+              body { font-family: Arial; padding: 40px; max-width: 800px; margin: 0 auto; }
+              .success { color: #16a34a; }
+              .token-box { 
+                background: #f3f4f6; 
+                padding: 15px; 
+                border-radius: 8px; 
+                word-break: break-all;
+                margin: 20px 0;
+              }
+              .copy-btn {
+                background: #FF6B35;
+                color: white;
+                border: none;
+                padding: 10px 20px;
+                border-radius: 5px;
+                cursor: pointer;
+                margin-top: 10px;
+              }
+              .copy-btn:hover { background: #e55a2b; }
+            </style>
+          </head>
+          <body>
+            <h1 class="success">✅ Authorization Successful!</h1>
+            <p>Copy this <strong>Refresh Token</strong> and add it as a secret in Replit:</p>
+            
+            <div class="token-box">
+              <strong>GOOGLE_OAUTH_REFRESH_TOKEN:</strong><br><br>
+              <code id="token">${tokens.refresh_token || 'No refresh token received - you may need to revoke access and try again'}</code>
+            </div>
+            
+            <button class="copy-btn" onclick="copyToken()">Copy Token</button>
+            
+            <h3>Next Steps:</h3>
+            <ol>
+              <li>Copy the token above</li>
+              <li>Go to Replit Secrets</li>
+              <li>Add new secret: <code>GOOGLE_OAUTH_REFRESH_TOKEN</code></li>
+              <li>Paste the token as the value</li>
+              <li>Restart the application</li>
+            </ol>
+            
+            <p><a href="/admin">Go back to Admin Panel</a></p>
+            
+            <script>
+              function copyToken() {
+                const token = document.getElementById('token').textContent;
+                navigator.clipboard.writeText(token);
+                alert('Token copied!');
+              }
+            </script>
+          </body>
+        </html>
+      `);
+    } catch (error: any) {
+      console.error('OAuth callback error:', error);
+      res.status(500).send(`
+        <html>
+          <head><title>Error</title></head>
+          <body style="font-family: Arial; padding: 40px; text-align: center;">
+            <h1 style="color: #dc2626;">Something went wrong</h1>
+            <p>${error.message}</p>
+            <a href="/admin">Go back to Admin Panel</a>
+          </body>
+        </html>
+      `);
+    }
+  });
+
+  // Check OAuth status
+  app.get("/api/admin/google-oauth/status", requireAuth as RequestHandler, requireAdmin as RequestHandler, async (req, res) => {
+    const hasRefreshToken = !!process.env.GOOGLE_OAUTH_REFRESH_TOKEN;
+    const hasClientId = !!process.env.GOOGLE_OAUTH_CLIENT_ID;
+    const hasClientSecret = !!process.env.GOOGLE_OAUTH_CLIENT_SECRET;
+    const hasAccountId = !!process.env.GOOGLE_BUSINESS_ACCOUNT_ID;
+    const hasLocationId = !!process.env.GOOGLE_BUSINESS_LOCATION_ID;
+
+    res.json({
+      configured: hasRefreshToken && hasClientId && hasClientSecret && hasAccountId && hasLocationId,
+      details: {
+        clientId: hasClientId,
+        clientSecret: hasClientSecret,
+        refreshToken: hasRefreshToken,
+        accountId: hasAccountId,
+        locationId: hasLocationId
+      }
+    });
   });
 
   // ============================================
