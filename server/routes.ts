@@ -20,6 +20,7 @@ import {
   chatMessageSchema
 } from "@shared/schema";
 import { generateChatResponse } from "./lib/chatService";
+import { googleBusinessService } from "./lib/googleBusinessService";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Bus Routes
@@ -497,6 +498,147 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       res.status(500).json({ 
         message: error.message || "Failed to process your message. Please try again." 
+      });
+    }
+  });
+
+  // ============================================
+  // Google Business Profile Review Routes (Admin Only)
+  // ============================================
+
+  // Get all reviews from Google Business Profile
+  app.get("/api/admin/google-reviews", requireAuth as RequestHandler, requireAdmin as RequestHandler, async (req, res) => {
+    try {
+      const pageToken = req.query.pageToken as string | undefined;
+      const reviews = await googleBusinessService.listReviews(pageToken);
+      res.json(reviews);
+    } catch (error: any) {
+      console.error('Error fetching Google reviews:', error.message);
+      res.status(502).json({ 
+        message: "Failed to fetch reviews: " + error.message 
+      });
+    }
+  });
+
+  // Get a single review by ID
+  app.get("/api/admin/google-reviews/:reviewId", requireAuth as RequestHandler, requireAdmin as RequestHandler, async (req, res) => {
+    try {
+      const review = await googleBusinessService.getReview(req.params.reviewId);
+      res.json(review);
+    } catch (error: any) {
+      console.error('Error fetching review:', error.message);
+      res.status(502).json({ 
+        message: "Failed to fetch review: " + error.message 
+      });
+    }
+  });
+
+  // Generate AI reply for a review (preview without posting)
+  app.post("/api/admin/google-reviews/:reviewId/generate-reply", requireAuth as RequestHandler, requireAdmin as RequestHandler, async (req, res) => {
+    try {
+      const review = await googleBusinessService.getReview(req.params.reviewId);
+      const aiReply = await googleBusinessService.generateAIReply(review);
+      res.json({ 
+        reviewId: req.params.reviewId,
+        suggestedReply: aiReply 
+      });
+    } catch (error: any) {
+      console.error('Error generating AI reply:', error.message);
+      res.status(502).json({ 
+        message: "Failed to generate reply: " + error.message 
+      });
+    }
+  });
+
+  // Post a reply to a review (manual or custom reply)
+  app.post("/api/admin/google-reviews/:reviewId/reply", requireAuth as RequestHandler, requireAdmin as RequestHandler, async (req, res) => {
+    try {
+      const { comment } = req.body;
+      
+      if (!comment || typeof comment !== 'string' || comment.trim().length === 0) {
+        return res.status(400).json({ message: "Reply comment is required" });
+      }
+
+      if (comment.length > 4096) {
+        return res.status(400).json({ message: "Reply comment too long (max 4096 characters)" });
+      }
+
+      const result = await googleBusinessService.replyToReview(req.params.reviewId, comment.trim());
+      res.json({ 
+        success: true,
+        message: "Reply posted successfully",
+        result 
+      });
+    } catch (error: any) {
+      console.error('Error posting reply:', error.message);
+      res.status(502).json({ 
+        message: "Failed to post reply: " + error.message 
+      });
+    }
+  });
+
+  // Auto-reply with AI to a specific review
+  app.post("/api/admin/google-reviews/:reviewId/auto-reply", requireAuth as RequestHandler, requireAdmin as RequestHandler, async (req, res) => {
+    try {
+      const review = await googleBusinessService.getReview(req.params.reviewId);
+      
+      if (review.reviewReply) {
+        return res.status(400).json({ 
+          message: "This review already has a reply. Delete existing reply first." 
+        });
+      }
+
+      const aiReply = await googleBusinessService.generateAIReply(review);
+      const result = await googleBusinessService.replyToReview(req.params.reviewId, aiReply);
+      
+      res.json({ 
+        success: true,
+        message: "AI reply posted successfully",
+        reply: aiReply,
+        result 
+      });
+    } catch (error: any) {
+      console.error('Error auto-replying:', error.message);
+      res.status(502).json({ 
+        message: "Failed to auto-reply: " + error.message 
+      });
+    }
+  });
+
+  // Delete a reply from a review
+  app.delete("/api/admin/google-reviews/:reviewId/reply", requireAuth as RequestHandler, requireAdmin as RequestHandler, async (req, res) => {
+    try {
+      await googleBusinessService.deleteReply(req.params.reviewId);
+      res.json({ 
+        success: true,
+        message: "Reply deleted successfully" 
+      });
+    } catch (error: any) {
+      console.error('Error deleting reply:', error.message);
+      res.status(502).json({ 
+        message: "Failed to delete reply: " + error.message 
+      });
+    }
+  });
+
+  // Auto-reply to all unreplied reviews (batch operation)
+  app.post("/api/admin/google-reviews/batch-auto-reply", requireAuth as RequestHandler, requireAdmin as RequestHandler, async (req, res) => {
+    try {
+      const results = await googleBusinessService.autoReplyToUnrepliedReviews();
+      res.json({
+        success: true,
+        message: `Processed ${results.success + results.failed + results.skipped} reviews`,
+        summary: {
+          replied: results.success,
+          failed: results.failed,
+          skipped: results.skipped
+        },
+        details: results.details
+      });
+    } catch (error: any) {
+      console.error('Error in batch auto-reply:', error.message);
+      res.status(502).json({ 
+        message: "Failed to process batch replies: " + error.message 
       });
     }
   });

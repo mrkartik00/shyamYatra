@@ -98,6 +98,32 @@ Preferred communication style: Simple, everyday language.
 - Simplified response handling using Gemini blueprint pattern
 - Environment variable required: `GOOGLE_API_KEY` (get from https://aistudio.google.com/apikey)
 
+**Google Business Profile Review Agent**
+- Automated review reply system for Google Maps reviews
+- Integration with Google My Business API v4
+- AI-powered reply generation using Gemini for spiritual, professional responses
+- Admin-only access (requires authentication)
+- API Endpoints:
+  - `GET /api/admin/google-reviews` - List all reviews
+  - `GET /api/admin/google-reviews/:reviewId` - Get single review
+  - `POST /api/admin/google-reviews/:reviewId/generate-reply` - Preview AI reply
+  - `POST /api/admin/google-reviews/:reviewId/reply` - Post custom reply
+  - `POST /api/admin/google-reviews/:reviewId/auto-reply` - Auto-reply with AI
+  - `DELETE /api/admin/google-reviews/:reviewId/reply` - Delete reply
+  - `POST /api/admin/google-reviews/batch-auto-reply` - Batch auto-reply all unreplied reviews
+- Environment variables required:
+  - `GOOGLE_OAUTH_CLIENT_ID` - OAuth client ID from Google Cloud Console
+  - `GOOGLE_OAUTH_CLIENT_SECRET` - OAuth client secret
+  - `GOOGLE_OAUTH_REFRESH_TOKEN` - OAuth refresh token (requires manual authorization)
+  - `GOOGLE_BUSINESS_ACCOUNT_ID` - Google Business Profile account ID
+  - `GOOGLE_BUSINESS_LOCATION_ID` - Business location ID
+- AI Reply Features:
+  - Starts with "Jai Shri Shyam!" greeting
+  - Positive reviews: Gratitude + invitation to revisit
+  - Negative reviews: Apology + commitment to improve
+  - Includes contact number for concerns
+  - 50-150 words optimal length
+
 **Data Validation**
 - Zod schemas for runtime type validation on all API inputs
 - Drizzle-Zod integration for automatic schema generation from database models
