@@ -21,6 +21,7 @@ import {
 } from "@shared/schema";
 import { generateChatResponse } from "./lib/chatService";
 import { googleBusinessService } from "./lib/googleBusinessService";
+import { whatsappService } from "./lib/whatsappService";
 
 // Google OAuth configuration for Business Profile API
 const GOOGLE_OAUTH_SCOPES = [
@@ -822,6 +823,97 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(502).json({ 
         message: "Failed to process batch replies: " + error.message 
       });
+    }
+  });
+
+  // ============================================
+  // WhatsApp Business API Routes
+  // ============================================
+
+  // WhatsApp Webhook Verification (GET)
+  app.get("/api/webhook/whatsapp", (req, res) => {
+    const mode = req.query['hub.mode'] as string;
+    const token = req.query['hub.verify_token'] as string;
+    const challenge = req.query['hub.challenge'] as string;
+
+    const result = whatsappService.verifyWebhook(mode, token, challenge);
+    
+    if (result) {
+      res.status(200).send(result);
+    } else {
+      res.status(403).send('Verification failed');
+    }
+  });
+
+  // WhatsApp Webhook Handler (POST) - receives messages
+  app.post("/api/webhook/whatsapp", async (req, res) => {
+    try {
+      await whatsappService.processWebhook(req.body);
+      res.status(200).send('OK');
+    } catch (error: any) {
+      console.error('WhatsApp webhook error:', error.message);
+      res.status(200).send('OK');
+    }
+  });
+
+  // ============================================
+  // WhatsApp Admin Routes
+  // ============================================
+
+  // Get WhatsApp agent status
+  app.get("/api/admin/whatsapp/status", requireAuth as RequestHandler, requireAdmin as RequestHandler, (req, res) => {
+    const stats = whatsappService.getStats();
+    const config = whatsappService.getConfig();
+    
+    res.json({
+      ...stats,
+      webhookUrl: `${req.protocol}://${req.get('host')}/api/webhook/whatsapp`,
+      verifyToken: config.verifyToken || 'khatu_shyam_verify_token',
+    });
+  });
+
+  // Toggle WhatsApp auto-reply
+  app.post("/api/admin/whatsapp/toggle", requireAuth as RequestHandler, requireAdmin as RequestHandler, (req, res) => {
+    const { enabled } = req.body;
+    
+    if (typeof enabled !== 'boolean') {
+      return res.status(400).json({ message: "enabled must be a boolean" });
+    }
+
+    whatsappService.setEnabled(enabled);
+    
+    res.json({
+      success: true,
+      message: `WhatsApp auto-reply ${enabled ? 'enabled' : 'disabled'}`,
+      isEnabled: whatsappService.getEnabled(),
+    });
+  });
+
+  // Get message log
+  app.get("/api/admin/whatsapp/messages", requireAuth as RequestHandler, requireAdmin as RequestHandler, (req, res) => {
+    const messages = whatsappService.getMessageLog();
+    res.json({ messages });
+  });
+
+  // Clear message log
+  app.delete("/api/admin/whatsapp/messages", requireAuth as RequestHandler, requireAdmin as RequestHandler, (req, res) => {
+    whatsappService.clearMessageLog();
+    res.json({ success: true, message: "Message log cleared" });
+  });
+
+  // Send test message
+  app.post("/api/admin/whatsapp/test", requireAuth as RequestHandler, requireAdmin as RequestHandler, async (req, res) => {
+    try {
+      const { phoneNumber, message } = req.body;
+      
+      if (!phoneNumber || !message) {
+        return res.status(400).json({ message: "phoneNumber and message are required" });
+      }
+
+      const result = await whatsappService.sendTestMessage(phoneNumber, message);
+      res.json(result);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
     }
   });
 

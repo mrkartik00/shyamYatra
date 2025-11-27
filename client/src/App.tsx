@@ -21,6 +21,7 @@ import AdminBuses from "@/pages/admin/buses";
 import AdminHotels from "@/pages/admin/hotels";
 import AdminTemple from "@/pages/admin/temple";
 import AdminBookings from "@/pages/admin/bookings";
+import AdminWhatsApp from "@/pages/admin/whatsapp";
 import NotFound from "@/pages/not-found";
 
 function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -131,6 +132,9 @@ function Router() {
       </Route>
       <Route path="/admin/bookings">
         {() => <AdminLayout><AdminBookings /></AdminLayout>}
+      </Route>
+      <Route path="/admin/whatsapp">
+        {() => <AdminLayout><AdminWhatsApp /></AdminLayout>}
       </Route>
       
       <Route component={NotFound} />
