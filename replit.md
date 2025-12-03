@@ -34,12 +34,13 @@ Preferred communication style: Simple, everyday language.
 
 - **ORM**: Drizzle ORM for type-safe queries and migrations.
 - **Database**: PostgreSQL (via Neon serverless driver).
-- **Data Models**: Buses, Hotels, Bus Bookings, Hotel Bookings, Temple Info, Festivals, Aarti Schedule (seasonal), Darshan Timings.
+- **Data Models**: Buses, Hotels, Bus Bookings, Hotel Bookings, Temple Info, Festivals, Aarti Schedule (seasonal), Darshan Timings, Partner Registrations.
 
 ### Admin Interface
 
 - **Access Control**: Role-based access restricted to `ajaysamota500@gmail.com` via Supabase `app_metadata.isAdmin` flag.
-- **Capabilities**: Dashboard, CRUD for buses and hotels, temple content management, booking oversight.
+- **Capabilities**: Dashboard, CRUD for buses and hotels, temple content management, booking oversight, partner registration management (approve/reject/delete).
+- **Partner Registration System**: Hotel and bus operators can register their businesses with GST number, GPS location, and optional video verification URL. Admins can review, approve, or reject submissions.
 
 ## External Dependencies
 

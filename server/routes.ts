@@ -17,11 +17,16 @@ import {
   updateDarshanTimingSchema,
   insertAartiScheduleSchema,
   updateAartiScheduleSchema,
-  chatMessageSchema
+  chatMessageSchema,
+  insertPartnerRegistrationSchema,
+  updatePartnerRegistrationSchema,
+  partnerRegistrations
 } from "@shared/schema";
 import { generateChatResponse } from "./lib/chatService";
 import { googleBusinessService } from "./lib/googleBusinessService";
 import { whatsappService } from "./lib/whatsappService";
+import { db } from "./db";
+import { eq, desc } from "drizzle-orm";
 
 // Google OAuth configuration for Business Profile API
 const GOOGLE_OAUTH_SCOPES = [
@@ -914,6 +919,146 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(result);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
+    }
+  });
+
+  // ============================================
+  // Partner Registration Routes (Public)
+  // ============================================
+
+  // Submit partner registration (Public - no auth required)
+  app.post("/api/partner-registrations", async (req, res) => {
+    try {
+      const validatedData = insertPartnerRegistrationSchema.parse(req.body);
+      
+      const [registration] = await db.insert(partnerRegistrations)
+        .values({
+          ...validatedData,
+          status: "pending",
+          submittedAt: new Date(),
+        })
+        .returning();
+      
+      res.status(201).json({
+        success: true,
+        message: "Registration submitted successfully. We will review and contact you soon.",
+        registration,
+      });
+    } catch (error: any) {
+      console.error("Partner registration error:", error);
+      res.status(400).json({ message: "Error submitting registration: " + error.message });
+    }
+  });
+
+  // ============================================
+  // Partner Registration Admin Routes
+  // ============================================
+
+  // Get all partner registrations (Admin only)
+  app.get("/api/admin/partner-registrations", requireAuth as RequestHandler, requireAdmin as RequestHandler, async (req, res) => {
+    try {
+      const { status, type } = req.query;
+      
+      let registrations = await db.select()
+        .from(partnerRegistrations)
+        .orderBy(desc(partnerRegistrations.submittedAt));
+      
+      if (status && typeof status === 'string') {
+        registrations = registrations.filter(r => r.status === status);
+      }
+      
+      if (type && typeof type === 'string') {
+        registrations = registrations.filter(r => r.businessType === type);
+      }
+      
+      res.json(registrations);
+    } catch (error: any) {
+      res.status(500).json({ message: "Error fetching partner registrations: " + error.message });
+    }
+  });
+
+  // Get partner registration statistics (Admin only)
+  app.get("/api/admin/partner-registrations/stats", requireAuth as RequestHandler, requireAdmin as RequestHandler, async (req, res) => {
+    try {
+      const allRegistrations = await db.select().from(partnerRegistrations);
+      
+      const stats = {
+        total: allRegistrations.length,
+        pending: allRegistrations.filter(r => r.status === "pending").length,
+        approved: allRegistrations.filter(r => r.status === "approved").length,
+        rejected: allRegistrations.filter(r => r.status === "rejected").length,
+        hotels: allRegistrations.filter(r => r.businessType === "hotel").length,
+        buses: allRegistrations.filter(r => r.businessType === "bus").length,
+      };
+      
+      res.json(stats);
+    } catch (error: any) {
+      res.status(500).json({ message: "Error fetching stats: " + error.message });
+    }
+  });
+
+  // Get single partner registration (Admin only)
+  app.get("/api/admin/partner-registrations/:id", requireAuth as RequestHandler, requireAdmin as RequestHandler, async (req, res) => {
+    try {
+      const [registration] = await db.select()
+        .from(partnerRegistrations)
+        .where(eq(partnerRegistrations.id, req.params.id));
+      
+      if (!registration) {
+        return res.status(404).json({ message: "Registration not found" });
+      }
+      
+      res.json(registration);
+    } catch (error: any) {
+      res.status(500).json({ message: "Error fetching registration: " + error.message });
+    }
+  });
+
+  // Update partner registration status (Admin only)
+  app.patch("/api/admin/partner-registrations/:id", requireAuth as RequestHandler, requireAdmin as RequestHandler, async (req, res) => {
+    try {
+      const validatedData = updatePartnerRegistrationSchema.parse(req.body);
+      
+      const [updated] = await db.update(partnerRegistrations)
+        .set({
+          status: validatedData.status,
+          adminNotes: validatedData.adminNotes,
+          reviewedAt: new Date(),
+        })
+        .where(eq(partnerRegistrations.id, req.params.id))
+        .returning();
+      
+      if (!updated) {
+        return res.status(404).json({ message: "Registration not found" });
+      }
+      
+      res.json({
+        success: true,
+        message: `Registration ${validatedData.status}`,
+        registration: updated,
+      });
+    } catch (error: any) {
+      res.status(400).json({ message: "Error updating registration: " + error.message });
+    }
+  });
+
+  // Delete partner registration (Admin only)
+  app.delete("/api/admin/partner-registrations/:id", requireAuth as RequestHandler, requireAdmin as RequestHandler, async (req, res) => {
+    try {
+      const [deleted] = await db.delete(partnerRegistrations)
+        .where(eq(partnerRegistrations.id, req.params.id))
+        .returning();
+      
+      if (!deleted) {
+        return res.status(404).json({ message: "Registration not found" });
+      }
+      
+      res.json({
+        success: true,
+        message: "Registration deleted successfully",
+      });
+    } catch (error: any) {
+      res.status(500).json({ message: "Error deleting registration: " + error.message });
     }
   });
 

@@ -11,7 +11,7 @@ import {
   SidebarHeader,
   SidebarFooter
 } from "@/components/ui/sidebar";
-import { LayoutDashboard, Bus, Hotel, Building2, ShoppingBag, Home, MessageSquare } from "lucide-react";
+import { LayoutDashboard, Bus, Hotel, Building2, ShoppingBag, Home, MessageSquare, Users } from "lucide-react";
 import basuriLogo from "@assets/generated_images/spiritual_basuri_flute_logo.png";
 
 const menuItems = [
@@ -44,6 +44,11 @@ const menuItems = [
     title: "WhatsApp Agent",
     url: "/admin/whatsapp",
     icon: MessageSquare,
+  },
+  {
+    title: "Partners",
+    url: "/admin/partners",
+    icon: Users,
   },
 ];
 

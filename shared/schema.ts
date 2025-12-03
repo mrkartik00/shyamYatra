@@ -184,3 +184,41 @@ export type AartiSchedule = typeof aartiSchedule.$inferSelect;
 
 export const updateAartiScheduleSchema = insertAartiScheduleSchema.partial();
 export type UpdateAartiSchedule = z.infer<typeof updateAartiScheduleSchema>;
+
+// Partner Registration (Hotels & Buses)
+export const partnerRegistrations = pgTable("partner_registrations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  businessType: text("business_type").notNull(), // 'hotel' or 'bus'
+  businessName: text("business_name").notNull(),
+  ownerName: text("owner_name").notNull(),
+  ownerPhone: text("owner_phone").notNull(),
+  ownerEmail: text("owner_email").notNull(),
+  gstNumber: text("gst_number").notNull(),
+  businessAddress: text("business_address").notNull(),
+  city: text("city").notNull(),
+  state: text("state").notNull(),
+  pincode: text("pincode").notNull(),
+  latitude: text("latitude").notNull(),
+  longitude: text("longitude").notNull(),
+  videoUrl: text("video_url"),
+  status: text("status").notNull().default("pending"), // pending, approved, rejected
+  adminNotes: text("admin_notes"),
+  submittedAt: timestamp("submitted_at").notNull().defaultNow(),
+  reviewedAt: timestamp("reviewed_at"),
+});
+
+export const insertPartnerRegistrationSchema = createInsertSchema(partnerRegistrations).omit({ 
+  id: true, 
+  status: true,
+  adminNotes: true,
+  submittedAt: true,
+  reviewedAt: true 
+});
+export type InsertPartnerRegistration = z.infer<typeof insertPartnerRegistrationSchema>;
+export type PartnerRegistration = typeof partnerRegistrations.$inferSelect;
+
+export const updatePartnerRegistrationSchema = z.object({
+  status: z.enum(["pending", "approved", "rejected"]),
+  adminNotes: z.string().optional(),
+});
+export type UpdatePartnerRegistration = z.infer<typeof updatePartnerRegistrationSchema>;

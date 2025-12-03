@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Calendar, Clock, MapPin, Phone, Star, Users, Bus, Hotel, Mail, Facebook, Twitter, Instagram } from "lucide-react";
+import { Calendar, Clock, MapPin, Phone, Star, Users, Bus, Hotel, Mail, Facebook, Twitter, Instagram, Handshake } from "lucide-react";
 import { Link } from "wouter";
 import { SEO } from "@/components/SEO";
 import { SiWhatsapp } from "react-icons/si";
@@ -9,6 +9,7 @@ import heroImage from "@assets/generated_images/Temple_hero_entrance_sunset_af36
 import templeInterior from "@assets/generated_images/Temple_interior_deity_darshan_c79f2f3a.png";
 import devotees from "@assets/generated_images/Devotees_in_prayer_bbb9d15b.png";
 import festivalImage from "@assets/generated_images/Festival_celebration_scene_3a59aeb7.png";
+import { PartnerRegistrationForm } from "@/components/PartnerRegistrationForm";
 
 export default function Home() {
   return (
@@ -414,6 +415,26 @@ export default function Home() {
               </CardContent>
             </Card>
           </div>
+        </div>
+      </section>
+
+      {/* Partner Registration Section */}
+      <section id="partner-registration" className="py-16 px-4 bg-muted/30">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-12">
+            <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Handshake className="w-8 h-8 text-primary" />
+            </div>
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-4 font-serif" data-testid="text-partner-section-title">
+              Partner With Us
+            </h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto">
+              Apna Hotel ya Bus Service hamare platform par list karein aur lakho devotees tak pahunchein
+            </p>
+            <div className="w-24 h-1 bg-primary mx-auto rounded-full mt-4"></div>
+          </div>
+          
+          <PartnerRegistrationForm />
         </div>
       </section>
 

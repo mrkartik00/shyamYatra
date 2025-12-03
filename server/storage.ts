@@ -6,7 +6,8 @@ import {
   type TempleInfo, type InsertTempleInfo, type UpdateTempleInfo,
   type Festival, type InsertFestival, type UpdateFestival,
   type DarshanTiming, type InsertDarshanTiming, type UpdateDarshanTiming,
-  type AartiSchedule, type InsertAartiSchedule, type UpdateAartiSchedule
+  type AartiSchedule, type InsertAartiSchedule, type UpdateAartiSchedule,
+  type PartnerRegistration, type InsertPartnerRegistration, type UpdatePartnerRegistration
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 
@@ -68,6 +69,14 @@ export interface IStorage {
   createAartiSchedule(schedule: InsertAartiSchedule): Promise<AartiSchedule>;
   updateAartiSchedule(id: string, schedule: UpdateAartiSchedule): Promise<AartiSchedule | undefined>;
   deleteAartiSchedule(id: string): Promise<boolean>;
+
+  // Partner Registration
+  getAllPartnerRegistrations(): Promise<PartnerRegistration[]>;
+  getPartnerRegistrationById(id: string): Promise<PartnerRegistration | undefined>;
+  getPartnerRegistrationsByStatus(status: string): Promise<PartnerRegistration[]>;
+  createPartnerRegistration(registration: InsertPartnerRegistration): Promise<PartnerRegistration>;
+  updatePartnerRegistration(id: string, update: UpdatePartnerRegistration): Promise<PartnerRegistration | undefined>;
+  deletePartnerRegistration(id: string): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
@@ -79,6 +88,7 @@ export class MemStorage implements IStorage {
   private festivals: Map<string, Festival>;
   private darshanTimings: Map<string, DarshanTiming>;
   private aartiSchedule: Map<string, AartiSchedule>;
+  private partnerRegistrations: Map<string, PartnerRegistration>;
 
   constructor() {
     this.buses = new Map();
@@ -89,6 +99,7 @@ export class MemStorage implements IStorage {
     this.festivals = new Map();
     this.darshanTimings = new Map();
     this.aartiSchedule = new Map();
+    this.partnerRegistrations = new Map();
     
     this.seedData();
   }
@@ -561,6 +572,56 @@ export class MemStorage implements IStorage {
 
   async deleteAartiSchedule(id: string): Promise<boolean> {
     return this.aartiSchedule.delete(id);
+  }
+
+  // Partner Registration
+  async getAllPartnerRegistrations(): Promise<PartnerRegistration[]> {
+    return Array.from(this.partnerRegistrations.values())
+      .sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime());
+  }
+
+  async getPartnerRegistrationById(id: string): Promise<PartnerRegistration | undefined> {
+    return this.partnerRegistrations.get(id);
+  }
+
+  async getPartnerRegistrationsByStatus(status: string): Promise<PartnerRegistration[]> {
+    return Array.from(this.partnerRegistrations.values())
+      .filter(reg => reg.status === status)
+      .sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime());
+  }
+
+  async createPartnerRegistration(registration: InsertPartnerRegistration): Promise<PartnerRegistration> {
+    const id = randomUUID();
+    const newRegistration: PartnerRegistration = {
+      ...registration,
+      id,
+      videoUrl: registration.videoUrl ?? null,
+      status: "pending",
+      adminNotes: null,
+      submittedAt: new Date(),
+      reviewedAt: null,
+    };
+    this.partnerRegistrations.set(id, newRegistration);
+    return newRegistration;
+  }
+
+  async updatePartnerRegistration(id: string, update: UpdatePartnerRegistration): Promise<PartnerRegistration | undefined> {
+    const registration = this.partnerRegistrations.get(id);
+    if (registration) {
+      const updated: PartnerRegistration = {
+        ...registration,
+        status: update.status,
+        adminNotes: update.adminNotes ?? registration.adminNotes,
+        reviewedAt: new Date(),
+      };
+      this.partnerRegistrations.set(id, updated);
+      return updated;
+    }
+    return undefined;
+  }
+
+  async deletePartnerRegistration(id: string): Promise<boolean> {
+    return this.partnerRegistrations.delete(id);
   }
 }
 
