@@ -185,9 +185,10 @@ export type AartiSchedule = typeof aartiSchedule.$inferSelect;
 export const updateAartiScheduleSchema = insertAartiScheduleSchema.partial();
 export type UpdateAartiSchedule = z.infer<typeof updateAartiScheduleSchema>;
 
-// Partner Registration (Hotels & Buses)
+// Partner Registration (Hotels & Buses) - Stored in Supabase
 export const partnerRegistrations = pgTable("partner_registrations", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(), // Supabase auth user ID
   businessType: text("business_type").notNull(), // 'hotel' or 'bus'
   businessName: text("business_name").notNull(),
   ownerName: text("owner_name").notNull(),
@@ -209,12 +210,16 @@ export const partnerRegistrations = pgTable("partner_registrations", {
 
 export const insertPartnerRegistrationSchema = createInsertSchema(partnerRegistrations).omit({ 
   id: true, 
+  userId: true, // Injected from auth context, not from client
   status: true,
   adminNotes: true,
   submittedAt: true,
   reviewedAt: true 
 });
 export type InsertPartnerRegistration = z.infer<typeof insertPartnerRegistrationSchema>;
+
+// Server-side type with userId injected (not from client)
+export type ServerPartnerRegistrationInput = InsertPartnerRegistration & { userId: string };
 export type PartnerRegistration = typeof partnerRegistrations.$inferSelect;
 
 export const updatePartnerRegistrationSchema = z.object({

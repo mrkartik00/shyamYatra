@@ -11,7 +11,9 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from "@/hooks/use-toast";
-import { MapPin, Building2, Bus, Loader2, Video, CheckCircle } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
+import { MapPin, Building2, Bus, Loader2, Video, CheckCircle, LogIn } from "lucide-react";
+import { SiGoogle } from "react-icons/si";
 
 const partnerFormSchema = z.object({
   businessType: z.enum(["hotel", "bus"], { required_error: "Business type select karein" }),
@@ -33,9 +35,14 @@ type PartnerFormValues = z.infer<typeof partnerFormSchema>;
 
 export function PartnerRegistrationForm() {
   const { toast } = useToast();
+  const { user, loading, signInWithGoogle, signInWithOTP, verifyOTP } = useAuth();
   const [isCapturingLocation, setIsCapturingLocation] = useState(false);
   const [locationCaptured, setLocationCaptured] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [phoneNumber, setPhoneNumber] = useState("");
+  const [otp, setOtp] = useState("");
+  const [showOtpInput, setShowOtpInput] = useState(false);
+  const [isPhoneLoading, setIsPhoneLoading] = useState(false);
 
   const form = useForm<PartnerFormValues>({
     resolver: zodResolver(partnerFormSchema),
@@ -132,6 +139,137 @@ export function PartnerRegistrationForm() {
     submitMutation.mutate(data);
   };
 
+  const handlePhoneLogin = async () => {
+    if (!phoneNumber.match(/^[6-9]\d{9}$/)) {
+      toast({
+        title: "Error",
+        description: "Valid 10-digit mobile number enter karein",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    setIsPhoneLoading(true);
+    try {
+      if (showOtpInput) {
+        const { error } = await verifyOTP(`+91${phoneNumber}`, otp);
+        if (error) throw error;
+        toast({
+          title: "Success",
+          description: "Login successful!",
+        });
+      } else {
+        const { error } = await signInWithOTP(`+91${phoneNumber}`);
+        if (error) throw error;
+        setShowOtpInput(true);
+        toast({
+          title: "OTP Sent",
+          description: "Aapke phone par OTP bheja gaya hai",
+        });
+      }
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "Login mein error hua",
+        variant: "destructive",
+      });
+    } finally {
+      setIsPhoneLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <Card className="max-w-2xl mx-auto">
+        <CardContent className="pt-6">
+          <div className="text-center py-8">
+            <Loader2 className="w-8 h-8 animate-spin mx-auto text-primary" />
+            <p className="text-muted-foreground mt-4">Loading...</p>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (!user) {
+    return (
+      <Card className="max-w-2xl mx-auto">
+        <CardHeader>
+          <CardTitle className="text-2xl font-bold flex items-center gap-2" data-testid="text-login-required-title">
+            <LogIn className="w-6 h-6 text-primary" />
+            Login Required
+          </CardTitle>
+          <CardDescription>
+            Partner registration ke liye pehle login karein
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <div className="text-center">
+            <p className="text-muted-foreground mb-6">
+              Apna business register karne ke liye Google ya Phone se login karein
+            </p>
+            
+            <Button 
+              onClick={signInWithGoogle}
+              className="w-full max-w-sm mb-4"
+              data-testid="button-google-login"
+            >
+              <SiGoogle className="w-4 h-4 mr-2" />
+              Google se Login Karein
+            </Button>
+            
+            <div className="relative my-6">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t" />
+              </div>
+              <div className="relative flex justify-center text-sm">
+                <span className="bg-card px-2 text-muted-foreground">Ya</span>
+              </div>
+            </div>
+            
+            <div className="max-w-sm mx-auto space-y-4">
+              <div className="flex gap-2">
+                <span className="inline-flex items-center px-3 border rounded-md bg-muted text-sm">+91</span>
+                <Input
+                  type="tel"
+                  placeholder="Mobile Number"
+                  value={phoneNumber}
+                  onChange={(e) => setPhoneNumber(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                  maxLength={10}
+                  data-testid="input-phone-login"
+                />
+              </div>
+              
+              {showOtpInput && (
+                <Input
+                  type="text"
+                  placeholder="Enter OTP"
+                  value={otp}
+                  onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  maxLength={6}
+                  data-testid="input-otp"
+                />
+              )}
+              
+              <Button 
+                onClick={handlePhoneLogin}
+                variant="outline"
+                className="w-full"
+                disabled={isPhoneLoading || phoneNumber.length !== 10}
+                data-testid="button-phone-login"
+              >
+                {isPhoneLoading ? (
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                ) : null}
+                {showOtpInput ? "Verify OTP" : "Phone se Login Karein"}
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
   if (isSubmitted) {
     return (
       <Card className="max-w-2xl mx-auto">
@@ -162,6 +300,9 @@ export function PartnerRegistrationForm() {
         </CardTitle>
         <CardDescription>
           Apna hotel ya bus service Khatu Shyam Ji Mandir portal par list karein
+          <span className="block text-sm mt-1">
+            Logged in as: <span className="font-medium">{user.email || user.phone}</span>
+          </span>
         </CardDescription>
       </CardHeader>
       <CardContent>
