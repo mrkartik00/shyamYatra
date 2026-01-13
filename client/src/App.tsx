@@ -16,6 +16,7 @@ import Hotels from "@/pages/hotels";
 import BookBus from "@/pages/book-bus";
 import BookHotel from "@/pages/book-hotel";
 import PartnerRegistration from "@/pages/partner-registration";
+import MyRegistrations from "@/pages/my-registrations";
 import Login from "@/pages/login";
 import AdminDashboard from "@/pages/admin/dashboard";
 import AdminBuses from "@/pages/admin/buses";
@@ -121,6 +122,9 @@ function Router() {
       </Route>
       <Route path="/partner-registration">
         {() => <PublicLayout><PartnerRegistration /></PublicLayout>}
+      </Route>
+      <Route path="/my-registrations">
+        {() => <PublicLayout><MyRegistrations /></PublicLayout>}
       </Route>
       
       <Route path="/admin">

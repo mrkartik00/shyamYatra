@@ -12,7 +12,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
-import { MapPin, Building2, Bus, Loader2, Video, CheckCircle, LogIn } from "lucide-react";
+import { MapPin, Building2, Bus, Loader2, Video, CheckCircle, LogIn, FileText } from "lucide-react";
+import { Link } from "wouter";
 import { SiGoogle } from "react-icons/si";
 
 const partnerFormSchema = z.object({
@@ -139,7 +140,7 @@ export function PartnerRegistrationForm() {
     submitMutation.mutate(data);
   };
 
-  const handlePhoneLogin = async () => {
+  const handleSendOTP = async () => {
     if (!phoneNumber.match(/^[6-9]\d{9}$/)) {
       toast({
         title: "Error",
@@ -151,26 +152,48 @@ export function PartnerRegistrationForm() {
     
     setIsPhoneLoading(true);
     try {
-      if (showOtpInput) {
-        const { error } = await verifyOTP(`+91${phoneNumber}`, otp);
-        if (error) throw error;
-        toast({
-          title: "Success",
-          description: "Login successful!",
-        });
-      } else {
-        const { error } = await signInWithOTP(`+91${phoneNumber}`);
-        if (error) throw error;
-        setShowOtpInput(true);
-        toast({
-          title: "OTP Sent",
-          description: "Aapke phone par OTP bheja gaya hai",
-        });
-      }
+      const { error } = await signInWithOTP(`+91${phoneNumber}`);
+      if (error) throw error;
+      setShowOtpInput(true);
+      toast({
+        title: "OTP Sent",
+        description: "Aapke phone par OTP bheja gaya hai",
+      });
     } catch (error: any) {
       toast({
         title: "Error",
-        description: error.message || "Login mein error hua",
+        description: error.message || "OTP bhejne mein error hua",
+        variant: "destructive",
+      });
+    } finally {
+      setIsPhoneLoading(false);
+    }
+  };
+
+  const handleVerifyOTP = async () => {
+    if (otp.length !== 6) {
+      toast({
+        title: "Error",
+        description: "6-digit OTP enter karein",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    setIsPhoneLoading(true);
+    try {
+      const { error } = await verifyOTP(`+91${phoneNumber}`, otp);
+      if (error) throw error;
+      setOtp("");
+      setShowOtpInput(false);
+      toast({
+        title: "Success",
+        description: "Login successful!",
+      });
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "OTP verify nahi ho paya",
         variant: "destructive",
       });
     } finally {
@@ -236,33 +259,56 @@ export function PartnerRegistrationForm() {
                   value={phoneNumber}
                   onChange={(e) => setPhoneNumber(e.target.value.replace(/\D/g, '').slice(0, 10))}
                   maxLength={10}
+                  disabled={showOtpInput}
                   data-testid="input-phone-login"
                 />
               </div>
               
-              {showOtpInput && (
-                <Input
-                  type="text"
-                  placeholder="Enter OTP"
-                  value={otp}
-                  onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                  maxLength={6}
-                  data-testid="input-otp"
-                />
+              {!showOtpInput ? (
+                <Button 
+                  onClick={handleSendOTP}
+                  variant="outline"
+                  className="w-full"
+                  disabled={isPhoneLoading || phoneNumber.length !== 10}
+                  data-testid="button-send-otp"
+                >
+                  {isPhoneLoading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                  OTP Bhejein
+                </Button>
+              ) : (
+                <>
+                  <Input
+                    type="text"
+                    placeholder="6-digit OTP enter karein"
+                    value={otp}
+                    onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    maxLength={6}
+                    data-testid="input-otp"
+                  />
+                  <div className="flex gap-2">
+                    <Button 
+                      onClick={() => {
+                        setShowOtpInput(false);
+                        setOtp("");
+                      }}
+                      variant="outline"
+                      className="flex-1"
+                      data-testid="button-change-number"
+                    >
+                      Number Badlein
+                    </Button>
+                    <Button 
+                      onClick={handleVerifyOTP}
+                      className="flex-1"
+                      disabled={isPhoneLoading || otp.length !== 6}
+                      data-testid="button-verify-otp"
+                    >
+                      {isPhoneLoading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                      Verify OTP
+                    </Button>
+                  </div>
+                </>
               )}
-              
-              <Button 
-                onClick={handlePhoneLogin}
-                variant="outline"
-                className="w-full"
-                disabled={isPhoneLoading || phoneNumber.length !== 10}
-                data-testid="button-phone-login"
-              >
-                {isPhoneLoading ? (
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                ) : null}
-                {showOtpInput ? "Verify OTP" : "Phone se Login Karein"}
-              </Button>
             </div>
           </div>
         </CardContent>
@@ -279,12 +325,23 @@ export function PartnerRegistrationForm() {
               <CheckCircle className="w-8 h-8 text-green-600" />
             </div>
             <h3 className="text-2xl font-bold text-foreground mb-2">Registration Submitted!</h3>
-            <p className="text-muted-foreground mb-6">
-              Aapki registration successfully submit ho gayi hai. Hamari team jaldi hi aapse contact karegi.
+            <p className="text-muted-foreground mb-4">
+              Aapki registration successfully submit ho gayi hai. Hamari team 2-3 working days mein review karegi.
             </p>
-            <Button onClick={() => setIsSubmitted(false)} variant="outline" data-testid="button-register-another">
-              Ek Aur Registration Karein
-            </Button>
+            <p className="text-sm text-muted-foreground mb-6">
+              Approval ke baad aapki property portal par list ho jayegi.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <Link href="/my-registrations">
+                <Button data-testid="button-view-registrations">
+                  <FileText className="w-4 h-4 mr-2" />
+                  Meri Registrations Dekhein
+                </Button>
+              </Link>
+              <Button onClick={() => setIsSubmitted(false)} variant="outline" data-testid="button-register-another">
+                Ek Aur Registration Karein
+              </Button>
+            </div>
           </div>
         </CardContent>
       </Card>

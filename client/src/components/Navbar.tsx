@@ -9,7 +9,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { User, LogOut } from "lucide-react";
+import { User, LogOut, FileText } from "lucide-react";
 import basuriLogo from "@assets/generated_images/spiritual_basuri_flute_logo.png";
 
 export function Navbar() {
@@ -50,6 +50,12 @@ export function Navbar() {
                   {user.email || user.phone || "User"}
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
+                <Link href="/my-registrations">
+                  <DropdownMenuItem data-testid="link-my-registrations">
+                    <FileText className="mr-2 h-4 w-4" />
+                    My Registrations
+                  </DropdownMenuItem>
+                </Link>
                 <DropdownMenuItem
                   onClick={async () => {
                     try {
