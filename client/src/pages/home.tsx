@@ -13,286 +13,341 @@ import {
   MapPin,
   ArrowRight,
   Sparkles,
-  Users,
-  Building2
+  ChevronRight,
+  Zap,
+  Shield,
+  HeartHandshake
 } from "lucide-react";
 import { SEO } from "@/components/SEO";
 import { SiWhatsapp } from "react-icons/si";
-import heroImage from "@assets/generated_images/Temple_hero_entrance_sunset_af364189.png";
 
 export default function Home() {
-  const { data: festivals = [] } = useQuery({
+  const { data: festivals = [] } = useQuery<any[]>({
     queryKey: ['/api/festivals']
   });
 
-  const { data: buses = [] } = useQuery({
+  const { data: buses = [] } = useQuery<any[]>({
     queryKey: ['/api/buses']
   });
 
-  const { data: hotels = [] } = useQuery({
+  const { data: hotels = [] } = useQuery<any[]>({
     queryKey: ['/api/hotels']
   });
 
-  const upcomingFestival = festivals.find((f: any) => f.isUpcoming);
+  const upcomingFestival = festivals.find((f) => f.isUpcoming);
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="min-h-screen">
       <SEO 
         title="Khatu Shyam Ji Mandir - Dashboard"
         description="Complete spiritual travel platform for Khatu Shyam Ji Temple devotees."
       />
 
-      <div 
-        className="relative rounded-lg overflow-hidden h-48 md:h-56"
-        style={{ backgroundImage: `url(${heroImage})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
-      >
-        <div className="absolute inset-0 bg-gradient-to-r from-black/70 to-black/40"></div>
-        <div className="relative z-10 h-full flex flex-col justify-center px-6 md:px-8">
-          <h1 className="text-2xl md:text-3xl font-bold text-white mb-2" data-testid="text-hero-title">
-            Jai Shri Shyam
+      {/* Hero Section with Gradient */}
+      <div className="relative overflow-hidden bg-gradient-to-br from-primary/10 via-background to-primary/5 px-6 py-12 md:py-16">
+        <div className="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg%20width%3D%2230%22%20height%3D%2230%22%20viewBox%3D%220%200%2030%2030%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%2215%22%20r%3D%221%22%20fill%3D%22%23000%22%20fill-opacity%3D%22.03%22%2F%3E%3C%2Fsvg%3E')] dark:bg-[url('data:image/svg+xml,%3Csvg%20width%3D%2230%22%20height%3D%2230%22%20viewBox%3D%220%200%2030%2030%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%2215%22%20r%3D%221%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.03%22%2F%3E%3C%2Fsvg%3E')]"></div>
+        
+        <div className="relative max-w-4xl">
+          <Badge variant="secondary" className="mb-4" data-testid="badge-welcome">
+            <Sparkles className="h-3 w-3 mr-1" />
+            Welcome to Khatu Shyam Ji Mandir
+          </Badge>
+          
+          <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight mb-4" data-testid="text-hero-title">
+            Plan Your Sacred Journey
+            <span className="block text-primary">to Khatu Shyam Ji</span>
           </h1>
-          <p className="text-white/80 text-sm md:text-base mb-4 max-w-md">
-            Plan your sacred journey to Khatu Shyam Ji Mandir with complete travel arrangements
+          
+          <p className="text-muted-foreground text-lg md:text-xl max-w-2xl mb-8">
+            Book buses, hotels, and explore temple schedules - everything you need for a blessed pilgrimage experience.
           </p>
+          
           <div className="flex flex-wrap gap-3">
-            <Button size="sm" asChild data-testid="button-book-bus">
-              <Link href="/buses">
-                <Bus className="h-4 w-4 mr-2" />
-                Book Bus
+            <Button size="lg" asChild data-testid="button-book-now">
+              <Link href="/booking">
+                Start Booking
+                <ArrowRight className="h-4 w-4 ml-2" />
               </Link>
             </Button>
-            <Button size="sm" variant="outline" className="bg-white/10 backdrop-blur-sm border-white/30 text-white" asChild data-testid="button-book-hotel">
-              <Link href="/hotels">
-                <Hotel className="h-4 w-4 mr-2" />
-                Book Hotel
+            <Button size="lg" variant="outline" asChild data-testid="button-explore">
+              <Link href="/darshan">
+                View Timings
               </Link>
             </Button>
           </div>
         </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card className="hover-elevate" data-testid="card-stat-buses">
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Available Buses</p>
-                <p className="text-2xl font-bold">{buses.length}</p>
-              </div>
-              <div className="p-3 rounded-md bg-primary/10">
-                <Bus className="h-6 w-6 text-primary" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="hover-elevate" data-testid="card-stat-hotels">
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Hotels Near Temple</p>
-                <p className="text-2xl font-bold">{hotels.length}</p>
-              </div>
-              <div className="p-3 rounded-md bg-blue-500/10">
-                <Hotel className="h-6 w-6 text-blue-500" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="hover-elevate" data-testid="card-stat-darshan">
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Morning Darshan</p>
-                <p className="text-lg font-bold">5:30 AM - 12:00 PM</p>
-              </div>
-              <div className="p-3 rounded-md bg-amber-500/10">
-                <Clock className="h-6 w-6 text-amber-500" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="hover-elevate" data-testid="card-stat-evening">
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Evening Darshan</p>
-                <p className="text-lg font-bold">4:00 PM - 9:00 PM</p>
-              </div>
-              <div className="p-3 rounded-md bg-indigo-500/10">
-                <Clock className="h-6 w-6 text-indigo-500" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2 space-y-6">
-          <Card data-testid="card-quick-actions">
-            <CardHeader>
-              <CardTitle className="text-lg">Quick Actions</CardTitle>
-              <CardDescription>Book your travel and stay</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <Link href="/buses">
-                  <div className="flex items-center gap-4 p-4 rounded-md border hover-elevate cursor-pointer" data-testid="action-bus-booking">
-                    <div className="p-3 rounded-md bg-primary/10">
-                      <Bus className="h-5 w-5 text-primary" />
-                    </div>
-                    <div className="flex-1">
-                      <h3 className="font-medium">Bus Booking</h3>
-                      <p className="text-sm text-muted-foreground">Delhi, Jaipur & more</p>
-                    </div>
-                    <ArrowRight className="h-4 w-4 text-muted-foreground" />
-                  </div>
-                </Link>
-
-                <Link href="/hotels">
-                  <div className="flex items-center gap-4 p-4 rounded-md border hover-elevate cursor-pointer" data-testid="action-hotel-booking">
-                    <div className="p-3 rounded-md bg-blue-500/10">
-                      <Hotel className="h-5 w-5 text-blue-500" />
-                    </div>
-                    <div className="flex-1">
-                      <h3 className="font-medium">Hotel Booking</h3>
-                      <p className="text-sm text-muted-foreground">Near temple stay</p>
-                    </div>
-                    <ArrowRight className="h-4 w-4 text-muted-foreground" />
-                  </div>
-                </Link>
-
-                <Link href="/darshan">
-                  <div className="flex items-center gap-4 p-4 rounded-md border hover-elevate cursor-pointer" data-testid="action-darshan">
-                    <div className="p-3 rounded-md bg-amber-500/10">
-                      <Clock className="h-5 w-5 text-amber-500" />
-                    </div>
-                    <div className="flex-1">
-                      <h3 className="font-medium">Darshan Timings</h3>
-                      <p className="text-sm text-muted-foreground">Daily schedule</p>
-                    </div>
-                    <ArrowRight className="h-4 w-4 text-muted-foreground" />
-                  </div>
-                </Link>
-
-                <Link href="/aarti">
-                  <div className="flex items-center gap-4 p-4 rounded-md border hover-elevate cursor-pointer" data-testid="action-aarti">
-                    <div className="p-3 rounded-md bg-purple-500/10">
-                      <Star className="h-5 w-5 text-purple-500" />
-                    </div>
-                    <div className="flex-1">
-                      <h3 className="font-medium">Aarti Schedule</h3>
-                      <p className="text-sm text-muted-foreground">5 daily aartis</p>
-                    </div>
-                    <ArrowRight className="h-4 w-4 text-muted-foreground" />
-                  </div>
-                </Link>
+      <div className="p-6 space-y-8">
+        {/* Stats Row */}
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Card className="hover-elevate border-0 shadow-md" data-testid="card-stat-buses">
+            <CardContent className="pt-6">
+              <div className="flex items-center gap-4">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
+                  <Bus className="h-6 w-6 text-primary" />
+                </div>
+                <div>
+                  <p className="text-2xl font-bold">{buses.length}+</p>
+                  <p className="text-sm text-muted-foreground">Bus Routes</p>
+                </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card data-testid="card-temple-info">
-            <CardHeader>
-              <CardTitle className="text-lg">Temple Information</CardTitle>
-              <CardDescription>About Khatu Shyam Ji Mandir</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                Khatu Shyam Ji Temple is one of the most sacred pilgrimage sites dedicated to Barbarika, 
-                the grandson of Bhima from the Mahabharata. Located in Khatu village of Sikar district in Rajasthan, 
-                the temple attracts millions of devotees every year.
-              </p>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="flex items-center gap-2 text-sm">
-                  <MapPin className="h-4 w-4 text-muted-foreground" />
-                  <span>Khatu, Sikar, Rajasthan</span>
+          <Card className="hover-elevate border-0 shadow-md" data-testid="card-stat-hotels">
+            <CardContent className="pt-6">
+              <div className="flex items-center gap-4">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-500/10">
+                  <Hotel className="h-6 w-6 text-blue-500" />
                 </div>
-                <div className="flex items-center gap-2 text-sm">
-                  <Users className="h-4 w-4 text-muted-foreground" />
-                  <span>Millions of visitors annually</span>
+                <div>
+                  <p className="text-2xl font-bold">{hotels.length}+</p>
+                  <p className="text-sm text-muted-foreground">Hotels Available</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="hover-elevate border-0 shadow-md" data-testid="card-stat-darshan">
+            <CardContent className="pt-6">
+              <div className="flex items-center gap-4">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-500/10">
+                  <Clock className="h-6 w-6 text-amber-500" />
+                </div>
+                <div>
+                  <p className="text-2xl font-bold">5:30 AM</p>
+                  <p className="text-sm text-muted-foreground">Morning Darshan</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="hover-elevate border-0 shadow-md" data-testid="card-stat-aarti">
+            <CardContent className="pt-6">
+              <div className="flex items-center gap-4">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-purple-500/10">
+                  <Star className="h-6 w-6 text-purple-500" />
+                </div>
+                <div>
+                  <p className="text-2xl font-bold">5</p>
+                  <p className="text-sm text-muted-foreground">Daily Aartis</p>
                 </div>
               </div>
             </CardContent>
           </Card>
         </div>
 
-        <div className="space-y-6">
-          {upcomingFestival && (
-            <Card className="border-primary/20 bg-primary/5" data-testid="card-upcoming-festival">
-              <CardHeader className="pb-3">
-                <div className="flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-primary" />
-                  <CardTitle className="text-base">Upcoming Festival</CardTitle>
-                </div>
+        {/* Features Section */}
+        <div className="grid gap-6 lg:grid-cols-3">
+          <div className="lg:col-span-2">
+            <Card className="border-0 shadow-lg" data-testid="card-quick-book">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Zap className="h-5 w-5 text-primary" />
+                  Quick Booking
+                </CardTitle>
+                <CardDescription>Book your travel and stay in minutes</CardDescription>
               </CardHeader>
               <CardContent>
-                <h3 className="font-semibold text-lg mb-1">{upcomingFestival.name}</h3>
-                <p className="text-sm text-muted-foreground flex items-center gap-1 mb-3">
-                  <Calendar className="h-3 w-3" />
-                  {upcomingFestival.date}
-                </p>
-                <p className="text-sm text-muted-foreground">{upcomingFestival.description}</p>
-                <Button size="sm" variant="outline" className="mt-4 w-full" asChild>
-                  <Link href="/festivals">
-                    View All Festivals
-                    <ArrowRight className="h-3 w-3 ml-2" />
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Link href="/buses">
+                    <Card className="hover-elevate cursor-pointer group" data-testid="action-bus-booking">
+                      <CardContent className="flex items-center gap-4 p-4">
+                        <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary/70">
+                          <Bus className="h-7 w-7 text-white" />
+                        </div>
+                        <div className="flex-1">
+                          <h3 className="font-semibold">Bus Tickets</h3>
+                          <p className="text-sm text-muted-foreground">Delhi, Jaipur & more cities</p>
+                        </div>
+                        <ChevronRight className="h-5 w-5 text-muted-foreground group-hover:text-primary transition-colors" />
+                      </CardContent>
+                    </Card>
                   </Link>
-                </Button>
+
+                  <Link href="/hotels">
+                    <Card className="hover-elevate cursor-pointer group" data-testid="action-hotel-booking">
+                      <CardContent className="flex items-center gap-4 p-4">
+                        <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-blue-500/70">
+                          <Hotel className="h-7 w-7 text-white" />
+                        </div>
+                        <div className="flex-1">
+                          <h3 className="font-semibold">Hotel Rooms</h3>
+                          <p className="text-sm text-muted-foreground">Stay near the temple</p>
+                        </div>
+                        <ChevronRight className="h-5 w-5 text-muted-foreground group-hover:text-blue-500 transition-colors" />
+                      </CardContent>
+                    </Card>
+                  </Link>
+
+                  <Link href="/darshan">
+                    <Card className="hover-elevate cursor-pointer group" data-testid="action-darshan">
+                      <CardContent className="flex items-center gap-4 p-4">
+                        <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 to-amber-500/70">
+                          <Clock className="h-7 w-7 text-white" />
+                        </div>
+                        <div className="flex-1">
+                          <h3 className="font-semibold">Darshan Timings</h3>
+                          <p className="text-sm text-muted-foreground">Daily temple schedule</p>
+                        </div>
+                        <ChevronRight className="h-5 w-5 text-muted-foreground group-hover:text-amber-500 transition-colors" />
+                      </CardContent>
+                    </Card>
+                  </Link>
+
+                  <Link href="/aarti">
+                    <Card className="hover-elevate cursor-pointer group" data-testid="action-aarti">
+                      <CardContent className="flex items-center gap-4 p-4">
+                        <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-gradient-to-br from-purple-500 to-purple-500/70">
+                          <Star className="h-7 w-7 text-white" />
+                        </div>
+                        <div className="flex-1">
+                          <h3 className="font-semibold">Aarti Schedule</h3>
+                          <p className="text-sm text-muted-foreground">All 5 daily aartis</p>
+                        </div>
+                        <ChevronRight className="h-5 w-5 text-muted-foreground group-hover:text-purple-500 transition-colors" />
+                      </CardContent>
+                    </Card>
+                  </Link>
+                </div>
               </CardContent>
             </Card>
-          )}
+          </div>
 
-          <Card data-testid="card-contact">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base">Contact & Support</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <a 
-                href="tel:9649098116" 
-                className="flex items-center gap-3 p-3 rounded-md bg-primary/10 hover-elevate"
-                data-testid="link-call"
-              >
-                <Phone className="h-5 w-5 text-primary" />
-                <div>
-                  <p className="text-xs text-muted-foreground">Call for bookings</p>
-                  <p className="font-semibold">9649098116</p>
-                </div>
-              </a>
-              <a 
-                href="https://wa.me/919649098116"
-                target="_blank"
-                rel="noopener noreferrer" 
-                className="flex items-center gap-3 p-3 rounded-md bg-green-500/10 hover-elevate"
-                data-testid="link-whatsapp"
-              >
-                <SiWhatsapp className="h-5 w-5 text-green-600" />
-                <div>
-                  <p className="text-xs text-muted-foreground">Chat on WhatsApp</p>
-                  <p className="font-semibold">+91 9649098116</p>
-                </div>
-              </a>
+          {/* Right Column */}
+          <div className="space-y-6">
+            {upcomingFestival && (
+              <Card className="border-0 shadow-lg bg-gradient-to-br from-primary/5 to-primary/10" data-testid="card-upcoming-festival">
+                <CardHeader className="pb-3">
+                  <Badge className="w-fit mb-2">
+                    <Sparkles className="h-3 w-3 mr-1" />
+                    Upcoming
+                  </Badge>
+                  <CardTitle className="text-lg">{upcomingFestival.name}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-muted-foreground flex items-center gap-2 mb-3">
+                    <Calendar className="h-4 w-4" />
+                    {upcomingFestival.date}
+                  </p>
+                  <p className="text-sm text-muted-foreground line-clamp-2">{upcomingFestival.description}</p>
+                  <Button size="sm" variant="outline" className="mt-4 w-full" asChild>
+                    <Link href="/festivals">
+                      View All Festivals
+                      <ArrowRight className="h-3 w-3 ml-2" />
+                    </Link>
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
+
+            <Card className="border-0 shadow-lg" data-testid="card-contact">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-lg">Need Help?</CardTitle>
+                <CardDescription>Contact us for bookings</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <a 
+                  href="tel:9649098116" 
+                  className="flex items-center gap-3 p-3 rounded-xl bg-muted hover-elevate"
+                  data-testid="link-call"
+                >
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                    <Phone className="h-5 w-5 text-primary" />
+                  </div>
+                  <div>
+                    <p className="font-medium">9649098116</p>
+                    <p className="text-xs text-muted-foreground">Call for bookings</p>
+                  </div>
+                </a>
+                <a 
+                  href="https://wa.me/919649098116"
+                  target="_blank"
+                  rel="noopener noreferrer" 
+                  className="flex items-center gap-3 p-3 rounded-xl bg-green-500/10 hover-elevate"
+                  data-testid="link-whatsapp"
+                >
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-green-500/20">
+                    <SiWhatsapp className="h-5 w-5 text-green-600" />
+                  </div>
+                  <div>
+                    <p className="font-medium">WhatsApp</p>
+                    <p className="text-xs text-muted-foreground">Chat with us</p>
+                  </div>
+                </a>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+
+        {/* Trust Indicators */}
+        <div className="grid gap-4 sm:grid-cols-3">
+          <Card className="border-0 shadow-md hover-elevate" data-testid="card-trust-1">
+            <CardContent className="flex items-center gap-4 p-6">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-green-500/10">
+                <Shield className="h-6 w-6 text-green-500" />
+              </div>
+              <div>
+                <h3 className="font-semibold">Verified Partners</h3>
+                <p className="text-sm text-muted-foreground">All operators verified</p>
+              </div>
             </CardContent>
           </Card>
 
-          <Card data-testid="card-become-partner">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base">Become a Partner</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground mb-4">
-                Register your hotel or bus service with us to reach more pilgrims.
-              </p>
-              <Button size="sm" className="w-full" asChild>
-                <Link href="/partner-registration">
-                  <Building2 className="h-4 w-4 mr-2" />
-                  Register Now
-                </Link>
-              </Button>
+          <Card className="border-0 shadow-md hover-elevate" data-testid="card-trust-2">
+            <CardContent className="flex items-center gap-4 p-6">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-500/10">
+                <Zap className="h-6 w-6 text-blue-500" />
+              </div>
+              <div>
+                <h3 className="font-semibold">Instant Confirmation</h3>
+                <p className="text-sm text-muted-foreground">Quick booking process</p>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="border-0 shadow-md hover-elevate" data-testid="card-trust-3">
+            <CardContent className="flex items-center gap-4 p-6">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
+                <HeartHandshake className="h-6 w-6 text-primary" />
+              </div>
+              <div>
+                <h3 className="font-semibold">24/7 Support</h3>
+                <p className="text-sm text-muted-foreground">Always here to help</p>
+              </div>
             </CardContent>
           </Card>
         </div>
+
+        {/* Temple Info */}
+        <Card className="border-0 shadow-lg" data-testid="card-temple-info">
+          <CardContent className="p-6">
+            <div className="flex flex-col md:flex-row md:items-center gap-6">
+              <div className="flex-1">
+                <Badge variant="secondary" className="mb-3">About the Temple</Badge>
+                <h2 className="text-xl font-bold mb-2">Khatu Shyam Ji Mandir</h2>
+                <p className="text-muted-foreground mb-4">
+                  One of the most sacred pilgrimage sites dedicated to Barbarika, the grandson of Bhima. 
+                  Located in Khatu village of Sikar district in Rajasthan, the temple attracts millions 
+                  of devotees every year.
+                </p>
+                <div className="flex flex-wrap gap-4 text-sm">
+                  <span className="flex items-center gap-1 text-muted-foreground">
+                    <MapPin className="h-4 w-4" />
+                    Khatu, Sikar, Rajasthan
+                  </span>
+                </div>
+              </div>
+              <Button asChild>
+                <Link href="/festivals">
+                  View Festivals
+                  <ArrowRight className="h-4 w-4 ml-2" />
+                </Link>
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

@@ -23,7 +23,8 @@ import {
   Handshake,
   LogIn,
   LogOut,
-  Settings
+  Settings,
+  Ticket
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import basuriLogo from "@assets/generated_images/spiritual_basuri_flute_logo.png";
@@ -35,12 +36,17 @@ const mainMenuItems = [
     icon: LayoutDashboard,
   },
   {
-    title: "Bus Booking",
+    title: "Book Now",
+    url: "/booking",
+    icon: Ticket,
+  },
+  {
+    title: "Buses",
     url: "/buses",
     icon: Bus,
   },
   {
-    title: "Hotel Booking",
+    title: "Hotels",
     url: "/hotels",
     icon: Hotel,
   },

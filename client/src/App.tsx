@@ -19,6 +19,7 @@ import BookHotel from "@/pages/book-hotel";
 import DarshanTimings from "@/pages/darshan";
 import AartiSchedule from "@/pages/aarti";
 import Festivals from "@/pages/festivals";
+import Booking from "@/pages/booking";
 import PartnerRegistration from "@/pages/partner-registration";
 import MyRegistrations from "@/pages/my-registrations";
 import Login from "@/pages/login";
@@ -170,6 +171,9 @@ function Router() {
       </Route>
       <Route path="/festivals">
         {() => <AppLayout><Festivals /></AppLayout>}
+      </Route>
+      <Route path="/booking">
+        {() => <AppLayout><Booking /></AppLayout>}
       </Route>
       <Route path="/partner-registration">
         {() => <AppLayout><PartnerRegistration /></AppLayout>}
