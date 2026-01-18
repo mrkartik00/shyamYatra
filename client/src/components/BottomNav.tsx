@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, Ticket, Bus, Hotel, Clock } from "lucide-react";
+import { LayoutDashboard, Ticket, Sparkles } from "lucide-react";
 
 const navItems = [
   {
@@ -13,19 +13,9 @@ const navItems = [
     icon: Ticket,
   },
   {
-    title: "Buses",
-    url: "/buses",
-    icon: Bus,
-  },
-  {
-    title: "Hotels",
-    url: "/hotels",
-    icon: Hotel,
-  },
-  {
-    title: "Darshan",
+    title: "Temple",
     url: "/darshan",
-    icon: Clock,
+    icon: Sparkles,
   },
 ];
 
