@@ -11,6 +11,7 @@ import { HelmetProvider } from "react-helmet-async";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import FloatingActions from "@/components/FloatingActions";
 import { ScrollToTop } from "@/components/ScrollToTop";
+import { BottomNav } from "@/components/BottomNav";
 import Home from "@/pages/home";
 import Buses from "@/pages/buses";
 import Hotels from "@/pages/hotels";
@@ -134,9 +135,10 @@ function AppLayout({ children }: { children: React.ReactNode }) {
               )}
             </div>
           </header>
-          <main className="flex-1 overflow-auto bg-muted/30">
+          <main className="flex-1 overflow-auto bg-muted/30 pb-20 sm:pb-0">
             {children}
           </main>
+          <BottomNav />
         </div>
       </div>
     </SidebarProvider>

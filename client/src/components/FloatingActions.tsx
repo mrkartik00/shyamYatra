@@ -102,8 +102,7 @@ export default function FloatingActions() {
       {/* Floating Action Button Container */}
       <div 
         ref={menuRef}
-        className="fixed z-[9999]"
-        style={{ bottom: '20px', right: '20px' }}
+        className="fixed z-[9999] bottom-24 right-5 sm:bottom-5"
       >
         {/* Expanded Menu Options */}
         {isMenuOpen && (
