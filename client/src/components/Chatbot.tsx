@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { MessageCircle, Send, X, Loader2 } from "lucide-react";
+import { Send, X, Loader2, Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 
@@ -67,61 +67,64 @@ export default function Chatbot() {
     const userMessage = input.trim();
     setInput("");
     
-    // Add user message
     setMessages(prev => [...prev, {
       role: "user",
       content: userMessage
     }]);
 
-    // Send to API
     await chatMutation.mutateAsync(userMessage);
   };
 
   return (
     <>
+      {/* Modern Floating Chat Button */}
       <button
         onClick={() => setIsOpen(true)}
-        className="w-16 h-16 rounded-full shadow-2xl hover:shadow-xl transition-all active:scale-95 flex items-center justify-center"
+        className="flex items-center gap-2 px-4 py-3 rounded-full shadow-lg bg-primary text-primary-foreground hover-elevate active-elevate-2"
         style={{ 
           position: 'fixed',
           zIndex: 9999,
           bottom: '20px',
-          right: '20px',
-          backgroundColor: '#FF6B35',
-          color: 'white'
+          right: '20px'
         }}
         data-testid="button-open-chatbot"
         aria-label="Open Chat Assistant"
         type="button"
       >
-        <MessageCircle className="h-8 w-8" />
+        <Sparkles className="h-5 w-5" />
+        <span className="text-sm font-medium hidden sm:inline">AI Chat</span>
       </button>
 
-      {/* Chat Dialog - Full Screen on Mobile, Fixed Size on Desktop */}
+      {/* Modern Chat Dialog */}
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <DialogContent className="p-0 gap-0 w-full h-full sm:h-[600px] sm:max-w-[500px] max-w-full sm:rounded-lg rounded-none flex flex-col">
-          {/* Header - Compact on Mobile */}
-          <DialogHeader className="p-4 sm:p-6 pb-3 sm:pb-4 border-b shrink-0">
+        <DialogContent className="p-0 gap-0 w-full h-full sm:h-[600px] sm:max-w-[420px] max-w-full sm:rounded-2xl rounded-none flex flex-col border-0 shadow-2xl overflow-hidden">
+          {/* Header with proper accessibility */}
+          <DialogHeader className="bg-primary text-primary-foreground p-4 shrink-0">
             <div className="flex items-center justify-between">
-              <div className="flex-1 min-w-0">
-                <DialogTitle className="font-serif text-lg sm:text-xl truncate">Khatu Shyam Ji Assistant</DialogTitle>
-                <DialogDescription className="text-xs sm:text-sm truncate">Ask about temple or visit</DialogDescription>
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
+                  <Sparkles className="h-5 w-5" />
+                </div>
+                <div>
+                  <DialogTitle className="font-semibold text-base text-primary-foreground">AI Assistant</DialogTitle>
+                  <DialogDescription className="text-xs text-primary-foreground/80">Khatu Shyam Ji Mandir</DialogDescription>
+                </div>
               </div>
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={() => setIsOpen(false)}
                 data-testid="button-close-chatbot"
-                className="shrink-0 ml-2"
+                className="text-primary-foreground hover:bg-white/20 rounded-full"
               >
-                <X className="h-4 w-4" />
+                <X className="h-5 w-5" />
               </Button>
             </div>
           </DialogHeader>
 
-          {/* Messages Area - Scrollable with Touch-Friendly Padding */}
-          <ScrollArea className="flex-1 px-3 sm:px-6 py-3 sm:py-4 overflow-y-auto">
-            <div className="space-y-3 sm:space-y-4 pb-2">
+          {/* Messages Area */}
+          <ScrollArea className="flex-1 px-4 py-4 bg-muted/30">
+            <div className="space-y-4 pb-2">
               {messages.map((message, index) => (
                 <div
                   key={index}
@@ -129,72 +132,71 @@ export default function Chatbot() {
                   data-testid={`message-${message.role}-${index}`}
                 >
                   <div
-                    className={`max-w-[85%] sm:max-w-[80%] rounded-lg px-3 py-2 sm:px-4 sm:py-2 ${
+                    className={`max-w-[85%] rounded-2xl px-4 py-3 ${
                       message.role === "user"
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-muted"
+                        ? "bg-primary text-primary-foreground rounded-br-md"
+                        : "bg-card shadow-sm border rounded-bl-md"
                     }`}
                   >
-                    <p className="text-sm sm:text-sm whitespace-pre-wrap break-words">{message.content}</p>
+                    <p className="text-sm whitespace-pre-wrap break-words leading-relaxed">{message.content}</p>
                   </div>
                 </div>
               ))}
               
               {chatMutation.isPending && (
                 <div className="flex justify-start">
-                  <div className="bg-muted rounded-lg px-3 py-2 sm:px-4 sm:py-2 flex items-center gap-2">
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    <p className="text-sm">Thinking...</p>
+                  <div className="bg-card shadow-sm border rounded-2xl rounded-bl-md px-4 py-3 flex items-center gap-2">
+                    <div className="flex gap-1">
+                      <span className="w-2 h-2 bg-primary/60 rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></span>
+                      <span className="w-2 h-2 bg-primary/60 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></span>
+                      <span className="w-2 h-2 bg-primary/60 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></span>
+                    </div>
                   </div>
                 </div>
               )}
               
-              {/* Auto-scroll anchor */}
               <div ref={messagesEndRef} />
             </div>
           </ScrollArea>
 
-          {/* Input Area - Touch-Friendly on Mobile */}
-          <form onSubmit={handleSendMessage} className="p-3 sm:p-4 border-t shrink-0 bg-background">
-            <div className="flex gap-2">
-              <Textarea
-                ref={textareaRef}
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder="Type your question..."
-                className="resize-none text-base min-h-[80px] sm:min-h-[60px]"
-                rows={2}
-                maxLength={500}
-                data-testid="input-chat-message"
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey && !chatMutation.isPending) {
-                    e.preventDefault();
-                    handleSendMessage(e);
-                  }
-                }}
-              />
+          {/* Modern Input Area */}
+          <form onSubmit={handleSendMessage} className="p-4 border-t bg-background shrink-0">
+            <div className="flex gap-2 items-end">
+              <div className="flex-1 relative">
+                <Textarea
+                  ref={textareaRef}
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  placeholder="Ask about temple, timings, travel..."
+                  className="resize-none text-sm min-h-[48px] max-h-[120px] rounded-xl pr-3 bg-muted/50 border-0 focus-visible:ring-1"
+                  rows={1}
+                  maxLength={500}
+                  data-testid="input-chat-message"
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.shiftKey && !chatMutation.isPending) {
+                      e.preventDefault();
+                      handleSendMessage(e);
+                    }
+                  }}
+                />
+              </div>
               <Button
                 type="submit"
                 size="icon"
                 disabled={!input.trim() || chatMutation.isPending}
                 data-testid="button-send-message"
-                className="shrink-0 h-10 w-10 sm:h-10 sm:w-10"
+                className="h-12 w-12 rounded-xl shrink-0"
               >
                 {chatMutation.isPending ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <Loader2 className="h-5 w-5 animate-spin" />
                 ) : (
-                  <Send className="h-4 w-4" />
+                  <Send className="h-5 w-5" />
                 )}
               </Button>
             </div>
-            <div className="flex items-center justify-between mt-1.5">
-              <p className="text-xs text-muted-foreground hidden sm:block">
-                Press Enter to send, Shift+Enter for new line
-              </p>
-              <p className="text-xs text-muted-foreground ml-auto">
-                {input.length}/500
-              </p>
-            </div>
+            <p className="text-xs text-muted-foreground text-center mt-2">
+              Powered by AI
+            </p>
           </form>
         </DialogContent>
       </Dialog>
