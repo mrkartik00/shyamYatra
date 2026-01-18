@@ -10,6 +10,7 @@ import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { HelmetProvider } from "react-helmet-async";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import FloatingActions from "@/components/FloatingActions";
+import { ScrollToTop } from "@/components/ScrollToTop";
 import Home from "@/pages/home";
 import Buses from "@/pages/buses";
 import Hotels from "@/pages/hotels";
@@ -215,6 +216,7 @@ function App() {
         <AuthProvider>
           <TooltipProvider>
             <Toaster />
+            <ScrollToTop />
             <Router />
             <FloatingActions />
           </TooltipProvider>
