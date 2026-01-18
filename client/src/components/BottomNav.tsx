@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, Ticket, Sparkles } from "lucide-react";
+import { LayoutDashboard, Ticket, Sparkles, Clock, Calendar, X } from "lucide-react";
 
 const navItems = [
   {
@@ -12,41 +13,108 @@ const navItems = [
     url: "/booking",
     icon: Ticket,
   },
+];
+
+const templeSubItems = [
   {
-    title: "Temple",
+    title: "Darshan Timings",
     url: "/darshan",
-    icon: Sparkles,
+    icon: Clock,
+  },
+  {
+    title: "Festivals",
+    url: "/festivals",
+    icon: Calendar,
   },
 ];
 
 export function BottomNav() {
   const [location] = useLocation();
+  const [showTempleMenu, setShowTempleMenu] = useState(false);
+
+  const isTempleActive = location === "/darshan" || location === "/festivals" || location === "/aarti";
 
   return (
-    <nav 
-      className="fixed bottom-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-lg border-t sm:hidden"
-      style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
-    >
-      <div className="flex items-center justify-around h-16">
-        {navItems.map((item) => {
-          const isActive = location === item.url;
-          return (
-            <Link
-              key={item.title}
-              href={item.url}
-              className={`flex flex-col items-center justify-center flex-1 h-full gap-1 transition-colors ${
-                isActive 
-                  ? "text-primary" 
-                  : "text-muted-foreground"
-              }`}
-              data-testid={`bottomnav-${item.title.toLowerCase()}`}
+    <>
+      {/* Temple Submenu */}
+      {showTempleMenu && (
+        <div 
+          className="fixed inset-0 z-40 bg-black/50 sm:hidden"
+          onClick={() => setShowTempleMenu(false)}
+        />
+      )}
+      
+      {showTempleMenu && (
+        <div className="fixed bottom-16 left-0 right-0 z-50 bg-background border-t rounded-t-2xl p-4 sm:hidden animate-in slide-in-from-bottom-4 duration-200">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="font-semibold text-sm">Temple Info</h3>
+            <button 
+              onClick={() => setShowTempleMenu(false)}
+              className="p-1 rounded-full hover-elevate"
             >
-              <item.icon className={`h-5 w-5 ${isActive ? "stroke-[2.5px]" : ""}`} />
-              <span className="text-[10px] font-medium">{item.title}</span>
-            </Link>
-          );
-        })}
-      </div>
-    </nav>
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            {templeSubItems.map((item) => (
+              <Link
+                key={item.title}
+                href={item.url}
+                onClick={() => setShowTempleMenu(false)}
+                className={`flex flex-col items-center gap-2 p-4 rounded-xl border transition-colors ${
+                  location === item.url
+                    ? "bg-primary/10 border-primary text-primary"
+                    : "bg-muted/50 border-transparent"
+                }`}
+                data-testid={`bottomnav-temple-${item.title.toLowerCase().replace(' ', '-')}`}
+              >
+                <item.icon className="h-6 w-6" />
+                <span className="text-xs font-medium">{item.title}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <nav 
+        className="fixed bottom-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-lg border-t sm:hidden"
+        style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+      >
+        <div className="flex items-center justify-around h-16">
+          {navItems.map((item) => {
+            const isActive = location === item.url;
+            return (
+              <Link
+                key={item.title}
+                href={item.url}
+                className={`flex flex-col items-center justify-center flex-1 h-full gap-1 transition-colors ${
+                  isActive 
+                    ? "text-primary" 
+                    : "text-muted-foreground"
+                }`}
+                data-testid={`bottomnav-${item.title.toLowerCase()}`}
+              >
+                <item.icon className={`h-5 w-5 ${isActive ? "stroke-[2.5px]" : ""}`} />
+                <span className="text-[10px] font-medium">{item.title}</span>
+              </Link>
+            );
+          })}
+          
+          {/* Temple Button with Submenu */}
+          <button
+            onClick={() => setShowTempleMenu(!showTempleMenu)}
+            className={`flex flex-col items-center justify-center flex-1 h-full gap-1 transition-colors ${
+              isTempleActive || showTempleMenu
+                ? "text-primary" 
+                : "text-muted-foreground"
+            }`}
+            data-testid="bottomnav-temple"
+          >
+            <Sparkles className={`h-5 w-5 ${isTempleActive ? "stroke-[2.5px]" : ""}`} />
+            <span className="text-[10px] font-medium">Temple</span>
+          </button>
+        </div>
+      </nav>
+    </>
   );
 }
