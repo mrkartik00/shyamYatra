@@ -115,23 +115,21 @@ export default function FloatingActions() {
             href={`https://wa.me/${phoneNumber}?text=${whatsappMessage}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-3 px-4 py-3 bg-green-500 text-white rounded-full shadow-lg hover-elevate active-elevate-2 whitespace-nowrap"
+            className="flex items-center justify-center w-12 h-12 bg-green-500 text-white rounded-full shadow-lg hover-elevate active-elevate-2"
             aria-label="Contact us on WhatsApp"
             data-testid="button-whatsapp"
           >
-            <SiWhatsapp className="w-5 h-5 shrink-0" />
-            <span className="text-sm font-medium">WhatsApp</span>
+            <SiWhatsapp className="w-5 h-5" />
           </a>
 
           {/* AI Chat Option */}
           <button
             onClick={openChat}
-            className="flex items-center gap-3 px-4 py-3 bg-primary text-primary-foreground rounded-full shadow-lg hover-elevate active-elevate-2 whitespace-nowrap"
+            className="flex items-center justify-center w-12 h-12 bg-primary text-primary-foreground rounded-full shadow-lg hover-elevate active-elevate-2"
             data-testid="button-ai-chat"
             type="button"
           >
-            <Sparkles className="w-5 h-5 shrink-0" />
-            <span className="text-sm font-medium">AI Chat</span>
+            <Sparkles className="w-5 h-5" />
           </button>
           </div>
         )}
