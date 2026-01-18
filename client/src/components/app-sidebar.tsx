@@ -9,7 +9,8 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarHeader,
-  SidebarFooter
+  SidebarFooter,
+  useSidebar
 } from "@/components/ui/sidebar";
 import { 
   LayoutDashboard, 
@@ -73,6 +74,13 @@ const templeMenuItems = [
 export function AppSidebar() {
   const [location] = useLocation();
   const { user, isAdmin, signOut } = useAuth();
+  const { setOpenMobile, isMobile } = useSidebar();
+
+  const handleNavClick = () => {
+    if (isMobile) {
+      setOpenMobile(false);
+    }
+  };
 
   return (
     <Sidebar>
@@ -102,7 +110,7 @@ export function AppSidebar() {
                     isActive={location === item.url}
                     data-testid={`link-sidebar-${item.title.toLowerCase().replace(' ', '-')}`}
                   >
-                    <Link href={item.url}>
+                    <Link href={item.url} onClick={handleNavClick}>
                       <item.icon />
                       <span>{item.title}</span>
                     </Link>
@@ -124,7 +132,7 @@ export function AppSidebar() {
                     isActive={location === item.url}
                     data-testid={`link-sidebar-${item.title.toLowerCase().replace(' ', '-')}`}
                   >
-                    <Link href={item.url}>
+                    <Link href={item.url} onClick={handleNavClick}>
                       <item.icon />
                       <span>{item.title}</span>
                     </Link>
@@ -145,7 +153,7 @@ export function AppSidebar() {
                   isActive={location === "/partner-registration"}
                   data-testid="link-sidebar-partner-registration"
                 >
-                  <Link href="/partner-registration">
+                  <Link href="/partner-registration" onClick={handleNavClick}>
                     <Handshake />
                     <span>Become Partner</span>
                   </Link>
@@ -158,7 +166,7 @@ export function AppSidebar() {
                     isActive={location === "/my-registrations"}
                     data-testid="link-sidebar-my-registrations"
                   >
-                    <Link href="/my-registrations">
+                    <Link href="/my-registrations" onClick={handleNavClick}>
                       <FileText />
                       <span>My Registrations</span>
                     </Link>
@@ -175,7 +183,7 @@ export function AppSidebar() {
           {isAdmin && (
             <SidebarMenuItem>
               <SidebarMenuButton asChild data-testid="link-sidebar-admin">
-                <Link href="/admin">
+                <Link href="/admin" onClick={handleNavClick}>
                   <Settings />
                   <span>Admin Panel</span>
                 </Link>
@@ -185,7 +193,7 @@ export function AppSidebar() {
           {user ? (
             <SidebarMenuItem>
               <SidebarMenuButton 
-                onClick={signOut}
+                onClick={() => { handleNavClick(); signOut(); }}
                 data-testid="button-sidebar-logout"
               >
                 <LogOut />
@@ -195,7 +203,7 @@ export function AppSidebar() {
           ) : (
             <SidebarMenuItem>
               <SidebarMenuButton asChild data-testid="link-sidebar-login">
-                <Link href="/login">
+                <Link href="/login" onClick={handleNavClick}>
                   <LogIn />
                   <span>Login</span>
                 </Link>
