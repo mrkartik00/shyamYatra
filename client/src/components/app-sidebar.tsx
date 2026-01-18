@@ -1,0 +1,203 @@
+import { Link, useLocation } from "wouter";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarHeader,
+  SidebarFooter
+} from "@/components/ui/sidebar";
+import { 
+  LayoutDashboard, 
+  Bus, 
+  Hotel, 
+  Calendar,
+  Clock,
+  Star,
+  User,
+  FileText,
+  Handshake,
+  LogIn,
+  LogOut,
+  Settings
+} from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
+import basuriLogo from "@assets/generated_images/spiritual_basuri_flute_logo.png";
+
+const mainMenuItems = [
+  {
+    title: "Dashboard",
+    url: "/",
+    icon: LayoutDashboard,
+  },
+  {
+    title: "Bus Booking",
+    url: "/buses",
+    icon: Bus,
+  },
+  {
+    title: "Hotel Booking",
+    url: "/hotels",
+    icon: Hotel,
+  },
+];
+
+const templeMenuItems = [
+  {
+    title: "Darshan Timings",
+    url: "/darshan",
+    icon: Clock,
+  },
+  {
+    title: "Aarti Schedule",
+    url: "/aarti",
+    icon: Star,
+  },
+  {
+    title: "Festivals",
+    url: "/festivals",
+    icon: Calendar,
+  },
+];
+
+export function AppSidebar() {
+  const [location] = useLocation();
+  const { user, isAdmin, signOut } = useAuth();
+
+  return (
+    <Sidebar>
+      <SidebarHeader className="border-b px-4 py-4">
+        <Link href="/" className="flex items-center gap-3 hover:opacity-80 transition-opacity">
+          <img 
+            src={basuriLogo} 
+            alt="Khatu Shyam Ji" 
+            className="w-10 h-10 object-contain"
+          />
+          <div className="flex flex-col">
+            <span className="text-base font-bold text-primary leading-tight">Khatu Shyam Ji</span>
+            <span className="text-xs text-muted-foreground">Yatra Platform</span>
+          </div>
+        </Link>
+      </SidebarHeader>
+
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupLabel>Main</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {mainMenuItems.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={location === item.url}
+                    data-testid={`link-sidebar-${item.title.toLowerCase().replace(' ', '-')}`}
+                  >
+                    <Link href={item.url}>
+                      <item.icon />
+                      <span>{item.title}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarGroup>
+          <SidebarGroupLabel>Temple Info</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {templeMenuItems.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={location === item.url}
+                    data-testid={`link-sidebar-${item.title.toLowerCase().replace(' ', '-')}`}
+                  >
+                    <Link href={item.url}>
+                      <item.icon />
+                      <span>{item.title}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarGroup>
+          <SidebarGroupLabel>Partner</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  isActive={location === "/partner-registration"}
+                  data-testid="link-sidebar-partner-registration"
+                >
+                  <Link href="/partner-registration">
+                    <Handshake />
+                    <span>Become Partner</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              {user && (
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={location === "/my-registrations"}
+                    data-testid="link-sidebar-my-registrations"
+                  >
+                    <Link href="/my-registrations">
+                      <FileText />
+                      <span>My Registrations</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              )}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+
+      <SidebarFooter className="border-t p-4">
+        <SidebarMenu>
+          {isAdmin && (
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild data-testid="link-sidebar-admin">
+                <Link href="/admin">
+                  <Settings />
+                  <span>Admin Panel</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          )}
+          {user ? (
+            <SidebarMenuItem>
+              <SidebarMenuButton 
+                onClick={signOut}
+                data-testid="button-sidebar-logout"
+              >
+                <LogOut />
+                <span>Logout</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ) : (
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild data-testid="link-sidebar-login">
+                <Link href="/login">
+                  <LogIn />
+                  <span>Login</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          )}
+        </SidebarMenu>
+      </SidebarFooter>
+    </Sidebar>
+  );
+}

@@ -5,9 +5,10 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AdminSidebar } from "@/components/admin-sidebar";
+import { AppSidebar } from "@/components/app-sidebar";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { HelmetProvider } from "react-helmet-async";
-import { Navbar } from "@/components/Navbar";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import Chatbot from "@/components/Chatbot";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import Home from "@/pages/home";
@@ -15,6 +16,9 @@ import Buses from "@/pages/buses";
 import Hotels from "@/pages/hotels";
 import BookBus from "@/pages/book-bus";
 import BookHotel from "@/pages/book-hotel";
+import DarshanTimings from "@/pages/darshan";
+import AartiSchedule from "@/pages/aarti";
+import Festivals from "@/pages/festivals";
 import PartnerRegistration from "@/pages/partner-registration";
 import MyRegistrations from "@/pages/my-registrations";
 import Login from "@/pages/login";
@@ -26,6 +30,10 @@ import AdminBookings from "@/pages/admin/bookings";
 import AdminWhatsApp from "@/pages/admin/whatsapp";
 import AdminPartners from "@/pages/admin/partners";
 import NotFound from "@/pages/not-found";
+import { Phone } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { User } from "lucide-react";
 
 function AdminLayout({ children }: { children: React.ReactNode }) {
   const { isAdmin, loading, user, signInWithGoogle } = useAuth();
@@ -91,12 +99,46 @@ function AdminLayout({ children }: { children: React.ReactNode }) {
   );
 }
 
-function PublicLayout({ children }: { children: React.ReactNode }) {
+function AppLayout({ children }: { children: React.ReactNode }) {
+  const { user } = useAuth();
+  const sidebarStyle = {
+    "--sidebar-width": "16rem",
+  };
+
   return (
-    <div className="min-h-screen bg-background">
-      <Navbar />
-      {children}
-    </div>
+    <SidebarProvider style={sidebarStyle as React.CSSProperties}>
+      <div className="flex h-screen w-full">
+        <AppSidebar />
+        <div className="flex flex-col flex-1">
+          <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-4 flex-wrap border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 px-4">
+            <div className="flex items-center gap-2">
+              <SidebarTrigger data-testid="button-app-sidebar-toggle" />
+            </div>
+            <div className="flex items-center gap-3">
+              <a 
+                href="tel:9649098116" 
+                className="hidden sm:flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
+                data-testid="link-header-phone"
+              >
+                <Phone className="h-4 w-4" />
+                <span>9649098116</span>
+              </a>
+              <ThemeToggle />
+              {user && (
+                <Avatar className="h-8 w-8">
+                  <AvatarFallback className="bg-primary/10 text-primary">
+                    <User className="h-4 w-4" />
+                  </AvatarFallback>
+                </Avatar>
+              )}
+            </div>
+          </header>
+          <main className="flex-1 overflow-auto bg-muted/30">
+            {children}
+          </main>
+        </div>
+      </div>
+    </SidebarProvider>
   );
 }
 
@@ -106,25 +148,34 @@ function Router() {
       <Route path="/login" component={Login} />
       
       <Route path="/">
-        {() => <PublicLayout><Home /></PublicLayout>}
+        {() => <AppLayout><Home /></AppLayout>}
       </Route>
       <Route path="/buses">
-        {() => <PublicLayout><Buses /></PublicLayout>}
+        {() => <AppLayout><Buses /></AppLayout>}
       </Route>
       <Route path="/hotels">
-        {() => <PublicLayout><Hotels /></PublicLayout>}
+        {() => <AppLayout><Hotels /></AppLayout>}
       </Route>
       <Route path="/book-bus/:id">
-        {() => <PublicLayout><BookBus /></PublicLayout>}
+        {() => <AppLayout><BookBus /></AppLayout>}
       </Route>
       <Route path="/book-hotel/:id">
-        {() => <PublicLayout><BookHotel /></PublicLayout>}
+        {() => <AppLayout><BookHotel /></AppLayout>}
+      </Route>
+      <Route path="/darshan">
+        {() => <AppLayout><DarshanTimings /></AppLayout>}
+      </Route>
+      <Route path="/aarti">
+        {() => <AppLayout><AartiSchedule /></AppLayout>}
+      </Route>
+      <Route path="/festivals">
+        {() => <AppLayout><Festivals /></AppLayout>}
       </Route>
       <Route path="/partner-registration">
-        {() => <PublicLayout><PartnerRegistration /></PublicLayout>}
+        {() => <AppLayout><PartnerRegistration /></AppLayout>}
       </Route>
       <Route path="/my-registrations">
-        {() => <PublicLayout><MyRegistrations /></PublicLayout>}
+        {() => <AppLayout><MyRegistrations /></AppLayout>}
       </Route>
       
       <Route path="/admin">
