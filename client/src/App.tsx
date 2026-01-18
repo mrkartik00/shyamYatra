@@ -9,8 +9,7 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { HelmetProvider } from "react-helmet-async";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import Chatbot from "@/components/Chatbot";
-import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
+import FloatingActions from "@/components/FloatingActions";
 import Home from "@/pages/home";
 import Buses from "@/pages/buses";
 import Hotels from "@/pages/hotels";
@@ -217,8 +216,7 @@ function App() {
           <TooltipProvider>
             <Toaster />
             <Router />
-            <Chatbot />
-            <FloatingWhatsApp />
+            <FloatingActions />
           </TooltipProvider>
         </AuthProvider>
       </QueryClientProvider>
