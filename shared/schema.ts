@@ -26,6 +26,7 @@ export const buses = pgTable("buses", {
   availableSeats: integer("available_seats").notNull(),
   amenities: text("amenities").array().notNull(),
   rating: integer("rating").notNull(),
+  images: text("images").array().notNull().default(sql`'{}'::text[]`),
 });
 
 export const insertBusSchema = createInsertSchema(buses).omit({ id: true });
