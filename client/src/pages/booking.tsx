@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "wouter";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Link, useLocation } from "wouter";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 import { 
   Bus, 
   Hotel, 
@@ -14,35 +14,31 @@ import {
   Clock,
   Users,
   Star,
-  Phone,
   ArrowRight,
   Search,
-  Filter,
   Wifi,
-  Car,
-  Coffee,
-  Utensils,
-  Wind,
-  Calendar
+  Tv,
+  Bed
 } from "lucide-react";
 import { SEO } from "@/components/SEO";
-import { SiWhatsapp } from "react-icons/si";
+import type { Bus as BusType, Hotel as HotelType } from "@shared/schema";
 
 export default function Booking() {
+  const [, setLocation] = useLocation();
   const [activeTab, setActiveTab] = useState("buses");
   const [searchQuery, setSearchQuery] = useState("");
 
-  const { data: buses = [], isLoading: busesLoading } = useQuery<any[]>({
+  const { data: buses = [], isLoading: busesLoading } = useQuery<BusType[]>({
     queryKey: ['/api/buses']
   });
 
-  const { data: hotels = [], isLoading: hotelsLoading } = useQuery<any[]>({
+  const { data: hotels = [], isLoading: hotelsLoading } = useQuery<HotelType[]>({
     queryKey: ['/api/hotels']
   });
 
   const filteredBuses = buses.filter((bus) => 
     bus.operatorName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    bus.departureCity?.toLowerCase().includes(searchQuery.toLowerCase())
+    bus.fromCity?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   const filteredHotels = hotels.filter((hotel) => 
@@ -50,39 +46,29 @@ export default function Booking() {
     hotel.location?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const getAmenityIcon = (amenity: string) => {
-    const lower = amenity.toLowerCase();
-    if (lower.includes('wifi')) return <Wifi className="h-3 w-3" />;
-    if (lower.includes('parking')) return <Car className="h-3 w-3" />;
-    if (lower.includes('breakfast') || lower.includes('food')) return <Coffee className="h-3 w-3" />;
-    if (lower.includes('restaurant')) return <Utensils className="h-3 w-3" />;
-    if (lower.includes('ac') || lower.includes('air')) return <Wind className="h-3 w-3" />;
-    return null;
-  };
-
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen pb-20 sm:pb-0">
       <SEO 
         title="Book Your Trip - Khatu Shyam Ji Mandir"
         description="Book buses and hotels for your pilgrimage to Khatu Shyam Ji Temple."
       />
 
       {/* Header Section */}
-      <div className="bg-gradient-to-r from-primary/10 via-background to-primary/5 px-6 py-8">
+      <div className="bg-gradient-to-r from-primary to-primary/80 text-primary-foreground px-4 py-6">
         <div className="max-w-4xl">
-          <h1 className="text-2xl md:text-3xl font-bold mb-2" data-testid="text-booking-title">
+          <h1 className="text-2xl font-bold mb-1" data-testid="text-booking-title">
             Book Your Trip
           </h1>
-          <p className="text-muted-foreground">
-            Find the best buses and hotels for your pilgrimage to Khatu Shyam Ji Mandir
+          <p className="text-primary-foreground/80 text-sm">
+            Buses and hotels for Khatu Shyam Ji pilgrimage
           </p>
         </div>
       </div>
 
-      <div className="p-6">
+      <div className="p-4">
         {/* Tabs */}
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <TabsList className="grid w-full sm:w-auto grid-cols-2">
               <TabsTrigger value="buses" className="gap-2" data-testid="tab-buses">
                 <Bus className="h-4 w-4" />
@@ -107,15 +93,20 @@ export default function Booking() {
           </div>
 
           {/* Buses Tab */}
-          <TabsContent value="buses" className="space-y-4">
+          <TabsContent value="buses" className="space-y-4 mt-4">
             {busesLoading ? (
-              <div className="grid gap-4 md:grid-cols-2">
-                {[1, 2, 3, 4].map((i) => (
-                  <Card key={i} className="animate-pulse">
-                    <CardContent className="p-6">
-                      <div className="h-6 bg-muted rounded w-1/2 mb-4"></div>
-                      <div className="h-4 bg-muted rounded w-3/4 mb-2"></div>
-                      <div className="h-4 bg-muted rounded w-1/2"></div>
+              <div className="space-y-4">
+                {[1, 2, 3].map((i) => (
+                  <Card key={i}>
+                    <CardContent className="p-0">
+                      <div className="flex gap-4 p-4">
+                        <Skeleton className="w-24 h-20 rounded-lg shrink-0" />
+                        <div className="flex-1 space-y-2">
+                          <Skeleton className="h-5 w-40" />
+                          <Skeleton className="h-4 w-32" />
+                          <Skeleton className="h-4 w-24" />
+                        </div>
+                      </div>
                     </CardContent>
                   </Card>
                 ))}
@@ -125,86 +116,131 @@ export default function Booking() {
                 <CardContent className="flex flex-col items-center justify-center py-12">
                   <Bus className="h-12 w-12 text-muted-foreground mb-4" />
                   <h3 className="font-semibold text-lg mb-2">No buses found</h3>
-                  <p className="text-muted-foreground text-center">
-                    {searchQuery ? "Try a different search term" : "No bus routes available at the moment"}
+                  <p className="text-muted-foreground text-center text-sm">
+                    {searchQuery ? "Try a different search term" : "No bus routes available"}
                   </p>
                 </CardContent>
               </Card>
             ) : (
-              <div className="grid gap-4 md:grid-cols-2">
-                {filteredBuses.map((bus: any, index: number) => (
-                  <Card key={index} className="hover-elevate border-0 shadow-md" data-testid={`card-bus-${index}`}>
-                    <CardContent className="p-6">
-                      <div className="flex items-start justify-between gap-4 mb-4">
-                        <div className="flex items-center gap-3">
-                          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
-                            <Bus className="h-6 w-6 text-primary" />
-                          </div>
-                          <div>
-                            <h3 className="font-semibold">{bus.operatorName}</h3>
-                            <Badge variant="secondary">{bus.busType}</Badge>
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <p className="text-2xl font-bold text-primary">₹{bus.price}</p>
-                          <p className="text-xs text-muted-foreground">per seat</p>
-                        </div>
-                      </div>
-
-                      <div className="space-y-2 mb-4">
-                        <div className="flex items-center gap-2 text-sm">
-                          <MapPin className="h-4 w-4 text-muted-foreground" />
-                          <span>{bus.departureCity} → Khatu Shyam Ji</span>
-                        </div>
-                        <div className="flex items-center gap-2 text-sm">
-                          <Clock className="h-4 w-4 text-muted-foreground" />
-                          <span>{bus.departureTime} - {bus.duration}</span>
-                        </div>
-                        <div className="flex items-center gap-2 text-sm">
-                          <Users className="h-4 w-4 text-muted-foreground" />
-                          <span>{bus.seatsAvailable} seats available</span>
-                        </div>
-                      </div>
-
-                      <div className="flex flex-wrap gap-2 mb-4">
-                        {bus.amenities?.slice(0, 4).map((amenity: string, i: number) => (
-                          <Badge key={i} variant="outline" className="text-xs">
-                            {getAmenityIcon(amenity)}
-                            <span className="ml-1">{amenity}</span>
+              <div className="space-y-3">
+                <p className="text-sm text-muted-foreground">
+                  {filteredBuses.length} bus{filteredBuses.length !== 1 ? 'es' : ''} available
+                </p>
+                
+                {filteredBuses.map((bus) => (
+                  <Card 
+                    key={bus.id} 
+                    className="overflow-hidden hover-elevate cursor-pointer"
+                    onClick={() => setLocation(`/book-bus/${bus.id}`)}
+                    data-testid={`card-bus-${bus.id}`}
+                  >
+                    <CardContent className="p-0">
+                      <div className="flex">
+                        {/* Bus Image */}
+                        <div className="w-28 sm:w-36 shrink-0 bg-muted relative">
+                          {bus.images && bus.images.length > 0 ? (
+                            <img 
+                              src={bus.images[0]} 
+                              alt={bus.operatorName}
+                              className="w-full h-full object-cover min-h-[100px]"
+                            />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center bg-primary/10 min-h-[100px]">
+                              <Bus className="w-8 h-8 text-primary/40" />
+                            </div>
+                          )}
+                          <Badge className="absolute top-1.5 left-1.5 text-[10px] px-1.5 py-0.5">
+                            {bus.busType}
                           </Badge>
-                        ))}
-                      </div>
-
-                      <div className="flex gap-2">
-                        <Button className="flex-1" asChild data-testid={`button-book-bus-${index}`}>
-                          <a href={`tel:9649098116`}>
-                            <Phone className="h-4 w-4 mr-2" />
-                            Book Now
-                          </a>
-                        </Button>
-                        <Button variant="outline" size="icon" asChild>
-                          <a href="https://wa.me/919649098116" target="_blank" rel="noopener noreferrer">
-                            <SiWhatsapp className="h-4 w-4" />
-                          </a>
-                        </Button>
+                        </div>
+                        
+                        {/* Bus Details */}
+                        <div className="flex-1 p-3">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-1.5 mb-0.5">
+                                <h3 className="font-bold text-sm truncate">{bus.operatorName}</h3>
+                                <div className="flex items-center gap-0.5 shrink-0">
+                                  <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+                                  <span className="text-xs font-medium">{bus.rating}.0</span>
+                                </div>
+                              </div>
+                              
+                              {/* Route */}
+                              <div className="flex items-center gap-1 text-xs text-muted-foreground mb-1.5">
+                                <MapPin className="w-3 h-3 shrink-0" />
+                                <span className="truncate">{bus.fromCity}</span>
+                                <ArrowRight className="w-3 h-3 shrink-0" />
+                                <span className="truncate">{bus.toCity}</span>
+                              </div>
+                              
+                              {/* Time */}
+                              <div className="flex items-center gap-3 text-xs mb-2">
+                                <div className="flex items-center gap-1">
+                                  <Clock className="w-3 h-3 text-muted-foreground" />
+                                  <span>{bus.departureTime}</span>
+                                </div>
+                                <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
+                                  {bus.duration}
+                                </Badge>
+                              </div>
+                              
+                              {/* Amenities */}
+                              <div className="flex flex-wrap gap-1">
+                                {bus.amenities?.slice(0, 3).map((amenity, idx) => (
+                                  <Badge key={idx} variant="outline" className="text-[10px] px-1.5 py-0 font-normal">
+                                    {amenity === "WiFi" && <Wifi className="w-2.5 h-2.5 mr-0.5" />}
+                                    {amenity === "TV" && <Tv className="w-2.5 h-2.5 mr-0.5" />}
+                                    {amenity}
+                                  </Badge>
+                                ))}
+                              </div>
+                            </div>
+                            
+                            {/* Price */}
+                            <div className="text-right shrink-0">
+                              <p className="text-lg font-bold text-primary">₹{bus.fare}</p>
+                              <p className="text-[10px] text-muted-foreground">per seat</p>
+                              <Badge variant="outline" className="text-[10px] mt-1">
+                                <Users className="w-2.5 h-2.5 mr-0.5" />
+                                {bus.availableSeats} left
+                              </Badge>
+                            </div>
+                          </div>
+                        </div>
                       </div>
                     </CardContent>
                   </Card>
                 ))}
+                
+                <Button 
+                  variant="outline" 
+                  className="w-full"
+                  onClick={() => setLocation('/buses')}
+                  data-testid="button-view-all-buses"
+                >
+                  View All Buses
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
               </div>
             )}
           </TabsContent>
 
           {/* Hotels Tab */}
-          <TabsContent value="hotels" className="space-y-4">
+          <TabsContent value="hotels" className="space-y-4 mt-4">
             {hotelsLoading ? (
-              <div className="grid gap-4 md:grid-cols-2">
-                {[1, 2, 3, 4].map((i) => (
-                  <Card key={i} className="animate-pulse">
-                    <CardContent className="p-6">
-                      <div className="h-6 bg-muted rounded w-1/2 mb-4"></div>
-                      <div className="h-4 bg-muted rounded w-3/4 mb-2"></div>
-                      <div className="h-4 bg-muted rounded w-1/2"></div>
+              <div className="space-y-4">
+                {[1, 2, 3].map((i) => (
+                  <Card key={i}>
+                    <CardContent className="p-0">
+                      <div className="flex gap-4 p-4">
+                        <Skeleton className="w-28 h-24 rounded-lg shrink-0" />
+                        <div className="flex-1 space-y-2">
+                          <Skeleton className="h-5 w-40" />
+                          <Skeleton className="h-4 w-32" />
+                          <Skeleton className="h-4 w-24" />
+                        </div>
+                      </div>
                     </CardContent>
                   </Card>
                 ))}
@@ -214,100 +250,112 @@ export default function Booking() {
                 <CardContent className="flex flex-col items-center justify-center py-12">
                   <Hotel className="h-12 w-12 text-muted-foreground mb-4" />
                   <h3 className="font-semibold text-lg mb-2">No hotels found</h3>
-                  <p className="text-muted-foreground text-center">
-                    {searchQuery ? "Try a different search term" : "No hotels available at the moment"}
+                  <p className="text-muted-foreground text-center text-sm">
+                    {searchQuery ? "Try a different search term" : "No hotels available"}
                   </p>
                 </CardContent>
               </Card>
             ) : (
-              <div className="grid gap-4 md:grid-cols-2">
-                {filteredHotels.map((hotel: any, index: number) => (
-                  <Card key={index} className="hover-elevate border-0 shadow-md" data-testid={`card-hotel-${index}`}>
-                    <CardContent className="p-6">
-                      <div className="flex items-start justify-between gap-4 mb-4">
-                        <div className="flex items-center gap-3">
-                          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-500/10">
-                            <Hotel className="h-6 w-6 text-blue-500" />
+              <div className="space-y-3">
+                <p className="text-sm text-muted-foreground">
+                  {filteredHotels.length} hotel{filteredHotels.length !== 1 ? 's' : ''} available
+                </p>
+                
+                {filteredHotels.map((hotel) => (
+                  <Card 
+                    key={hotel.id} 
+                    className="overflow-hidden hover-elevate cursor-pointer"
+                    onClick={() => setLocation(`/book-hotel/${hotel.id}`)}
+                    data-testid={`card-hotel-${hotel.id}`}
+                  >
+                    <CardContent className="p-0">
+                      <div className="flex">
+                        {/* Hotel Image */}
+                        <div className="w-28 sm:w-36 shrink-0 bg-muted relative">
+                          {hotel.images && hotel.images.length > 0 ? (
+                            <img 
+                              src={hotel.images[0]} 
+                              alt={hotel.name}
+                              className="w-full h-full object-cover min-h-[120px]"
+                            />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center bg-primary/10 min-h-[120px]">
+                              <Hotel className="w-8 h-8 text-primary/40" />
+                            </div>
+                          )}
+                          {/* Rating */}
+                          <div className="absolute top-1.5 left-1.5 flex items-center gap-0.5 bg-black/70 text-white px-1.5 py-0.5 rounded text-[10px]">
+                            <Star className="w-2.5 h-2.5 fill-amber-400 text-amber-400" />
+                            <span className="font-medium">{hotel.rating}.0</span>
                           </div>
-                          <div>
-                            <h3 className="font-semibold">{hotel.name}</h3>
-                            <div className="flex items-center gap-1">
-                              {[...Array(hotel.rating || 3)].map((_, i) => (
-                                <Star key={i} className="h-3 w-3 fill-amber-400 text-amber-400" />
-                              ))}
+                        </div>
+                        
+                        {/* Hotel Details */}
+                        <div className="flex-1 p-3">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex-1 min-w-0">
+                              <h3 className="font-bold text-sm mb-0.5 truncate">{hotel.name}</h3>
+                              
+                              {/* Location */}
+                              <div className="flex items-center gap-1 text-xs text-muted-foreground mb-1.5">
+                                <MapPin className="w-3 h-3 shrink-0" />
+                                <span className="truncate">{hotel.location}</span>
+                              </div>
+                              
+                              {/* Distance */}
+                              <Badge variant="secondary" className="text-[10px] px-1.5 py-0 mb-2">
+                                {hotel.distanceFromTemple} from temple
+                              </Badge>
+                              
+                              {/* Room Types */}
+                              <div className="flex flex-wrap gap-1 mb-1.5">
+                                {hotel.roomTypes?.slice(0, 2).map((type, idx) => (
+                                  <Badge key={idx} variant="outline" className="text-[10px] px-1.5 py-0 font-normal">
+                                    <Bed className="w-2.5 h-2.5 mr-0.5" />
+                                    {type}
+                                  </Badge>
+                                ))}
+                              </div>
+                              
+                              {/* Amenities */}
+                              <div className="flex flex-wrap gap-1">
+                                {hotel.amenities?.slice(0, 2).map((amenity, idx) => (
+                                  <Badge key={idx} variant="outline" className="text-[10px] px-1.5 py-0 font-normal">
+                                    {amenity}
+                                  </Badge>
+                                ))}
+                              </div>
+                            </div>
+                            
+                            {/* Price */}
+                            <div className="text-right shrink-0">
+                              <p className="text-[10px] text-muted-foreground">from</p>
+                              <p className="text-lg font-bold text-primary">₹{hotel.pricePerNight}</p>
+                              <p className="text-[10px] text-muted-foreground">per night</p>
+                              <Badge variant="outline" className="text-[10px] mt-1">
+                                {hotel.availableRooms} rooms
+                              </Badge>
                             </div>
                           </div>
                         </div>
-                        <div className="text-right">
-                          <p className="text-2xl font-bold text-blue-500">₹{hotel.pricePerNight}</p>
-                          <p className="text-xs text-muted-foreground">per night</p>
-                        </div>
-                      </div>
-
-                      <div className="space-y-2 mb-4">
-                        <div className="flex items-center gap-2 text-sm">
-                          <MapPin className="h-4 w-4 text-muted-foreground" />
-                          <span>{hotel.location}</span>
-                        </div>
-                        <div className="flex items-center gap-2 text-sm">
-                          <Users className="h-4 w-4 text-muted-foreground" />
-                          <span>{hotel.roomsAvailable} rooms available</span>
-                        </div>
-                      </div>
-
-                      <div className="flex flex-wrap gap-2 mb-4">
-                        {hotel.amenities?.slice(0, 4).map((amenity: string, i: number) => (
-                          <Badge key={i} variant="outline" className="text-xs">
-                            {getAmenityIcon(amenity)}
-                            <span className="ml-1">{amenity}</span>
-                          </Badge>
-                        ))}
-                      </div>
-
-                      <div className="flex gap-2">
-                        <Button className="flex-1" asChild data-testid={`button-book-hotel-${index}`}>
-                          <a href={`tel:9649098116`}>
-                            <Phone className="h-4 w-4 mr-2" />
-                            Book Now
-                          </a>
-                        </Button>
-                        <Button variant="outline" size="icon" asChild>
-                          <a href="https://wa.me/919649098116" target="_blank" rel="noopener noreferrer">
-                            <SiWhatsapp className="h-4 w-4" />
-                          </a>
-                        </Button>
                       </div>
                     </CardContent>
                   </Card>
                 ))}
+                
+                <Button 
+                  variant="outline" 
+                  className="w-full"
+                  onClick={() => setLocation('/hotels')}
+                  data-testid="button-view-all-hotels"
+                >
+                  View All Hotels
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
               </div>
             )}
           </TabsContent>
         </Tabs>
-
-        {/* Help Section */}
-        <Card className="mt-8 border-0 shadow-lg bg-gradient-to-r from-primary/5 to-primary/10" data-testid="card-help">
-          <CardContent className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6">
-            <div>
-              <h3 className="font-semibold text-lg mb-1">Need help with booking?</h3>
-              <p className="text-muted-foreground">Our team is available 24/7 to assist you</p>
-            </div>
-            <div className="flex gap-3">
-              <Button asChild>
-                <a href="tel:9649098116">
-                  <Phone className="h-4 w-4 mr-2" />
-                  Call Now
-                </a>
-              </Button>
-              <Button variant="outline" asChild>
-                <a href="https://wa.me/919649098116" target="_blank" rel="noopener noreferrer">
-                  <SiWhatsapp className="h-4 w-4 mr-2" />
-                  WhatsApp
-                </a>
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
       </div>
     </div>
   );
