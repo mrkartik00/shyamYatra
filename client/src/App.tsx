@@ -135,7 +135,7 @@ function AppLayout({ children }: { children: React.ReactNode }) {
               )}
             </div>
           </header>
-          <main className="flex-1 overflow-auto bg-muted/30 pb-20 sm:pb-0">
+          <main id="main-content" className="flex-1 overflow-auto bg-muted/30 pb-20 sm:pb-0">
             {children}
           </main>
           <BottomNav />
