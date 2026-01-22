@@ -25,7 +25,7 @@ import type { Bus as BusType, Hotel as HotelType } from "@shared/schema";
 
 export default function Booking() {
   const [, setLocation] = useLocation();
-  const [activeTab, setActiveTab] = useState("buses");
+  const [activeTab, setActiveTab] = useState("hotels");
   const [searchQuery, setSearchQuery] = useState("");
 
   const { data: buses = [], isLoading: busesLoading } = useQuery<BusType[]>({
@@ -70,13 +70,13 @@ export default function Booking() {
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <TabsList className="grid w-full sm:w-auto grid-cols-2">
-              <TabsTrigger value="buses" className="gap-2" data-testid="tab-buses">
-                <Bus className="h-4 w-4" />
-                Bus
-              </TabsTrigger>
               <TabsTrigger value="hotels" className="gap-2" data-testid="tab-hotels">
                 <Hotel className="h-4 w-4" />
                 Hotel
+              </TabsTrigger>
+              <TabsTrigger value="buses" className="gap-2" data-testid="tab-buses">
+                <Bus className="h-4 w-4" />
+                Bus
               </TabsTrigger>
             </TabsList>
 
