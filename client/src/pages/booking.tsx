@@ -72,11 +72,11 @@ export default function Booking() {
             <TabsList className="grid w-full sm:w-auto grid-cols-2">
               <TabsTrigger value="buses" className="gap-2" data-testid="tab-buses">
                 <Bus className="h-4 w-4" />
-                Buses
+                Bus
               </TabsTrigger>
               <TabsTrigger value="hotels" className="gap-2" data-testid="tab-hotels">
                 <Hotel className="h-4 w-4" />
-                Hotels
+                Hotel
               </TabsTrigger>
             </TabsList>
 
