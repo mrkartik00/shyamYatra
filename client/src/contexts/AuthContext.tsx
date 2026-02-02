@@ -1,70 +1,71 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import { User, AuthError, AuthOtpResponse } from '@supabase/supabase-js';
-import { supabase } from '@/lib/supabase';
+import { User as FirebaseUser, onAuthStateChanged, ConfirmationResult } from 'firebase/auth';
+import { auth, setupRecaptcha, sendOTP as firebaseSendOTP, verifyOTP as firebaseVerifyOTP, signOut as firebaseSignOut } from '@/lib/firebase';
 
 interface AuthContextType {
-  user: User | null;
+  user: FirebaseUser | null;
   loading: boolean;
-  signInWithGoogle: () => Promise<void>;
-  signInWithOTP: (phone: string) => Promise<AuthOtpResponse>;
-  verifyOTP: (phone: string, token: string) => Promise<{ error: AuthError | null }>;
+  sendOTP: (phone: string) => Promise<void>;
+  verifyOTP: (otp: string) => Promise<FirebaseUser>;
   signOut: () => Promise<void>;
   isAdmin: boolean;
+  confirmationResult: ConfirmationResult | null;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const ADMIN_PHONE = '+919649098116';
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<FirebaseUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setUser(session?.user ?? null);
-      setIsAdmin(session?.user?.email === 'ajaysamota500@gmail.com' || false);
+    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+      setUser(firebaseUser);
+      setIsAdmin(firebaseUser?.phoneNumber === ADMIN_PHONE);
       setLoading(false);
     });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
-      setIsAdmin(session?.user?.email === 'ajaysamota500@gmail.com' || false);
-      setLoading(false);
-    });
-
-    return () => subscription.unsubscribe();
+    return () => unsubscribe();
   }, []);
 
-  const signInWithGoogle = async () => {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: `${window.location.origin}/`
-      }
-    });
-    if (error) throw error;
+  const sendOTP = async (phone: string) => {
+    try {
+      setupRecaptcha('recaptcha-container');
+      const result = await firebaseSendOTP(phone);
+      setConfirmationResult(result);
+    } catch (error) {
+      console.error('Error sending OTP:', error);
+      throw error;
+    }
   };
 
-  const signInWithOTP = async (phone: string) => {
-    return await supabase.auth.signInWithOtp({
-      phone,
-      options: {
-        channel: 'sms'
-      }
-    });
-  };
-
-  const verifyOTP = async (phone: string, token: string) => {
-    return await supabase.auth.verifyOtp({
-      phone,
-      token,
-      type: 'sms'
-    });
+  const verifyOTP = async (otp: string) => {
+    if (!confirmationResult) {
+      throw new Error('No confirmation result available');
+    }
+    
+    try {
+      const firebaseUser = await firebaseVerifyOTP(confirmationResult, otp);
+      setUser(firebaseUser);
+      setIsAdmin(firebaseUser.phoneNumber === ADMIN_PHONE);
+      setConfirmationResult(null);
+      return firebaseUser;
+    } catch (error) {
+      console.error('Error verifying OTP:', error);
+      throw error;
+    }
   };
 
   const signOut = async () => {
-    const { error } = await supabase.auth.signOut();
-    if (error) {
+    try {
+      await firebaseSignOut();
+      setUser(null);
+      setIsAdmin(false);
+    } catch (error) {
       console.error('Sign out error:', error);
       throw error;
     }
@@ -73,11 +74,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const value = {
     user,
     loading,
-    signInWithGoogle,
-    signInWithOTP,
+    sendOTP,
     verifyOTP,
     signOut,
-    isAdmin
+    isAdmin,
+    confirmationResult
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
