@@ -1,61 +1,42 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import { User as FirebaseUser, onAuthStateChanged, ConfirmationResult } from 'firebase/auth';
-import { auth, setupRecaptcha, sendOTP as firebaseSendOTP, verifyOTP as firebaseVerifyOTP, signOut as firebaseSignOut } from '@/lib/firebase';
+import { User as FirebaseUser, onAuthStateChanged } from 'firebase/auth';
+import { auth, signInWithGoogle as firebaseSignInWithGoogle, signOut as firebaseSignOut } from '@/lib/firebase';
 
 interface AuthContextType {
   user: FirebaseUser | null;
   loading: boolean;
-  sendOTP: (phone: string) => Promise<void>;
-  verifyOTP: (otp: string) => Promise<FirebaseUser>;
+  signInWithGoogle: () => Promise<FirebaseUser>;
   signOut: () => Promise<void>;
   isAdmin: boolean;
-  confirmationResult: ConfirmationResult | null;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const ADMIN_PHONE = '+919649098116';
+const ADMIN_EMAIL = 'ajaysamota500@gmail.com';
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<FirebaseUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
-  const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
       setUser(firebaseUser);
-      setIsAdmin(firebaseUser?.phoneNumber === ADMIN_PHONE);
+      setIsAdmin(firebaseUser?.email === ADMIN_EMAIL);
       setLoading(false);
     });
 
     return () => unsubscribe();
   }, []);
 
-  const sendOTP = async (phone: string) => {
+  const signInWithGoogle = async () => {
     try {
-      setupRecaptcha('recaptcha-container');
-      const result = await firebaseSendOTP(phone);
-      setConfirmationResult(result);
-    } catch (error) {
-      console.error('Error sending OTP:', error);
-      throw error;
-    }
-  };
-
-  const verifyOTP = async (otp: string) => {
-    if (!confirmationResult) {
-      throw new Error('No confirmation result available');
-    }
-    
-    try {
-      const firebaseUser = await firebaseVerifyOTP(confirmationResult, otp);
+      const firebaseUser = await firebaseSignInWithGoogle();
       setUser(firebaseUser);
-      setIsAdmin(firebaseUser.phoneNumber === ADMIN_PHONE);
-      setConfirmationResult(null);
+      setIsAdmin(firebaseUser.email === ADMIN_EMAIL);
       return firebaseUser;
     } catch (error) {
-      console.error('Error verifying OTP:', error);
+      console.error('Error signing in with Google:', error);
       throw error;
     }
   };
@@ -74,11 +55,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const value = {
     user,
     loading,
-    sendOTP,
-    verifyOTP,
+    signInWithGoogle,
     signOut,
-    isAdmin,
-    confirmationResult
+    isAdmin
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
