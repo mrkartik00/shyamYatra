@@ -3,10 +3,12 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, signOut as firebaseSignOu
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: `${import.meta.env.VITE_FIREBASE_PROJECT_ID}.firebaseapp.com`,
+  authDomain: "shyam-yatra-e89bd.firebaseapp.com",
   projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  storageBucket: `${import.meta.env.VITE_FIREBASE_PROJECT_ID}.firebasestorage.app`,
+  storageBucket: "shyam-yatra-e89bd.firebasestorage.app",
+  messagingSenderId: "390317945906",
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  measurementId: "G-43MPG9XWKF"
 };
 
 const app = initializeApp(firebaseConfig);
