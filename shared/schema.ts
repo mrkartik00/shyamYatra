@@ -228,3 +228,20 @@ export const updatePartnerRegistrationSchema = z.object({
   adminNotes: z.string().optional(),
 });
 export type UpdatePartnerRegistration = z.infer<typeof updatePartnerRegistrationSchema>;
+
+// Daily Photos Gallery (Admin uploads daily Shyam Baba photos)
+export const dailyPhotos = pgTable("daily_photos", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  imageUrl: text("image_url").notNull(),
+  caption: text("caption"),
+  uploadedAt: timestamp("uploaded_at").notNull().defaultNow(),
+  isActive: boolean("is_active").notNull().default(true),
+  order: integer("order").notNull().default(0),
+});
+
+export const insertDailyPhotoSchema = createInsertSchema(dailyPhotos).omit({ id: true, uploadedAt: true });
+export type InsertDailyPhoto = z.infer<typeof insertDailyPhotoSchema>;
+export type DailyPhoto = typeof dailyPhotos.$inferSelect;
+
+export const updateDailyPhotoSchema = insertDailyPhotoSchema.partial();
+export type UpdateDailyPhoto = z.infer<typeof updateDailyPhotoSchema>;

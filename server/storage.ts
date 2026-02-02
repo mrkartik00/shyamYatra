@@ -7,7 +7,8 @@ import {
   type Festival, type InsertFestival, type UpdateFestival,
   type DarshanTiming, type InsertDarshanTiming, type UpdateDarshanTiming,
   type AartiSchedule, type InsertAartiSchedule, type UpdateAartiSchedule,
-  type PartnerRegistration, type InsertPartnerRegistration, type UpdatePartnerRegistration
+  type PartnerRegistration, type InsertPartnerRegistration, type UpdatePartnerRegistration,
+  type DailyPhoto, type InsertDailyPhoto, type UpdateDailyPhoto
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 
@@ -77,6 +78,13 @@ export interface IStorage {
   createPartnerRegistration(registration: InsertPartnerRegistration): Promise<PartnerRegistration>;
   updatePartnerRegistration(id: string, update: UpdatePartnerRegistration): Promise<PartnerRegistration | undefined>;
   deletePartnerRegistration(id: string): Promise<boolean>;
+
+  // Daily Photos
+  getAllDailyPhotos(): Promise<DailyPhoto[]>;
+  getActiveDailyPhotos(): Promise<DailyPhoto[]>;
+  createDailyPhoto(photo: InsertDailyPhoto): Promise<DailyPhoto>;
+  updateDailyPhoto(id: string, photo: UpdateDailyPhoto): Promise<DailyPhoto | undefined>;
+  deleteDailyPhoto(id: string): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
@@ -89,6 +97,7 @@ export class MemStorage implements IStorage {
   private darshanTimings: Map<string, DarshanTiming>;
   private aartiSchedule: Map<string, AartiSchedule>;
   private partnerRegistrations: Map<string, PartnerRegistration>;
+  private dailyPhotos: Map<string, DailyPhoto>;
 
   constructor() {
     this.buses = new Map();
@@ -100,6 +109,7 @@ export class MemStorage implements IStorage {
     this.darshanTimings = new Map();
     this.aartiSchedule = new Map();
     this.partnerRegistrations = new Map();
+    this.dailyPhotos = new Map();
     
     this.seedData();
   }
@@ -622,6 +632,46 @@ export class MemStorage implements IStorage {
 
   async deletePartnerRegistration(id: string): Promise<boolean> {
     return this.partnerRegistrations.delete(id);
+  }
+
+  // Daily Photos
+  async getAllDailyPhotos(): Promise<DailyPhoto[]> {
+    return Array.from(this.dailyPhotos.values())
+      .sort((a, b) => a.order - b.order);
+  }
+
+  async getActiveDailyPhotos(): Promise<DailyPhoto[]> {
+    return Array.from(this.dailyPhotos.values())
+      .filter(photo => photo.isActive)
+      .sort((a, b) => a.order - b.order);
+  }
+
+  async createDailyPhoto(insertPhoto: InsertDailyPhoto): Promise<DailyPhoto> {
+    const id = randomUUID();
+    const photo: DailyPhoto = {
+      ...insertPhoto,
+      id,
+      caption: insertPhoto.caption ?? null,
+      isActive: insertPhoto.isActive ?? true,
+      order: insertPhoto.order ?? 0,
+      uploadedAt: new Date(),
+    };
+    this.dailyPhotos.set(id, photo);
+    return photo;
+  }
+
+  async updateDailyPhoto(id: string, updateData: UpdateDailyPhoto): Promise<DailyPhoto | undefined> {
+    const photo = this.dailyPhotos.get(id);
+    if (photo) {
+      const updated = { ...photo, ...updateData };
+      this.dailyPhotos.set(id, updated);
+      return updated;
+    }
+    return undefined;
+  }
+
+  async deleteDailyPhoto(id: string): Promise<boolean> {
+    return this.dailyPhotos.delete(id);
   }
 }
 

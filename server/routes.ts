@@ -20,6 +20,8 @@ import {
   chatMessageSchema,
   insertPartnerRegistrationSchema,
   updatePartnerRegistrationSchema,
+  insertDailyPhotoSchema,
+  updateDailyPhotoSchema,
 } from "@shared/schema";
 import { generateChatResponse } from "./lib/chatService";
 import { googleBusinessService } from "./lib/googleBusinessService";
@@ -228,6 +230,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(schedule);
     } catch (error: any) {
       res.status(500).json({ message: "Error fetching aarti schedule: " + error.message });
+    }
+  });
+
+  // Daily Photos Routes (Public - Active photos only)
+  app.get("/api/daily-photos", async (req, res) => {
+    try {
+      const photos = await storage.getActiveDailyPhotos();
+      res.json(photos);
+    } catch (error: any) {
+      res.status(500).json({ message: "Error fetching daily photos: " + error.message });
     }
   });
 
@@ -448,6 +460,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ message: "Aarti schedule deleted successfully" });
     } catch (error: any) {
       res.status(500).json({ message: "Error deleting aarti schedule: " + error.message });
+    }
+  });
+
+  // Admin - Daily Photos Management
+  app.get("/api/admin/daily-photos", requireAuth as any, requireAdmin as any, async (req: AuthRequest, res) => {
+    try {
+      const photos = await storage.getAllDailyPhotos();
+      res.json(photos);
+    } catch (error: any) {
+      res.status(500).json({ message: "Error fetching daily photos: " + error.message });
+    }
+  });
+
+  app.post("/api/admin/daily-photos", requireAuth as any, requireAdmin as any, async (req: AuthRequest, res) => {
+    try {
+      const validatedData = insertDailyPhotoSchema.parse(req.body);
+      const photo = await storage.createDailyPhoto(validatedData);
+      res.status(201).json(photo);
+    } catch (error: any) {
+      res.status(400).json({ message: "Error creating daily photo: " + error.message });
+    }
+  });
+
+  app.put("/api/admin/daily-photos/:id", requireAuth as any, requireAdmin as any, async (req: AuthRequest, res) => {
+    try {
+      const validatedData = updateDailyPhotoSchema.parse(req.body);
+      const photo = await storage.updateDailyPhoto(req.params.id, validatedData);
+      if (!photo) {
+        return res.status(404).json({ message: "Daily photo not found" });
+      }
+      res.json(photo);
+    } catch (error: any) {
+      res.status(400).json({ message: "Error updating daily photo: " + error.message });
+    }
+  });
+
+  app.delete("/api/admin/daily-photos/:id", requireAuth as any, requireAdmin as any, async (req: AuthRequest, res) => {
+    try {
+      const deleted = await storage.deleteDailyPhoto(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ message: "Daily photo not found" });
+      }
+      res.json({ message: "Daily photo deleted successfully" });
+    } catch (error: any) {
+      res.status(500).json({ message: "Error deleting daily photo: " + error.message });
     }
   });
 

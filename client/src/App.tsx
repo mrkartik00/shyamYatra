@@ -31,6 +31,7 @@ import AdminTemple from "@/pages/admin/temple";
 import AdminBookings from "@/pages/admin/bookings";
 import AdminWhatsApp from "@/pages/admin/whatsapp";
 import AdminPartners from "@/pages/admin/partners";
+import AdminDailyPhotos from "@/pages/admin/daily-photos";
 import NotFound from "@/pages/not-found";
 import { Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -200,6 +201,9 @@ function Router() {
       </Route>
       <Route path="/admin/partners">
         {() => <AdminLayout><AdminPartners /></AdminLayout>}
+      </Route>
+      <Route path="/admin/daily-photos">
+        {() => <AdminLayout><AdminDailyPhotos /></AdminLayout>}
       </Route>
       
       <Route component={NotFound} />

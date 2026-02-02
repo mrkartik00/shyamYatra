@@ -1,0 +1,283 @@
+import { useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { queryClient, apiRequest } from "@/lib/queryClient";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { useToast } from "@/hooks/use-toast";
+import { Plus, Pencil, Trash2, Image, Eye, EyeOff } from "lucide-react";
+
+export default function AdminDailyPhotos() {
+  const { toast } = useToast();
+  const [photoDialog, setPhotoDialog] = useState(false);
+  const [editingPhoto, setEditingPhoto] = useState<any>(null);
+  const [photoForm, setPhotoForm] = useState({ imageUrl: "", caption: "", isActive: true, order: 0 });
+
+  const { data: photos = [], isLoading } = useQuery({
+    queryKey: ['/api/admin/daily-photos'],
+    queryFn: async () => {
+      const res = await fetch('/api/admin/daily-photos', {
+        headers: { 'Authorization': `Bearer ${localStorage.getItem('firebase_token')}` }
+      });
+      if (!res.ok) throw new Error('Failed to fetch photos');
+      return res.json();
+    }
+  });
+
+  const createPhoto = useMutation({
+    mutationFn: async (data: any) => apiRequest("POST", "/api/admin/daily-photos", data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/daily-photos'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/daily-photos'] });
+      toast({ title: "Success", description: "Photo added" });
+      resetForm();
+    },
+    onError: (error: any) => toast({ title: "Error", description: error.message, variant: "destructive" })
+  });
+
+  const updatePhoto = useMutation({
+    mutationFn: async ({ id, data }: any) => apiRequest("PUT", `/api/admin/daily-photos/${id}`, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/daily-photos'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/daily-photos'] });
+      toast({ title: "Success", description: "Photo updated" });
+      resetForm();
+    },
+    onError: (error: any) => toast({ title: "Error", description: error.message, variant: "destructive" })
+  });
+
+  const deletePhoto = useMutation({
+    mutationFn: async (id: string) => apiRequest("DELETE", `/api/admin/daily-photos/${id}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/daily-photos'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/daily-photos'] });
+      toast({ title: "Success", description: "Photo deleted" });
+    },
+    onError: (error: any) => toast({ title: "Error", description: error.message, variant: "destructive" })
+  });
+
+  const resetForm = () => {
+    setPhotoDialog(false);
+    setEditingPhoto(null);
+    setPhotoForm({ imageUrl: "", caption: "", isActive: true, order: 0 });
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const data = {
+      imageUrl: photoForm.imageUrl,
+      caption: photoForm.caption || null,
+      isActive: photoForm.isActive,
+      order: photoForm.order
+    };
+    if (editingPhoto) {
+      updatePhoto.mutate({ id: editingPhoto.id, data });
+    } else {
+      createPhoto.mutate(data);
+    }
+  };
+
+  const openEditDialog = (photo: any) => {
+    setEditingPhoto(photo);
+    setPhotoForm({
+      imageUrl: photo.imageUrl,
+      caption: photo.caption || "",
+      isActive: photo.isActive,
+      order: photo.order
+    });
+    setPhotoDialog(true);
+  };
+
+  return (
+    <div className="p-8">
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h1 className="text-3xl font-bold">Daily Photos</h1>
+          <p className="text-muted-foreground">Upload and manage daily Shyam Baba photos (max 10 active photos for slider)</p>
+        </div>
+        <Dialog open={photoDialog} onOpenChange={(open) => { if (!open) resetForm(); else setPhotoDialog(true); }}>
+          <DialogTrigger asChild>
+            <Button data-testid="button-add-photo">
+              <Plus className="mr-2 h-4 w-4" /> Add Photo
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-lg">
+            <DialogHeader>
+              <DialogTitle>{editingPhoto ? "Edit" : "Add"} Daily Photo</DialogTitle>
+            </DialogHeader>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <Label htmlFor="imageUrl">Image URL *</Label>
+                <Input
+                  id="imageUrl"
+                  data-testid="input-photo-url"
+                  value={photoForm.imageUrl}
+                  onChange={(e) => setPhotoForm({ ...photoForm, imageUrl: e.target.value })}
+                  placeholder="https://example.com/image.jpg"
+                  required
+                />
+                <p className="text-xs text-muted-foreground mt-1">
+                  Enter the full URL of the image (you can upload to any image hosting service)
+                </p>
+              </div>
+              
+              {photoForm.imageUrl && (
+                <div className="rounded-lg overflow-hidden border">
+                  <img
+                    src={photoForm.imageUrl}
+                    alt="Preview"
+                    className="w-full h-48 object-cover"
+                    onError={(e) => (e.currentTarget.src = 'https://via.placeholder.com/400x200?text=Invalid+Image')}
+                  />
+                </div>
+              )}
+
+              <div>
+                <Label htmlFor="caption">Caption (optional)</Label>
+                <Input
+                  id="caption"
+                  data-testid="input-photo-caption"
+                  value={photoForm.caption}
+                  onChange={(e) => setPhotoForm({ ...photoForm, caption: e.target.value })}
+                  placeholder="Shyam Baba's beautiful darshan..."
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="order">Display Order</Label>
+                <Input
+                  id="order"
+                  type="number"
+                  data-testid="input-photo-order"
+                  value={photoForm.order}
+                  onChange={(e) => setPhotoForm({ ...photoForm, order: parseInt(e.target.value) || 0 })}
+                  placeholder="0"
+                />
+                <p className="text-xs text-muted-foreground mt-1">Lower numbers appear first</p>
+              </div>
+
+              <div className="flex items-center justify-between">
+                <div>
+                  <Label htmlFor="isActive">Show in Slider</Label>
+                  <p className="text-xs text-muted-foreground">Active photos appear on homepage</p>
+                </div>
+                <Switch
+                  id="isActive"
+                  data-testid="switch-photo-active"
+                  checked={photoForm.isActive}
+                  onCheckedChange={(checked) => setPhotoForm({ ...photoForm, isActive: checked })}
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-4">
+                <Button type="button" variant="outline" onClick={resetForm}>
+                  Cancel
+                </Button>
+                <Button 
+                  type="submit" 
+                  data-testid="button-submit-photo"
+                  disabled={createPhoto.isPending || updatePhoto.isPending}
+                >
+                  {createPhoto.isPending || updatePhoto.isPending ? "Saving..." : "Save Photo"}
+                </Button>
+              </div>
+            </form>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {isLoading ? (
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {[1, 2, 3].map((i) => (
+            <Card key={i} className="animate-pulse">
+              <div className="h-48 bg-muted" />
+              <CardContent className="p-4">
+                <div className="h-4 bg-muted rounded w-3/4" />
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      ) : photos.length === 0 ? (
+        <Card className="p-12 text-center">
+          <Image className="h-16 w-16 mx-auto text-muted-foreground mb-4" />
+          <h3 className="text-lg font-semibold mb-2">No Photos Yet</h3>
+          <p className="text-muted-foreground mb-4">
+            Start adding daily photos of Shyam Baba to display on the homepage slider.
+          </p>
+          <Button onClick={() => setPhotoDialog(true)}>
+            <Plus className="mr-2 h-4 w-4" /> Add First Photo
+          </Button>
+        </Card>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {photos.map((photo: any) => (
+            <Card key={photo.id} className="overflow-hidden" data-testid={`card-photo-${photo.id}`}>
+              <div className="relative">
+                <img
+                  src={photo.imageUrl}
+                  alt={photo.caption || "Daily Photo"}
+                  className="w-full h-48 object-cover"
+                  onError={(e) => (e.currentTarget.src = 'https://via.placeholder.com/400x200?text=Image+Error')}
+                />
+                <div className="absolute top-2 right-2 flex gap-1">
+                  {photo.isActive ? (
+                    <span className="bg-green-500 text-white text-xs px-2 py-1 rounded-full flex items-center gap-1">
+                      <Eye className="h-3 w-3" /> Active
+                    </span>
+                  ) : (
+                    <span className="bg-gray-500 text-white text-xs px-2 py-1 rounded-full flex items-center gap-1">
+                      <EyeOff className="h-3 w-3" /> Hidden
+                    </span>
+                  )}
+                </div>
+                <div className="absolute top-2 left-2">
+                  <span className="bg-black/60 text-white text-xs px-2 py-1 rounded-full">
+                    Order: {photo.order}
+                  </span>
+                </div>
+              </div>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm line-clamp-2">
+                  {photo.caption || "No caption"}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="pt-0">
+                <div className="flex justify-end gap-2">
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    data-testid={`button-edit-photo-${photo.id}`}
+                    onClick={() => openEditDialog(photo)}
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    data-testid={`button-delete-photo-${photo.id}`}
+                    onClick={() => confirm("Delete this photo?") && deletePhoto.mutate(photo.id)}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      <div className="mt-8 p-4 bg-muted rounded-lg">
+        <h3 className="font-semibold mb-2">Tips for Best Results:</h3>
+        <ul className="text-sm text-muted-foreground space-y-1">
+          <li>Use high-quality images (minimum 800x600 pixels)</li>
+          <li>Landscape orientation works best for the slider</li>
+          <li>Keep active photos limited to 10 for better performance</li>
+          <li>Update photos regularly to keep content fresh</li>
+        </ul>
+      </div>
+    </div>
+  );
+}

@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,14 +15,18 @@ import {
   ArrowRight,
   Sparkles,
   ChevronRight,
+  ChevronLeft,
   Zap,
   Shield,
-  HeartHandshake
+  HeartHandshake,
+  Image
 } from "lucide-react";
 import { SEO } from "@/components/SEO";
 import { SiWhatsapp } from "react-icons/si";
 
 export default function Home() {
+  const [currentSlide, setCurrentSlide] = useState(0);
+
   const { data: festivals = [] } = useQuery<any[]>({
     queryKey: ['/api/festivals']
   });
@@ -34,15 +39,28 @@ export default function Home() {
     queryKey: ['/api/hotels']
   });
 
-  const { data: darshanTimings = [] } = useQuery<any[]>({
-    queryKey: ['/api/darshan-timings']
+  const { data: dailyPhotos = [] } = useQuery<any[]>({
+    queryKey: ['/api/daily-photos']
   });
 
   const upcomingFestival = festivals.find((f) => f.isUpcoming);
 
-  const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-  const today = days[new Date().getDay()];
-  const todayTiming = darshanTimings.find((t: any) => t.day === today);
+  useEffect(() => {
+    if (dailyPhotos.length > 1) {
+      const timer = setInterval(() => {
+        setCurrentSlide((prev) => (prev + 1) % dailyPhotos.length);
+      }, 5000);
+      return () => clearInterval(timer);
+    }
+  }, [dailyPhotos.length]);
+
+  const nextSlide = () => {
+    setCurrentSlide((prev) => (prev + 1) % dailyPhotos.length);
+  };
+
+  const prevSlide = () => {
+    setCurrentSlide((prev) => (prev - 1 + dailyPhotos.length) % dailyPhotos.length);
+  };
 
   return (
     <div className="min-h-screen">
@@ -87,51 +105,73 @@ export default function Home() {
       </div>
 
       <div className="p-6 space-y-8">
-        {/* Today's Darshan Timings - Prominent Display */}
-        {todayTiming && (
-          <Card className="border-0 shadow-lg bg-gradient-to-r from-primary/10 via-primary/5 to-background" data-testid="card-today-darshan">
-            <CardContent className="p-6">
-              <div className="flex flex-col md:flex-row md:items-center gap-6">
-                <div className="flex items-center gap-4">
-                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primary/70">
-                    <Clock className="h-8 w-8 text-white" />
+        {/* Daily Photos Slider - Prominent Display */}
+        {dailyPhotos.length > 0 && (
+          <Card className="border-0 shadow-lg overflow-hidden" data-testid="card-daily-photos">
+            <div className="relative">
+              <div className="relative h-[300px] md:h-[400px] overflow-hidden">
+                {dailyPhotos.map((photo: any, index: number) => (
+                  <div
+                    key={photo.id}
+                    className={`absolute inset-0 transition-opacity duration-700 ${
+                      index === currentSlide ? 'opacity-100' : 'opacity-0'
+                    }`}
+                  >
+                    <img
+                      src={photo.imageUrl}
+                      alt={photo.caption || "Shyam Baba Darshan"}
+                      className="w-full h-full object-cover"
+                      onError={(e) => (e.currentTarget.src = 'https://via.placeholder.com/800x400?text=Shyam+Baba')}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
                   </div>
-                  <div>
-                    <Badge className="mb-1">
+                ))}
+                
+                {dailyPhotos[currentSlide]?.caption && (
+                  <div className="absolute bottom-0 left-0 right-0 p-6">
+                    <Badge className="mb-2 bg-primary/90">
                       <Sparkles className="h-3 w-3 mr-1" />
-                      Today's Schedule
+                      Daily Darshan
                     </Badge>
-                    <h2 className="text-xl font-bold">{today} - Darshan Timings</h2>
+                    <p className="text-white text-lg md:text-xl font-medium drop-shadow-lg">
+                      {dailyPhotos[currentSlide]?.caption}
+                    </p>
                   </div>
-                </div>
+                )}
                 
-                <div className="flex-1 grid grid-cols-2 gap-4 md:flex md:gap-8">
-                  <div className="bg-background/80 rounded-xl p-4 text-center">
-                    <p className="text-xs text-muted-foreground mb-1">Morning Opens</p>
-                    <p className="text-xl font-bold text-primary">{todayTiming.morningOpen}</p>
-                  </div>
-                  <div className="bg-background/80 rounded-xl p-4 text-center">
-                    <p className="text-xs text-muted-foreground mb-1">Morning Closes</p>
-                    <p className="text-xl font-bold text-amber-600">{todayTiming.morningClose}</p>
-                  </div>
-                  <div className="bg-background/80 rounded-xl p-4 text-center">
-                    <p className="text-xs text-muted-foreground mb-1">Evening Opens</p>
-                    <p className="text-xl font-bold text-primary">{todayTiming.eveningOpen}</p>
-                  </div>
-                  <div className="bg-background/80 rounded-xl p-4 text-center">
-                    <p className="text-xs text-muted-foreground mb-1">Evening Closes</p>
-                    <p className="text-xl font-bold text-amber-600">{todayTiming.eveningClose}</p>
-                  </div>
-                </div>
-                
-                <Button variant="outline" asChild className="shrink-0">
-                  <Link href="/darshan">
-                    All Days
-                    <ChevronRight className="h-4 w-4 ml-1" />
-                  </Link>
-                </Button>
+                {dailyPhotos.length > 1 && (
+                  <>
+                    <button
+                      onClick={prevSlide}
+                      className="absolute left-4 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/60 text-white p-2 rounded-full transition-colors"
+                      data-testid="button-prev-slide"
+                    >
+                      <ChevronLeft className="h-6 w-6" />
+                    </button>
+                    <button
+                      onClick={nextSlide}
+                      className="absolute right-4 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/60 text-white p-2 rounded-full transition-colors"
+                      data-testid="button-next-slide"
+                    >
+                      <ChevronRight className="h-6 w-6" />
+                    </button>
+                    
+                    <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
+                      {dailyPhotos.map((_: any, index: number) => (
+                        <button
+                          key={index}
+                          onClick={() => setCurrentSlide(index)}
+                          className={`w-2 h-2 rounded-full transition-colors ${
+                            index === currentSlide ? 'bg-white' : 'bg-white/50'
+                          }`}
+                          data-testid={`button-slide-dot-${index}`}
+                        />
+                      ))}
+                    </div>
+                  </>
+                )}
               </div>
-            </CardContent>
+            </div>
           </Card>
         )}
 
