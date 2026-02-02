@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import { supabaseAdmin } from '../lib/supabase';
+import { firebaseAuth } from '../lib/firebase-admin';
 
 export interface AuthRequest extends Request {
   user?: {
@@ -9,6 +9,8 @@ export interface AuthRequest extends Request {
     isAdmin: boolean;
   };
 }
+
+const ADMIN_EMAIL = 'ajaysamota500@gmail.com';
 
 export async function requireAuth(req: AuthRequest, res: Response, next: NextFunction) {
   const authHeader = req.headers.authorization;
@@ -20,21 +22,18 @@ export async function requireAuth(req: AuthRequest, res: Response, next: NextFun
   const token = authHeader.substring(7);
 
   try {
-    const { data: { user }, error } = await supabaseAdmin.auth.getUser(token);
+    const decodedToken = await firebaseAuth.verifyIdToken(token);
     
-    if (error || !user) {
-      return res.status(401).json({ error: 'Unauthorized - Invalid token' });
-    }
-
     req.user = {
-      id: user.id,
-      email: user.email,
-      phone: user.phone,
-      isAdmin: user.app_metadata?.isAdmin === true
+      id: decodedToken.uid,
+      email: decodedToken.email,
+      phone: decodedToken.phone_number,
+      isAdmin: decodedToken.email === ADMIN_EMAIL
     };
 
     next();
   } catch (error) {
+    console.error('Token verification failed:', error);
     return res.status(401).json({ error: 'Unauthorized - Token verification failed' });
   }
 }
