@@ -34,7 +34,15 @@ export default function Home() {
     queryKey: ['/api/hotels']
   });
 
+  const { data: darshanTimings = [] } = useQuery<any[]>({
+    queryKey: ['/api/darshan-timings']
+  });
+
   const upcomingFestival = festivals.find((f) => f.isUpcoming);
+
+  const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const today = days[new Date().getDay()];
+  const todayTiming = darshanTimings.find((t: any) => t.day === today);
 
   return (
     <div className="min-h-screen">
@@ -79,6 +87,54 @@ export default function Home() {
       </div>
 
       <div className="p-6 space-y-8">
+        {/* Today's Darshan Timings - Prominent Display */}
+        {todayTiming && (
+          <Card className="border-0 shadow-lg bg-gradient-to-r from-primary/10 via-primary/5 to-background" data-testid="card-today-darshan">
+            <CardContent className="p-6">
+              <div className="flex flex-col md:flex-row md:items-center gap-6">
+                <div className="flex items-center gap-4">
+                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primary/70">
+                    <Clock className="h-8 w-8 text-white" />
+                  </div>
+                  <div>
+                    <Badge className="mb-1">
+                      <Sparkles className="h-3 w-3 mr-1" />
+                      Today's Schedule
+                    </Badge>
+                    <h2 className="text-xl font-bold">{today} - Darshan Timings</h2>
+                  </div>
+                </div>
+                
+                <div className="flex-1 grid grid-cols-2 gap-4 md:flex md:gap-8">
+                  <div className="bg-background/80 rounded-xl p-4 text-center">
+                    <p className="text-xs text-muted-foreground mb-1">Morning Opens</p>
+                    <p className="text-xl font-bold text-primary">{todayTiming.morningOpen}</p>
+                  </div>
+                  <div className="bg-background/80 rounded-xl p-4 text-center">
+                    <p className="text-xs text-muted-foreground mb-1">Morning Closes</p>
+                    <p className="text-xl font-bold text-amber-600">{todayTiming.morningClose}</p>
+                  </div>
+                  <div className="bg-background/80 rounded-xl p-4 text-center">
+                    <p className="text-xs text-muted-foreground mb-1">Evening Opens</p>
+                    <p className="text-xl font-bold text-primary">{todayTiming.eveningOpen}</p>
+                  </div>
+                  <div className="bg-background/80 rounded-xl p-4 text-center">
+                    <p className="text-xs text-muted-foreground mb-1">Evening Closes</p>
+                    <p className="text-xl font-bold text-amber-600">{todayTiming.eveningClose}</p>
+                  </div>
+                </div>
+                
+                <Button variant="outline" asChild className="shrink-0">
+                  <Link href="/darshan">
+                    All Days
+                    <ChevronRight className="h-4 w-4 ml-1" />
+                  </Link>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {/* Stats Row */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Card className="hover-elevate border-0 shadow-md" data-testid="card-stat-buses">
