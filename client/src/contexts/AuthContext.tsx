@@ -20,9 +20,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       setUser(firebaseUser);
       setIsAdmin(firebaseUser?.email === ADMIN_EMAIL);
+      
+      if (firebaseUser) {
+        try {
+          const token = await firebaseUser.getIdToken(true);
+          localStorage.setItem('firebase_token', token);
+        } catch (error) {
+          console.error('Error getting Firebase token:', error);
+          localStorage.removeItem('firebase_token');
+        }
+      } else {
+        localStorage.removeItem('firebase_token');
+      }
+      
       setLoading(false);
     });
 
@@ -34,6 +47,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const firebaseUser = await firebaseSignInWithGoogle();
       setUser(firebaseUser);
       setIsAdmin(firebaseUser.email === ADMIN_EMAIL);
+      
+      const token = await firebaseUser.getIdToken(true);
+      localStorage.setItem('firebase_token', token);
+      
       return firebaseUser;
     } catch (error) {
       console.error('Error signing in with Google:', error);
