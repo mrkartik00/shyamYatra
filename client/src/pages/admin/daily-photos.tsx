@@ -221,7 +221,7 @@ export default function AdminDailyPhotos() {
               <Plus className="mr-2 h-4 w-4" /> Add Photo
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-lg">
+          <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>{editingPhoto ? "Edit" : "Add"} Daily Photo</DialogTitle>
             </DialogHeader>
