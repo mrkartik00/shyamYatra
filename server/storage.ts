@@ -307,6 +307,23 @@ export class MemStorage implements IStorage {
       }
     ];
     sampleAarti.forEach(aarti => this.createAartiSchedule(aarti));
+
+    // Seed Daily Photos
+    const sampleDailyPhotos: InsertDailyPhoto[] = [
+      {
+        imageUrl: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=800&h=600&fit=crop",
+        caption: "Shyam Baba Ki Jai - Daily Darshan",
+        isActive: true,
+        order: 0
+      },
+      {
+        imageUrl: "https://images.unsplash.com/photo-1609475003651-00a698ba3cdc?w=800&h=600&fit=crop",
+        caption: "Khatu Shyam Ji Mandir - Mangla Darshan",
+        isActive: true,
+        order: 1
+      }
+    ];
+    sampleDailyPhotos.forEach(photo => this.createDailyPhoto(photo));
   }
 
   // Buses
