@@ -12,45 +12,48 @@ interface FestivalData {
   isUpcoming: boolean;
 }
 
-const FESTIVAL_PROMPT = `You are an expert on Hindu festivals, specifically those celebrated at Khatu Shyam Ji Mandir in Rajasthan, India.
+function getFestivalPrompt(): string {
+  const today = new Date();
+  const currentDate = today.toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' });
+  
+  return `You are an expert on Hindu festivals and the Hindu calendar (Panchang), specifically for Khatu Shyam Ji Mandir in Rajasthan, India.
 
-Generate a list of the major festivals celebrated at Khatu Shyam Ji Temple for the current and upcoming year. Include:
+IMPORTANT: Today's date is ${currentDate}. Generate festivals starting from today onwards.
 
-1. Phalguna Mela (Falgun Mela) - The biggest annual fair
-2. Shyam Baba Jayanti / Prakat Divas
-3. Shyam Ekadashi (celebrated monthly)
-4. Navratri celebrations
-5. Diwali celebrations at temple
-6. Holi celebrations
-7. Janmashtami
-8. Any other significant festivals at Khatu Shyam temple
+Generate a list of the NEXT UPCOMING festivals at Khatu Shyam Ji Temple. Include these in order of occurrence:
 
-For each festival, provide:
-- name: Festival name (in Hindi/English)
-- date: Approximate date for 2025-2026 (format: "DD Month YYYY" or "Month YYYY" for multi-day events)
-- description: Brief description (2-3 sentences)
-- significance: Why this festival is important at Khatu Shyam Temple (1-2 sentences)
-- isUpcoming: true if the festival is in the future, false if it has passed
+1. **Next Ekadashi dates** (VERY IMPORTANT - Shyam Ekadashi happens TWICE every month):
+   - Include the next 4-6 Ekadashi dates with their names (like Putrada Ekadashi, Kamika Ekadashi, etc.)
+   - Ekadashi is the 11th day of both Shukla Paksha and Krishna Paksha
 
-Current date for reference: ${new Date().toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' })}
+2. **Phalguna Mela / Falgun Mela** - The biggest annual 3-day fair in Phalgun month (Feb-March)
 
-Return ONLY a valid JSON array with no additional text or explanation.
-Example format:
-[
-  {
-    "name": "Festival Name",
-    "date": "15 March 2025",
-    "description": "Description here...",
-    "significance": "Significance here...",
-    "isUpcoming": true
-  }
-]`;
+3. **Shyam Baba Prakat Diwas** (Appearance Day) - 11th of Phalgun Shukla Paksha
+
+4. **Other upcoming major festivals**:
+   - Navratri (if upcoming)
+   - Diwali (if upcoming)
+   - Holi (if upcoming)
+   - Janmashtami (if upcoming)
+   - Makar Sankranti (if upcoming)
+
+For each festival provide:
+- name: Festival name in Hindi and English (e.g., "पुत्रदा एकादशी (Putrada Ekadashi)")
+- date: EXACT date in format "DD Month YYYY" (e.g., "15 February 2026")
+- description: Brief description (2-3 sentences) in Hindi-English mix
+- significance: Why this festival is important at Khatu Shyam Temple
+- isUpcoming: true (all should be upcoming from today)
+
+Sort the festivals by date, nearest first.
+
+Return ONLY a valid JSON array with no additional text.`;
+}
 
 export async function fetchFestivalsFromGemini(): Promise<FestivalData[]> {
   try {
     const response = await ai.models.generateContent({
       model: "gemini-2.5-flash",
-      contents: FESTIVAL_PROMPT,
+      contents: getFestivalPrompt(),
       config: {
         responseMimeType: "application/json",
       },
