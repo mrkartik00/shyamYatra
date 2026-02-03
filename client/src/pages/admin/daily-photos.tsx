@@ -278,15 +278,26 @@ export default function AdminDailyPhotos() {
               </div>
               
               {photoForm.imageUrl && (
-                <div className="rounded-lg overflow-hidden border">
-                  <img
-                    src={getImageSrc(photoForm.imageUrl)}
-                    alt="Preview"
-                    className="w-full h-48 object-cover"
-                    onError={(e) => (e.currentTarget.src = 'https://via.placeholder.com/400x200?text=Image+Error')}
-                  />
-                  <div className="p-2 bg-green-50 text-green-700 text-sm text-center">
-                    Photo uploaded successfully
+                <div className="space-y-2">
+                  <Label>Preview (Slider View)</Label>
+                  <div className="rounded-xl overflow-hidden border-2 border-primary/20 shadow-lg bg-gradient-to-b from-amber-50 to-orange-50">
+                    <div className="relative aspect-[16/9]">
+                      <img
+                        src={getImageSrc(photoForm.imageUrl)}
+                        alt="Preview"
+                        className="w-full h-full object-contain bg-black/5"
+                        onError={(e) => (e.currentTarget.src = 'https://via.placeholder.com/800x450?text=Image+Error')}
+                      />
+                      {photoForm.caption && (
+                        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-4">
+                          <p className="text-white text-sm font-medium text-center">{photoForm.caption}</p>
+                        </div>
+                      )}
+                    </div>
+                    <div className="p-2 bg-green-100 text-green-800 text-xs text-center flex items-center justify-center gap-1">
+                      <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd"/></svg>
+                      Photo ready - This is how it will appear in the slider
+                    </div>
                   </div>
                 </div>
               )}
@@ -368,55 +379,60 @@ export default function AdminDailyPhotos() {
           </Button>
         </Card>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {photos.map((photo: any) => (
-            <Card key={photo.id} className="overflow-hidden" data-testid={`card-photo-${photo.id}`}>
-              <div className="relative">
+            <Card key={photo.id} className="overflow-hidden shadow-lg hover:shadow-xl transition-shadow" data-testid={`card-photo-${photo.id}`}>
+              <div className="relative aspect-[16/9] bg-gradient-to-b from-amber-50 to-orange-50">
                 <img
                   src={getImageSrc(photo.imageUrl)}
                   alt={photo.caption || "Daily Photo"}
-                  className="w-full h-48 object-cover"
-                  onError={(e) => (e.currentTarget.src = 'https://via.placeholder.com/400x200?text=Image+Error')}
+                  className="w-full h-full object-contain"
+                  onError={(e) => (e.currentTarget.src = 'https://via.placeholder.com/800x450?text=Image+Error')}
                 />
+                {photo.caption && (
+                  <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-3">
+                    <p className="text-white text-sm font-medium text-center line-clamp-2">{photo.caption}</p>
+                  </div>
+                )}
                 <div className="absolute top-2 right-2 flex gap-1">
                   {photo.isActive ? (
-                    <span className="bg-green-500 text-white text-xs px-2 py-1 rounded-full flex items-center gap-1">
-                      <Eye className="h-3 w-3" /> Active
+                    <span className="bg-green-500 text-white text-xs px-2 py-1 rounded-full flex items-center gap-1 shadow">
+                      <Eye className="h-3 w-3" /> Slider
                     </span>
                   ) : (
-                    <span className="bg-gray-500 text-white text-xs px-2 py-1 rounded-full flex items-center gap-1">
+                    <span className="bg-gray-500/80 text-white text-xs px-2 py-1 rounded-full flex items-center gap-1 shadow">
                       <EyeOff className="h-3 w-3" /> Hidden
                     </span>
                   )}
                 </div>
                 <div className="absolute top-2 left-2">
-                  <span className="bg-black/60 text-white text-xs px-2 py-1 rounded-full">
-                    Order: {photo.order}
+                  <span className="bg-primary text-primary-foreground text-xs px-2 py-1 rounded-full shadow font-medium">
+                    #{photo.order}
                   </span>
                 </div>
               </div>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm line-clamp-2">
-                  {photo.caption || "No caption"}
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="pt-0">
-                <div className="flex justify-end gap-2">
+              <CardContent className="p-3 flex items-center justify-between bg-card">
+                <div className="text-xs text-muted-foreground">
+                  {photo.isActive ? "Showing in homepage slider" : "Not visible to users"}
+                </div>
+                <div className="flex gap-1">
                   <Button
                     size="icon"
-                    variant="ghost"
+                    variant="outline"
+                    className="h-8 w-8"
                     data-testid={`button-edit-photo-${photo.id}`}
                     onClick={() => openEditDialog(photo)}
                   >
-                    <Pencil className="h-4 w-4" />
+                    <Pencil className="h-3 w-3" />
                   </Button>
                   <Button
                     size="icon"
-                    variant="ghost"
+                    variant="outline"
+                    className="h-8 w-8 text-destructive hover:bg-destructive hover:text-destructive-foreground"
                     data-testid={`button-delete-photo-${photo.id}`}
                     onClick={() => confirm("Delete this photo?") && deletePhoto.mutate(photo.id)}
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <Trash2 className="h-3 w-3" />
                   </Button>
                 </div>
               </CardContent>
