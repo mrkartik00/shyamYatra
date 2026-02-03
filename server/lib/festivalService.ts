@@ -20,29 +20,29 @@ function getFestivalPrompt(): string {
 
 Today's date: ${currentDate}
 
-Generate EXACTLY the NEXT 4 UPCOMING festivals/events at Khatu Shyam Ji Temple. These MUST include:
+Generate EXACTLY the NEXT 4 UPCOMING festivals/events at Khatu Shyam Ji Temple. Include:
 
-**Shyam Baba ke Important Festivals (सबसे ज़रूरी):**
-- एकादशी (Ekadashi) - महीने में 2 बार आती है, Shyam Baba के लिए सबसे important
-- फाल्गुन मेला (Phalguna Mela) - साल का सबसे बड़ा मेला
-- श्याम बाबा प्रकट दिवस (Shyam Baba Prakat Diwas) - फाल्गुन शुक्ल एकादशी
-- होली, दिवाली, जन्माष्टमी, नवरात्रि, मकर संक्रांति
+**Shyam Baba's Important Festivals:**
+- Ekadashi - occurs twice every month, most important for Shyam Baba devotees
+- Phalguna Mela (Falgun Mela) - biggest annual fair
+- Shyam Baba Prakat Diwas - Appearance Day on Phalgun Shukla Ekadashi
+- Holi, Diwali, Janmashtami, Navratri, Makar Sankranti
 
-**Format Rules:**
-- name: Hindi + English दोनों में (Example: "षट्तिला एकादशी (Shattila Ekadashi)")
-- date: Exact date "DD Month YYYY" format में
-- description: Hindi-English mix में 2-3 lines
-- significance: Khatu Shyam Temple के लिए क्यों important है
+**Format Rules (ENGLISH ONLY):**
+- name: English only (Example: "Shattila Ekadashi")
+- date: Exact date in "DD Month YYYY" format
+- description: English only, 2-3 sentences
+- significance: Why important for Khatu Shyam Temple, in English
 
 **Output:** Return ONLY next 4 upcoming festivals sorted by date (nearest first).
 
 JSON format:
 [
   {
-    "name": "षट्तिला एकादशी (Shattila Ekadashi)",
+    "name": "Shattila Ekadashi",
     "date": "25 January 2026",
-    "description": "Shattila Ekadashi Magha Krishna Paksha में आती है। इस दिन तिल का दान और भोग लगाना शुभ माना जाता है।",
-    "significance": "Khatu Shyam Mandir में इस दिन विशेष पूजा होती है और हज़ारों श्रद्धालु आते हैं।",
+    "description": "Shattila Ekadashi falls in Magha Krishna Paksha. Devotees offer til (sesame) donations and special bhog on this day.",
+    "significance": "Special prayers are held at Khatu Shyam Temple and thousands of devotees visit.",
     "isUpcoming": true
   }
 ]`;
