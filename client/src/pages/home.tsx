@@ -72,21 +72,21 @@ export default function Home() {
       {/* Daily Darshan Photos - Top Slider */}
       <div className="relative" data-testid="section-daily-darshan">
         {dailyPhotos.length > 0 ? (
-          <div className="relative h-[280px] md:h-[380px] overflow-hidden">
+          <div className="relative h-[320px] md:h-[420px] overflow-hidden bg-gradient-to-b from-amber-100 via-orange-50 to-amber-100">
             {dailyPhotos.map((photo: any, index: number) => (
               <div
                 key={photo.id}
-                className={`absolute inset-0 transition-opacity duration-700 ${
+                className={`absolute inset-0 transition-opacity duration-700 flex items-center justify-center ${
                   index === currentSlide ? 'opacity-100' : 'opacity-0'
                 }`}
               >
                 <img
                   src={photo.imageUrl}
                   alt={photo.caption || "Shyam Baba Daily Darshan"}
-                  className="w-full h-full object-cover"
+                  className="max-w-full max-h-full object-contain drop-shadow-2xl"
                   onError={(e) => (e.currentTarget.src = 'https://via.placeholder.com/800x400?text=Shyam+Baba+Darshan')}
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
               </div>
             ))}
             
