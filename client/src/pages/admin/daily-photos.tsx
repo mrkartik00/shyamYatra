@@ -227,13 +227,13 @@ export default function AdminDailyPhotos() {
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <Label htmlFor="photo-upload">Upload Photo *</Label>
-                <div className="mt-2">
+                <Label htmlFor="photo-upload">Upload Photo or Paste URL *</Label>
+                <div className="mt-2 space-y-3">
                   <input
                     ref={fileInputRef}
                     type="file"
                     id="photo-upload"
-                    accept="image/*"
+                    accept="image/*,.heic,.heif"
                     onChange={handleFileUpload}
                     className="hidden"
                     data-testid="input-photo-file"
@@ -241,7 +241,7 @@ export default function AdminDailyPhotos() {
                   <Button
                     type="button"
                     variant="outline"
-                    className="w-full h-24 border-dashed"
+                    className="w-full h-20 border-dashed"
                     onClick={() => fileInputRef.current?.click()}
                     disabled={isUploading}
                     data-testid="button-upload-photo"
@@ -258,9 +258,22 @@ export default function AdminDailyPhotos() {
                       </>
                     )}
                   </Button>
-                  <p className="text-xs text-muted-foreground mt-2 text-center">
-                    Supports JPG, PNG, GIF (max 10MB)
+                  <p className="text-xs text-muted-foreground text-center">
+                    Supports JPG, PNG, GIF, HEIC (max 10MB)
                   </p>
+                  
+                  <div className="flex items-center gap-2">
+                    <div className="flex-1 border-t"></div>
+                    <span className="text-xs text-muted-foreground">OR</span>
+                    <div className="flex-1 border-t"></div>
+                  </div>
+                  
+                  <Input
+                    placeholder="Paste image URL here (https://...)"
+                    data-testid="input-photo-url"
+                    value={photoForm.imageUrl.startsWith('/objects/') ? '' : photoForm.imageUrl}
+                    onChange={(e) => setPhotoForm({ ...photoForm, imageUrl: e.target.value })}
+                  />
                 </div>
               </div>
               
