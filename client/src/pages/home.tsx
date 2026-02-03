@@ -70,8 +70,8 @@ export default function Home() {
       />
 
       {/* Daily Darshan Photos - Top Slider */}
-      {dailyPhotos.length > 0 ? (
-        <div className="relative" data-testid="section-daily-darshan">
+      <div className="relative" data-testid="section-daily-darshan">
+        {dailyPhotos.length > 0 ? (
           <div className="relative h-[280px] md:h-[380px] overflow-hidden">
             {dailyPhotos.map((photo: any, index: number) => (
               <div
@@ -142,43 +142,27 @@ export default function Home() {
               </div>
             )}
           </div>
-        </div>
-      ) : (
-        /* Hero Section when no photos - Gradient Background */
-        <div className="relative overflow-hidden bg-gradient-to-br from-primary/10 via-background to-primary/5 px-6 py-12 md:py-16">
-          <div className="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg%20width%3D%2230%22%20height%3D%2230%22%20viewBox%3D%220%200%2030%2030%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%2215%22%20r%3D%221%22%20fill%3D%22%23000%22%20fill-opacity%3D%22.03%22%2F%3E%3C%2Fsvg%3E')] dark:bg-[url('data:image/svg+xml,%3Csvg%20width%3D%2230%22%20height%3D%2230%22%20viewBox%3D%220%200%2030%2030%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%2215%22%20r%3D%221%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.03%22%2F%3E%3C%2Fsvg%3E')]"></div>
-          
-          <div className="relative max-w-4xl">
-            <Badge variant="secondary" className="mb-4" data-testid="badge-welcome">
-              <Sparkles className="h-3 w-3 mr-1" />
-              Welcome to Khatu Shyam Ji Mandir
-            </Badge>
-            
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight mb-4" data-testid="text-hero-title">
-              Plan Your Sacred Journey
-              <span className="block text-primary">to Khatu Shyam Ji</span>
-            </h1>
-            
-            <p className="text-muted-foreground text-lg md:text-xl max-w-2xl mb-8">
-              Book buses, hotels, and explore temple schedules - everything you need for a blessed pilgrimage experience.
-            </p>
-            
-            <div className="flex flex-wrap gap-3">
-              <Button size="lg" asChild data-testid="button-book-now">
-                <Link href="/booking">
-                  Start Booking
-                  <ArrowRight className="h-4 w-4 ml-2" />
-                </Link>
-              </Button>
-              <Button size="lg" variant="outline" asChild data-testid="button-explore">
-                <Link href="/darshan">
-                  View Timings
-                </Link>
-              </Button>
+        ) : (
+          /* Placeholder when no photos uploaded */
+          <div className="relative h-[200px] md:h-[280px] overflow-hidden bg-gradient-to-br from-primary/20 via-primary/10 to-background flex items-center justify-center">
+            <div className="text-center p-6">
+              <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-primary/20 flex items-center justify-center">
+                <Image className="h-8 w-8 text-primary" />
+              </div>
+              <Badge className="mb-2 bg-primary/90 text-white">
+                <Sparkles className="h-3 w-3 mr-1" />
+                Daily Darshan
+              </Badge>
+              <p className="text-foreground/80 text-sm mt-2">
+                Shyam Baba ki daily darshan photos yahan dikhenge
+              </p>
+              <p className="text-muted-foreground text-xs mt-1">
+                {new Date().toLocaleDateString('hi-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+              </p>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       {/* Quick Action Buttons - Below Photo/Hero */}
       <div className="px-4 py-4 bg-background border-b">
