@@ -1,0 +1,42 @@
+02-03 15:27:01
+code: 'auth/argument-error',
+02-03 15:27:01
+Token verification failed: FirebaseAuthError: Decoding Firebase ID token failed. Make sure you passed the entire string JWT which represents an ID token. See https://firebase.google.com/docs/auth/admin/verify-id-tokens for details on how to retrieve an ID token.
+02-03 15:27:01
+message: 'Decoding Firebase ID token failed. Make sure you passed the entire string JWT which represents an ID token. See https://firebase.google.com/docs/auth/admin/verify-id-tokens for details on how to retrieve an ID token.'
+02-03 15:27:01
+at /home/runner/workspace/node_modules/firebase-admin/lib/auth/token-verifier.js:177:23
+02-03 15:27:01
+codePrefix: 'auth'
+02-03 15:27:01
+errorInfo: {
+02-03 15:27:01
+},
+02-03 15:27:01
+}
+02-03 15:27:01
+at process.processTicksAndRejections (node:internal/process/task_queues:95:5) {
+02-03 15:27:01
+9:57:01 AM [express] GET /api/admin/daily-photos 401 in 2ms :: {"error":"Unauthorized - Token verifi…
+02-03 15:29:18
+9:59:18 AM [express] POST /api/uploads/request-url 200 in 72ms :: {"uploadURL":"https://storage.goog…
+02-03 15:29:24
+9:59:24 AM [express] POST /api/admin/daily-photos 201 in 2ms :: {"imageUrl":"/objects/uploads/cf2e07…
+02-03 15:29:24
+errorInfo: {
+02-03 15:29:24
+code: 'auth/argument-error',
+02-03 15:29:24
+at process.processTicksAndRejections (node:internal/process/task_queues:95:5) {
+02-03 15:29:24
+}
+02-03 15:29:24
+Token verification failed: FirebaseAuthError: Decoding Firebase ID token failed. Make sure you passed the entire string JWT which represents an ID token. See https://firebase.google.com/docs/auth/admin/verify-id-tokens for details on how to retrieve an ID token.
+02-03 15:29:24
+},
+02-03 15:29:24
+message: 'Decoding Firebase ID token failed. Make sure you passed the entire string JWT which represents an ID token. See https://firebase.google.com/docs/auth/admin/verify-id-tokens for details on how to retrieve an ID token.'
+02-03 15:29:24
+at /home/runner/workspace/node_modules/firebase-admin/lib/auth/token-verifier.js:177:23
+02-03 15:29:24
+codePrefix: 'auth'

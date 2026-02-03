@@ -692,4 +692,269 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+// Database Storage Implementation
+import { db } from "./db";
+import { eq, desc, asc } from "drizzle-orm";
+import * as schema from "@shared/schema";
+
+export class DatabaseStorage implements IStorage {
+  // Buses
+  async getAllBuses(): Promise<Bus[]> {
+    return await db.select().from(schema.buses);
+  }
+
+  async getBusById(id: string): Promise<Bus | undefined> {
+    const result = await db.select().from(schema.buses).where(eq(schema.buses.id, id));
+    return result[0];
+  }
+
+  async searchBuses(from: string, to: string, date: string): Promise<Bus[]> {
+    return await db.select().from(schema.buses);
+  }
+
+  async createBus(insertBus: InsertBus): Promise<Bus> {
+    const result = await db.insert(schema.buses).values(insertBus).returning();
+    return result[0];
+  }
+
+  async updateBus(id: string, updateData: UpdateBus): Promise<Bus | undefined> {
+    const result = await db.update(schema.buses).set(updateData).where(eq(schema.buses.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteBus(id: string): Promise<boolean> {
+    const result = await db.delete(schema.buses).where(eq(schema.buses.id, id)).returning();
+    return result.length > 0;
+  }
+
+  async updateBusSeats(id: string, seatsBooked: number): Promise<Bus | undefined> {
+    const bus = await this.getBusById(id);
+    if (bus) {
+      const newSeats = Math.max(0, bus.availableSeats - seatsBooked);
+      return await this.updateBus(id, { availableSeats: newSeats });
+    }
+    return undefined;
+  }
+
+  // Hotels
+  async getAllHotels(): Promise<Hotel[]> {
+    return await db.select().from(schema.hotels);
+  }
+
+  async getHotelById(id: string): Promise<Hotel | undefined> {
+    const result = await db.select().from(schema.hotels).where(eq(schema.hotels.id, id));
+    return result[0];
+  }
+
+  async searchHotels(checkIn: string, checkOut: string): Promise<Hotel[]> {
+    return await db.select().from(schema.hotels);
+  }
+
+  async createHotel(insertHotel: InsertHotel): Promise<Hotel> {
+    const result = await db.insert(schema.hotels).values(insertHotel).returning();
+    return result[0];
+  }
+
+  async updateHotel(id: string, updateData: UpdateHotel): Promise<Hotel | undefined> {
+    const result = await db.update(schema.hotels).set(updateData).where(eq(schema.hotels.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteHotel(id: string): Promise<boolean> {
+    const result = await db.delete(schema.hotels).where(eq(schema.hotels.id, id)).returning();
+    return result.length > 0;
+  }
+
+  async updateHotelRooms(id: string, roomsBooked: number): Promise<Hotel | undefined> {
+    const hotel = await this.getHotelById(id);
+    if (hotel) {
+      const newRooms = Math.max(0, hotel.availableRooms - roomsBooked);
+      return await this.updateHotel(id, { availableRooms: newRooms });
+    }
+    return undefined;
+  }
+
+  // Bus Bookings
+  async getAllBusBookings(): Promise<BusBooking[]> {
+    return await db.select().from(schema.busBookings);
+  }
+
+  async getBusBookingById(id: string): Promise<BusBooking | undefined> {
+    const result = await db.select().from(schema.busBookings).where(eq(schema.busBookings.id, id));
+    return result[0];
+  }
+
+  async getBusBookingsByUserId(userId: string): Promise<BusBooking[]> {
+    return await db.select().from(schema.busBookings).where(eq(schema.busBookings.userId, userId));
+  }
+
+  async createBusBooking(booking: ServerBusBookingInput): Promise<BusBooking> {
+    const result = await db.insert(schema.busBookings).values(booking).returning();
+    return result[0];
+  }
+
+  // Hotel Bookings
+  async getAllHotelBookings(): Promise<HotelBooking[]> {
+    return await db.select().from(schema.hotelBookings);
+  }
+
+  async getHotelBookingById(id: string): Promise<HotelBooking | undefined> {
+    const result = await db.select().from(schema.hotelBookings).where(eq(schema.hotelBookings.id, id));
+    return result[0];
+  }
+
+  async getHotelBookingsByUserId(userId: string): Promise<HotelBooking[]> {
+    return await db.select().from(schema.hotelBookings).where(eq(schema.hotelBookings.userId, userId));
+  }
+
+  async createHotelBooking(booking: ServerHotelBookingInput): Promise<HotelBooking> {
+    const result = await db.insert(schema.hotelBookings).values(booking).returning();
+    return result[0];
+  }
+
+  // Temple Information
+  async getAllTempleInfo(): Promise<TempleInfo[]> {
+    return await db.select().from(schema.templeInfo);
+  }
+
+  async getTempleInfoByCategory(category: string): Promise<TempleInfo[]> {
+    return await db.select().from(schema.templeInfo).where(eq(schema.templeInfo.category, category));
+  }
+
+  async createTempleInfo(info: InsertTempleInfo): Promise<TempleInfo> {
+    const result = await db.insert(schema.templeInfo).values(info).returning();
+    return result[0];
+  }
+
+  async updateTempleInfo(id: string, updateData: UpdateTempleInfo): Promise<TempleInfo | undefined> {
+    const result = await db.update(schema.templeInfo).set(updateData).where(eq(schema.templeInfo.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteTempleInfo(id: string): Promise<boolean> {
+    const result = await db.delete(schema.templeInfo).where(eq(schema.templeInfo.id, id)).returning();
+    return result.length > 0;
+  }
+
+  // Festivals
+  async getAllFestivals(): Promise<Festival[]> {
+    return await db.select().from(schema.festivals);
+  }
+
+  async getUpcomingFestivals(): Promise<Festival[]> {
+    return await db.select().from(schema.festivals).where(eq(schema.festivals.isUpcoming, true));
+  }
+
+  async createFestival(festival: InsertFestival): Promise<Festival> {
+    const result = await db.insert(schema.festivals).values(festival).returning();
+    return result[0];
+  }
+
+  async updateFestival(id: string, updateData: UpdateFestival): Promise<Festival | undefined> {
+    const result = await db.update(schema.festivals).set(updateData).where(eq(schema.festivals.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteFestival(id: string): Promise<boolean> {
+    const result = await db.delete(schema.festivals).where(eq(schema.festivals.id, id)).returning();
+    return result.length > 0;
+  }
+
+  // Darshan Timings
+  async getAllDarshanTimings(): Promise<DarshanTiming[]> {
+    return await db.select().from(schema.darshanTimings);
+  }
+
+  async createDarshanTiming(timing: InsertDarshanTiming): Promise<DarshanTiming> {
+    const result = await db.insert(schema.darshanTimings).values(timing).returning();
+    return result[0];
+  }
+
+  async updateDarshanTiming(id: string, updateData: UpdateDarshanTiming): Promise<DarshanTiming | undefined> {
+    const result = await db.update(schema.darshanTimings).set(updateData).where(eq(schema.darshanTimings.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteDarshanTiming(id: string): Promise<boolean> {
+    const result = await db.delete(schema.darshanTimings).where(eq(schema.darshanTimings.id, id)).returning();
+    return result.length > 0;
+  }
+
+  // Aarti Schedule
+  async getAllAartiSchedule(): Promise<AartiSchedule[]> {
+    return await db.select().from(schema.aartiSchedule).orderBy(asc(schema.aartiSchedule.order));
+  }
+
+  async createAartiSchedule(schedule: InsertAartiSchedule): Promise<AartiSchedule> {
+    const result = await db.insert(schema.aartiSchedule).values(schedule).returning();
+    return result[0];
+  }
+
+  async updateAartiSchedule(id: string, updateData: UpdateAartiSchedule): Promise<AartiSchedule | undefined> {
+    const result = await db.update(schema.aartiSchedule).set(updateData).where(eq(schema.aartiSchedule.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteAartiSchedule(id: string): Promise<boolean> {
+    const result = await db.delete(schema.aartiSchedule).where(eq(schema.aartiSchedule.id, id)).returning();
+    return result.length > 0;
+  }
+
+  // Partner Registration
+  async getAllPartnerRegistrations(): Promise<PartnerRegistration[]> {
+    return await db.select().from(schema.partnerRegistrations);
+  }
+
+  async getPartnerRegistrationById(id: string): Promise<PartnerRegistration | undefined> {
+    const result = await db.select().from(schema.partnerRegistrations).where(eq(schema.partnerRegistrations.id, id));
+    return result[0];
+  }
+
+  async getPartnerRegistrationsByStatus(status: string): Promise<PartnerRegistration[]> {
+    return await db.select().from(schema.partnerRegistrations).where(eq(schema.partnerRegistrations.status, status));
+  }
+
+  async createPartnerRegistration(registration: InsertPartnerRegistration): Promise<PartnerRegistration> {
+    const result = await db.insert(schema.partnerRegistrations).values(registration).returning();
+    return result[0];
+  }
+
+  async updatePartnerRegistration(id: string, update: UpdatePartnerRegistration): Promise<PartnerRegistration | undefined> {
+    const result = await db.update(schema.partnerRegistrations).set(update).where(eq(schema.partnerRegistrations.id, id)).returning();
+    return result[0];
+  }
+
+  async deletePartnerRegistration(id: string): Promise<boolean> {
+    const result = await db.delete(schema.partnerRegistrations).where(eq(schema.partnerRegistrations.id, id)).returning();
+    return result.length > 0;
+  }
+
+  // Daily Photos
+  async getAllDailyPhotos(): Promise<DailyPhoto[]> {
+    return await db.select().from(schema.dailyPhotos).orderBy(asc(schema.dailyPhotos.order));
+  }
+
+  async getActiveDailyPhotos(): Promise<DailyPhoto[]> {
+    return await db.select().from(schema.dailyPhotos)
+      .where(eq(schema.dailyPhotos.isActive, true))
+      .orderBy(asc(schema.dailyPhotos.order));
+  }
+
+  async createDailyPhoto(photo: InsertDailyPhoto): Promise<DailyPhoto> {
+    const result = await db.insert(schema.dailyPhotos).values(photo).returning();
+    return result[0];
+  }
+
+  async updateDailyPhoto(id: string, updateData: UpdateDailyPhoto): Promise<DailyPhoto | undefined> {
+    const result = await db.update(schema.dailyPhotos).set(updateData).where(eq(schema.dailyPhotos.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteDailyPhoto(id: string): Promise<boolean> {
+    const result = await db.delete(schema.dailyPhotos).where(eq(schema.dailyPhotos.id, id)).returning();
+    return result.length > 0;
+  }
+}
+
+// Use DatabaseStorage for persistent data
+export const storage = new DatabaseStorage();
