@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Pencil, Trash2 } from "lucide-react";
+import { Plus, Pencil, Trash2, Sparkles, RefreshCw } from "lucide-react";
 
 export default function AdminTemple() {
   const { toast } = useToast();
@@ -45,6 +45,18 @@ export default function AdminTemple() {
   const deleteFestival = useMutation({
     mutationFn: async (id: string) => apiRequest("DELETE", `/api/admin/festivals/${id}`),
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['/api/festivals'] }); toast({ title: "Success", description: "Festival deleted" }); }
+  });
+
+  // Sync festivals from Gemini AI
+  const syncFestivalsFromAI = useMutation({
+    mutationFn: async () => apiRequest("POST", "/api/admin/festivals/sync-gemini"),
+    onSuccess: (data: any) => { 
+      queryClient.invalidateQueries({ queryKey: ['/api/festivals'] }); 
+      toast({ title: "AI Sync Complete", description: data.message || "Festivals updated from AI" }); 
+    },
+    onError: (error: any) => {
+      toast({ title: "Sync Failed", description: error.message || "Could not sync festivals", variant: "destructive" });
+    }
   });
 
   // Darshan mutations
@@ -88,7 +100,19 @@ export default function AdminTemple() {
         
         {/* FESTIVALS TAB */}
         <TabsContent value="festivals" className="space-y-4 mt-4">
-          <div className="flex justify-end">
+          <div className="flex justify-between items-center gap-4 flex-wrap">
+            <Button 
+              onClick={() => syncFestivalsFromAI.mutate()} 
+              disabled={syncFestivalsFromAI.isPending}
+              variant="secondary"
+              data-testid="button-sync-festivals-ai"
+            >
+              {syncFestivalsFromAI.isPending ? (
+                <><RefreshCw className="mr-2 h-4 w-4 animate-spin" /> Syncing from AI...</>
+              ) : (
+                <><Sparkles className="mr-2 h-4 w-4" /> Update from Gemini AI</>
+              )}
+            </Button>
             <Dialog open={festivalDialog} onOpenChange={setFestivalDialog}>
               <DialogTrigger asChild>
                 <Button data-testid="button-add-festival"><Plus className="mr-2 h-4 w-4" /> Add Festival</Button>

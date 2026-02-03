@@ -26,6 +26,7 @@ import {
 import { generateChatResponse } from "./lib/chatService";
 import { googleBusinessService } from "./lib/googleBusinessService";
 import { whatsappService } from "./lib/whatsappService";
+import { fetchFestivalsFromGemini } from "./lib/festivalService";
 import { supabasePartnerStorage } from "./lib/supabasePartnerStorage";
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
@@ -388,6 +389,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ message: "Festival deleted successfully" });
     } catch (error: any) {
       res.status(500).json({ message: "Error deleting festival: " + error.message });
+    }
+  });
+
+  // Admin - Sync Festivals from Gemini AI
+  app.post("/api/admin/festivals/sync-gemini", requireAuth as any, requireAdmin as any, async (req: AuthRequest, res) => {
+    try {
+      // Fetch festivals from Gemini
+      const geminiData = await fetchFestivalsFromGemini();
+      
+      if (!geminiData || geminiData.length === 0) {
+        return res.status(400).json({ message: "No festivals data received from AI" });
+      }
+
+      // Clear existing festivals and add new ones
+      const existingFestivals = await storage.getAllFestivals();
+      for (const festival of existingFestivals) {
+        await storage.deleteFestival(festival.id);
+      }
+
+      // Add new festivals from Gemini
+      const addedFestivals = [];
+      for (const festivalData of geminiData) {
+        const festival = await storage.createFestival({
+          name: festivalData.name,
+          date: festivalData.date,
+          description: festivalData.description,
+          significance: festivalData.significance,
+          isUpcoming: festivalData.isUpcoming
+        });
+        addedFestivals.push(festival);
+      }
+
+      res.json({ 
+        message: `Successfully synced ${addedFestivals.length} festivals from AI`,
+        festivals: addedFestivals
+      });
+    } catch (error: any) {
+      console.error("Error syncing festivals from Gemini:", error);
+      res.status(500).json({ message: "Error syncing festivals: " + error.message });
     }
   });
 
