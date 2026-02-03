@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Pencil, Trash2, Image, Eye, EyeOff, Upload, Loader2 } from "lucide-react";
+import heic2any from "heic2any";
 
 export default function AdminDailyPhotos() {
   const { toast } = useToast();
@@ -67,11 +68,35 @@ export default function AdminDailyPhotos() {
     setPhotoForm({ imageUrl: "", caption: "", isActive: true, order: 0 });
   };
 
+  const convertHeicToJpeg = async (file: File): Promise<{ blob: Blob; name: string }> => {
+    try {
+      const convertedBlob = await heic2any({
+        blob: file,
+        toType: 'image/jpeg',
+        quality: 0.9
+      });
+      
+      const blob = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
+      const newName = file.name.replace(/\.(heic|heif|HEIC|HEIF)$/i, '.jpg');
+      
+      return { 
+        blob, 
+        name: newName.endsWith('.jpg') ? newName : file.name + '.jpg' 
+      };
+    } catch (error) {
+      console.error('HEIC conversion error:', error);
+      throw new Error('Failed to convert HEIC image. Please try a JPG or PNG file.');
+    }
+  };
+
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
+    const isImage = file.type.startsWith('image/') || 
+      /\.(heic|heif|jpg|jpeg|png|gif|webp)$/i.test(file.name);
+    
+    if (!isImage) {
       toast({ title: "Error", description: "Please select an image file", variant: "destructive" });
       return;
     }
@@ -83,13 +108,26 @@ export default function AdminDailyPhotos() {
 
     setIsUploading(true);
     try {
+      let uploadFile: Blob = file;
+      let fileName = file.name;
+      let contentType = file.type || 'image/jpeg';
+      
+      const isHeic = /\.(heic|heif)$/i.test(file.name) || file.type.includes('heic') || file.type.includes('heif');
+      if (isHeic) {
+        toast({ title: "Converting", description: "Converting HEIC to JPEG..." });
+        const converted = await convertHeicToJpeg(file);
+        uploadFile = converted.blob;
+        fileName = converted.name;
+        contentType = 'image/jpeg';
+      }
+
       const urlResponse = await fetch('/api/uploads/request-url', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          name: file.name,
-          size: file.size,
-          contentType: file.type,
+          name: fileName,
+          size: uploadFile.size,
+          contentType: contentType,
         }),
       });
 
@@ -101,8 +139,8 @@ export default function AdminDailyPhotos() {
 
       const uploadResponse = await fetch(uploadURL, {
         method: 'PUT',
-        body: file,
-        headers: { 'Content-Type': file.type },
+        body: uploadFile,
+        headers: { 'Content-Type': contentType },
       });
 
       if (!uploadResponse.ok) {
