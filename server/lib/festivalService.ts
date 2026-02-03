@@ -16,37 +16,36 @@ function getFestivalPrompt(): string {
   const today = new Date();
   const currentDate = today.toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' });
   
-  return `You are an expert on Hindu festivals and the Hindu calendar (Panchang), specifically for Khatu Shyam Ji Mandir in Rajasthan, India.
+  return `You are an expert on Hindu festivals and Panchang for Khatu Shyam Ji Mandir, Rajasthan.
 
-IMPORTANT: Today's date is ${currentDate}. Generate festivals starting from today onwards.
+Today's date: ${currentDate}
 
-Generate a list of the NEXT UPCOMING festivals at Khatu Shyam Ji Temple. Include these in order of occurrence:
+Generate EXACTLY the NEXT 4 UPCOMING festivals/events at Khatu Shyam Ji Temple. These MUST include:
 
-1. **Next Ekadashi dates** (VERY IMPORTANT - Shyam Ekadashi happens TWICE every month):
-   - Include the next 4-6 Ekadashi dates with their names (like Putrada Ekadashi, Kamika Ekadashi, etc.)
-   - Ekadashi is the 11th day of both Shukla Paksha and Krishna Paksha
+**Shyam Baba ke Important Festivals (सबसे ज़रूरी):**
+- एकादशी (Ekadashi) - महीने में 2 बार आती है, Shyam Baba के लिए सबसे important
+- फाल्गुन मेला (Phalguna Mela) - साल का सबसे बड़ा मेला
+- श्याम बाबा प्रकट दिवस (Shyam Baba Prakat Diwas) - फाल्गुन शुक्ल एकादशी
+- होली, दिवाली, जन्माष्टमी, नवरात्रि, मकर संक्रांति
 
-2. **Phalguna Mela / Falgun Mela** - The biggest annual 3-day fair in Phalgun month (Feb-March)
+**Format Rules:**
+- name: Hindi + English दोनों में (Example: "षट्तिला एकादशी (Shattila Ekadashi)")
+- date: Exact date "DD Month YYYY" format में
+- description: Hindi-English mix में 2-3 lines
+- significance: Khatu Shyam Temple के लिए क्यों important है
 
-3. **Shyam Baba Prakat Diwas** (Appearance Day) - 11th of Phalgun Shukla Paksha
+**Output:** Return ONLY next 4 upcoming festivals sorted by date (nearest first).
 
-4. **Other upcoming major festivals**:
-   - Navratri (if upcoming)
-   - Diwali (if upcoming)
-   - Holi (if upcoming)
-   - Janmashtami (if upcoming)
-   - Makar Sankranti (if upcoming)
-
-For each festival provide:
-- name: Festival name in Hindi and English (e.g., "पुत्रदा एकादशी (Putrada Ekadashi)")
-- date: EXACT date in format "DD Month YYYY" (e.g., "15 February 2026")
-- description: Brief description (2-3 sentences) in Hindi-English mix
-- significance: Why this festival is important at Khatu Shyam Temple
-- isUpcoming: true (all should be upcoming from today)
-
-Sort the festivals by date, nearest first.
-
-Return ONLY a valid JSON array with no additional text.`;
+JSON format:
+[
+  {
+    "name": "षट्तिला एकादशी (Shattila Ekadashi)",
+    "date": "25 January 2026",
+    "description": "Shattila Ekadashi Magha Krishna Paksha में आती है। इस दिन तिल का दान और भोग लगाना शुभ माना जाता है।",
+    "significance": "Khatu Shyam Mandir में इस दिन विशेष पूजा होती है और हज़ारों श्रद्धालु आते हैं।",
+    "isUpcoming": true
+  }
+]`;
 }
 
 export async function fetchFestivalsFromGemini(): Promise<FestivalData[]> {
