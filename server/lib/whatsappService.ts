@@ -80,17 +80,14 @@ class WhatsAppService {
     const verifyToken = process.env.WHATSAPP_VERIFY_TOKEN || 'khatu_shyam_verify_token';
     
     if (mode === 'subscribe' && token === verifyToken) {
-      console.log('WhatsApp webhook verified successfully');
       return challenge;
     }
     
-    console.log('WhatsApp webhook verification failed');
     return null;
   }
 
   async processWebhook(body: { object: string; entry: WhatsAppWebhookEntry[] }): Promise<void> {
     if (body.object !== 'whatsapp_business_account') {
-      console.log('Not a WhatsApp Business webhook');
       return;
     }
 
@@ -103,7 +100,6 @@ class WhatsAppService {
 
           for (const message of messages) {
             if (this.processedMessageIds.has(message.id)) {
-              console.log(`Message ${message.id} already processed, skipping`);
               continue;
             }
             this.processedMessageIds.add(message.id);
@@ -138,7 +134,6 @@ class WhatsAppService {
     messageId: string,
     phoneNumberId: string
   ): Promise<void> {
-    console.log(`Received WhatsApp message from ${fromName} (${from}): ${messageText}`);
 
     const logEntry: MessageLog = {
       id: messageId,
@@ -167,10 +162,7 @@ class WhatsAppService {
 
       await this.sendMessage(from, reply, phoneNumberId);
       logEntry.status = 'sent';
-      
-      console.log(`Sent reply to ${from}: ${reply.substring(0, 100)}...`);
     } catch (error: any) {
-      console.error(`Failed to process message from ${from}:`, error.message);
       logEntry.status = 'failed';
       logEntry.error = error.message;
     }
@@ -259,8 +251,7 @@ Generate only the reply text, no additional formatting.`;
       throw new Error(`WhatsApp API error: ${JSON.stringify(error)}`);
     }
 
-    const result = await response.json();
-    console.log('Message sent successfully:', result);
+    await response.json();
   }
 
   async sendTestMessage(to: string, message: string): Promise<any> {

@@ -102,22 +102,17 @@ export async function generateChatResponse(
     
     // Check if question is temple-related (basic security filter)
     if (!isTempleRelatedQuestion(sanitizedMessage)) {
-      console.log('Blocked off-topic question:', sanitizedMessage.substring(0, 50));
       return "I can only help with questions about Khatu Shyam Ji Mandir temple, darshan timings, festivals, travel, and accommodations. Please ask something related to your temple visit.";
     }
     
     // Construct secure prompt with clear boundaries
     const fullPrompt = `${TEMPLE_CONTEXT}\n\nUser Question: ${sanitizedMessage}\n\nProvide a helpful, concise response (max 150 words):`;
-
-    console.log('Calling Gemini API for temple question');
     
     // Use simple string format as per Gemini blueprint
     const response = await ai.models.generateContent({
       model: "gemini-2.5-flash",
       contents: fullPrompt,
     });
-
-    console.log('Gemini API response received');
 
     // Get response text
     let responseText = response.text || "I apologize, but I couldn't generate a response. Please try again.";
@@ -136,7 +131,6 @@ export async function generateChatResponse(
     );
     
     if (hasLeakedInfo) {
-      console.warn('Blocked response containing system information');
       return "I can help you with information about Khatu Shyam Ji Mandir. Please ask about temple timings, festivals, or visit planning.";
     }
     
