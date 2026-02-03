@@ -68,12 +68,12 @@ export default function AdminDailyPhotos() {
     setPhotoForm({ imageUrl: "", caption: "", isActive: true, order: 0 });
   };
 
-  const convertHeicToJpeg = async (file: File): Promise<{ blob: Blob; name: string }> => {
+  const convertHeicToJpeg = async (file: File): Promise<{ blob: Blob; name: string } | null> => {
     try {
       const convertedBlob = await heic2any({
         blob: file,
         toType: 'image/jpeg',
-        quality: 0.9
+        quality: 0.85
       });
       
       const blob = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
@@ -83,9 +83,9 @@ export default function AdminDailyPhotos() {
         blob, 
         name: newName.endsWith('.jpg') ? newName : file.name + '.jpg' 
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('HEIC conversion error:', error);
-      throw new Error('Failed to convert HEIC image. Please try a JPG or PNG file.');
+      return null;
     }
   };
 
@@ -114,11 +114,23 @@ export default function AdminDailyPhotos() {
       
       const isHeic = /\.(heic|heif)$/i.test(file.name) || file.type.includes('heic') || file.type.includes('heif');
       if (isHeic) {
-        toast({ title: "Converting", description: "Converting HEIC to JPEG..." });
+        toast({ title: "Converting", description: "Converting HEIC to JPEG... Please wait" });
         const converted = await convertHeicToJpeg(file);
-        uploadFile = converted.blob;
-        fileName = converted.name;
-        contentType = 'image/jpeg';
+        if (converted) {
+          uploadFile = converted.blob;
+          fileName = converted.name;
+          contentType = 'image/jpeg';
+          toast({ title: "Converted", description: "HEIC converted to JPEG successfully" });
+        } else {
+          toast({ 
+            title: "Conversion Failed", 
+            description: "HEIC conversion failed. Tip: Open photo in iPhone Photos app, tap Share > Save to Files, it will auto-convert to JPEG",
+            variant: "destructive",
+            duration: 8000
+          });
+          setIsUploading(false);
+          return;
+        }
       }
 
       const urlResponse = await fetch('/api/uploads/request-url', {
