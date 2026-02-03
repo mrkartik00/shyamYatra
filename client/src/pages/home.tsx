@@ -69,112 +69,135 @@ export default function Home() {
         description="Complete spiritual travel platform for Khatu Shyam Ji Temple devotees."
       />
 
-      {/* Hero Section with Gradient */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-primary/10 via-background to-primary/5 px-6 py-12 md:py-16">
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg%20width%3D%2230%22%20height%3D%2230%22%20viewBox%3D%220%200%2030%2030%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%2215%22%20r%3D%221%22%20fill%3D%22%23000%22%20fill-opacity%3D%22.03%22%2F%3E%3C%2Fsvg%3E')] dark:bg-[url('data:image/svg+xml,%3Csvg%20width%3D%2230%22%20height%3D%2230%22%20viewBox%3D%220%200%2030%2030%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%2215%22%20r%3D%221%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.03%22%2F%3E%3C%2Fsvg%3E')]"></div>
-        
-        <div className="relative max-w-4xl">
-          <Badge variant="secondary" className="mb-4" data-testid="badge-welcome">
-            <Sparkles className="h-3 w-3 mr-1" />
-            Welcome to Khatu Shyam Ji Mandir
-          </Badge>
-          
-          <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight mb-4" data-testid="text-hero-title">
-            Plan Your Sacred Journey
-            <span className="block text-primary">to Khatu Shyam Ji</span>
-          </h1>
-          
-          <p className="text-muted-foreground text-lg md:text-xl max-w-2xl mb-8">
-            Book buses, hotels, and explore temple schedules - everything you need for a blessed pilgrimage experience.
-          </p>
-          
-          <div className="flex flex-wrap gap-3">
-            <Button size="lg" asChild data-testid="button-book-now">
-              <Link href="/booking">
-                Start Booking
-                <ArrowRight className="h-4 w-4 ml-2" />
-              </Link>
-            </Button>
-            <Button size="lg" variant="outline" asChild data-testid="button-explore">
-              <Link href="/darshan">
-                View Timings
-              </Link>
-            </Button>
+      {/* Daily Darshan Photos - Top Slider */}
+      {dailyPhotos.length > 0 ? (
+        <div className="relative" data-testid="section-daily-darshan">
+          <div className="relative h-[280px] md:h-[380px] overflow-hidden">
+            {dailyPhotos.map((photo: any, index: number) => (
+              <div
+                key={photo.id}
+                className={`absolute inset-0 transition-opacity duration-700 ${
+                  index === currentSlide ? 'opacity-100' : 'opacity-0'
+                }`}
+              >
+                <img
+                  src={photo.imageUrl}
+                  alt={photo.caption || "Shyam Baba Daily Darshan"}
+                  className="w-full h-full object-cover"
+                  onError={(e) => (e.currentTarget.src = 'https://via.placeholder.com/800x400?text=Shyam+Baba+Darshan')}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+              </div>
+            ))}
+            
+            {/* Content Overlay */}
+            <div className="absolute bottom-0 left-0 right-0 p-4 md:p-6">
+              <Badge className="mb-2 bg-primary/90 text-white">
+                <Sparkles className="h-3 w-3 mr-1" />
+                Daily Darshan
+              </Badge>
+              <p className="text-white text-lg md:text-2xl font-bold drop-shadow-lg">
+                {dailyPhotos[currentSlide]?.caption || "Shyam Baba Ki Jai"}
+              </p>
+              <p className="text-white/80 text-sm mt-1">
+                {new Date().toLocaleDateString('hi-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+              </p>
+            </div>
+            
+            {/* Navigation Arrows */}
+            {dailyPhotos.length > 1 && (
+              <>
+                <button
+                  onClick={prevSlide}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white p-2 rounded-full transition-colors"
+                  data-testid="button-prev-slide"
+                >
+                  <ChevronLeft className="h-5 w-5" />
+                </button>
+                <button
+                  onClick={nextSlide}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white p-2 rounded-full transition-colors"
+                  data-testid="button-next-slide"
+                >
+                  <ChevronRight className="h-5 w-5" />
+                </button>
+              </>
+            )}
+            
+            {/* Dot Indicators */}
+            {dailyPhotos.length > 1 && (
+              <div className="absolute bottom-20 left-1/2 -translate-x-1/2 flex gap-2">
+                {dailyPhotos.map((_: any, index: number) => (
+                  <button
+                    key={index}
+                    onClick={() => setCurrentSlide(index)}
+                    className={`w-2.5 h-2.5 rounded-full transition-all ${
+                      index === currentSlide 
+                        ? 'bg-white w-6' 
+                        : 'bg-white/50 hover:bg-white/70'
+                    }`}
+                    data-testid={`button-dot-${index}`}
+                  />
+                ))}
+              </div>
+            )}
           </div>
+        </div>
+      ) : (
+        /* Hero Section when no photos - Gradient Background */
+        <div className="relative overflow-hidden bg-gradient-to-br from-primary/10 via-background to-primary/5 px-6 py-12 md:py-16">
+          <div className="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg%20width%3D%2230%22%20height%3D%2230%22%20viewBox%3D%220%200%2030%2030%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%2215%22%20r%3D%221%22%20fill%3D%22%23000%22%20fill-opacity%3D%22.03%22%2F%3E%3C%2Fsvg%3E')] dark:bg-[url('data:image/svg+xml,%3Csvg%20width%3D%2230%22%20height%3D%2230%22%20viewBox%3D%220%200%2030%2030%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%2215%22%20r%3D%221%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.03%22%2F%3E%3C%2Fsvg%3E')]"></div>
+          
+          <div className="relative max-w-4xl">
+            <Badge variant="secondary" className="mb-4" data-testid="badge-welcome">
+              <Sparkles className="h-3 w-3 mr-1" />
+              Welcome to Khatu Shyam Ji Mandir
+            </Badge>
+            
+            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight mb-4" data-testid="text-hero-title">
+              Plan Your Sacred Journey
+              <span className="block text-primary">to Khatu Shyam Ji</span>
+            </h1>
+            
+            <p className="text-muted-foreground text-lg md:text-xl max-w-2xl mb-8">
+              Book buses, hotels, and explore temple schedules - everything you need for a blessed pilgrimage experience.
+            </p>
+            
+            <div className="flex flex-wrap gap-3">
+              <Button size="lg" asChild data-testid="button-book-now">
+                <Link href="/booking">
+                  Start Booking
+                  <ArrowRight className="h-4 w-4 ml-2" />
+                </Link>
+              </Button>
+              <Button size="lg" variant="outline" asChild data-testid="button-explore">
+                <Link href="/darshan">
+                  View Timings
+                </Link>
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Quick Action Buttons - Below Photo/Hero */}
+      <div className="px-4 py-4 bg-background border-b">
+        <div className="flex flex-wrap gap-3 justify-center">
+          <Button size="lg" asChild data-testid="button-book-now">
+            <Link href="/booking">
+              Start Booking
+              <ArrowRight className="h-4 w-4 ml-2" />
+            </Link>
+          </Button>
+          <Button size="lg" variant="outline" asChild data-testid="button-explore">
+            <Link href="/darshan">
+              View Timings
+            </Link>
+          </Button>
         </div>
       </div>
 
       <div className="p-6 space-y-8">
-        {/* Daily Photos Slider - Prominent Display */}
-        {dailyPhotos.length > 0 && (
-          <Card className="border-0 shadow-lg overflow-hidden" data-testid="card-daily-photos">
-            <div className="relative">
-              <div className="relative h-[300px] md:h-[400px] overflow-hidden">
-                {dailyPhotos.map((photo: any, index: number) => (
-                  <div
-                    key={photo.id}
-                    className={`absolute inset-0 transition-opacity duration-700 ${
-                      index === currentSlide ? 'opacity-100' : 'opacity-0'
-                    }`}
-                  >
-                    <img
-                      src={photo.imageUrl}
-                      alt={photo.caption || "Shyam Baba Darshan"}
-                      className="w-full h-full object-cover"
-                      onError={(e) => (e.currentTarget.src = 'https://via.placeholder.com/800x400?text=Shyam+Baba')}
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                  </div>
-                ))}
-                
-                {dailyPhotos[currentSlide]?.caption && (
-                  <div className="absolute bottom-0 left-0 right-0 p-6">
-                    <Badge className="mb-2 bg-primary/90">
-                      <Sparkles className="h-3 w-3 mr-1" />
-                      Daily Darshan
-                    </Badge>
-                    <p className="text-white text-lg md:text-xl font-medium drop-shadow-lg">
-                      {dailyPhotos[currentSlide]?.caption}
-                    </p>
-                  </div>
-                )}
-                
-                {dailyPhotos.length > 1 && (
-                  <>
-                    <button
-                      onClick={prevSlide}
-                      className="absolute left-4 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/60 text-white p-2 rounded-full transition-colors"
-                      data-testid="button-prev-slide"
-                    >
-                      <ChevronLeft className="h-6 w-6" />
-                    </button>
-                    <button
-                      onClick={nextSlide}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/60 text-white p-2 rounded-full transition-colors"
-                      data-testid="button-next-slide"
-                    >
-                      <ChevronRight className="h-6 w-6" />
-                    </button>
-                    
-                    <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
-                      {dailyPhotos.map((_: any, index: number) => (
-                        <button
-                          key={index}
-                          onClick={() => setCurrentSlide(index)}
-                          className={`w-2 h-2 rounded-full transition-colors ${
-                            index === currentSlide ? 'bg-white' : 'bg-white/50'
-                          }`}
-                          data-testid={`button-slide-dot-${index}`}
-                        />
-                      ))}
-                    </div>
-                  </>
-                )}
-              </div>
-            </div>
-          </Card>
-        )}
-
         {/* Stats Row */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Card className="hover-elevate border-0 shadow-md" data-testid="card-stat-buses">
