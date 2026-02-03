@@ -30,6 +30,7 @@ import { fetchFestivalsFromGemini } from "./lib/festivalService";
 import { supabasePartnerStorage } from "./lib/supabasePartnerStorage";
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
+import { registerObjectStorageRoutes } from "./replit_integrations/object_storage";
 
 // Google OAuth configuration for Business Profile API
 const GOOGLE_OAUTH_SCOPES = [
@@ -37,6 +38,9 @@ const GOOGLE_OAUTH_SCOPES = [
 ];
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Register Object Storage routes for file uploads
+  registerObjectStorageRoutes(app);
+
   // Bus Routes
   app.get("/api/buses", async (req, res) => {
     try {

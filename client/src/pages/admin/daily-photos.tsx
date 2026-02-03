@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
@@ -8,13 +8,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Pencil, Trash2, Image, Eye, EyeOff } from "lucide-react";
+import { Plus, Pencil, Trash2, Image, Eye, EyeOff, Upload, Loader2 } from "lucide-react";
 
 export default function AdminDailyPhotos() {
   const { toast } = useToast();
   const [photoDialog, setPhotoDialog] = useState(false);
   const [editingPhoto, setEditingPhoto] = useState<any>(null);
   const [photoForm, setPhotoForm] = useState({ imageUrl: "", caption: "", isActive: true, order: 0 });
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const { data: photos = [], isLoading } = useQuery({
     queryKey: ['/api/admin/daily-photos'],
@@ -65,8 +67,66 @@ export default function AdminDailyPhotos() {
     setPhotoForm({ imageUrl: "", caption: "", isActive: true, order: 0 });
   };
 
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      toast({ title: "Error", description: "Please select an image file", variant: "destructive" });
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      toast({ title: "Error", description: "File size must be less than 10MB", variant: "destructive" });
+      return;
+    }
+
+    setIsUploading(true);
+    try {
+      const urlResponse = await fetch('/api/uploads/request-url', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: file.name,
+          size: file.size,
+          contentType: file.type,
+        }),
+      });
+
+      if (!urlResponse.ok) {
+        throw new Error('Failed to get upload URL');
+      }
+
+      const { uploadURL, objectPath } = await urlResponse.json();
+
+      const uploadResponse = await fetch(uploadURL, {
+        method: 'PUT',
+        body: file,
+        headers: { 'Content-Type': file.type },
+      });
+
+      if (!uploadResponse.ok) {
+        throw new Error('Failed to upload file');
+      }
+
+      setPhotoForm({ ...photoForm, imageUrl: objectPath });
+      toast({ title: "Success", description: "Photo uploaded successfully" });
+    } catch (error: any) {
+      toast({ title: "Upload Error", description: error.message, variant: "destructive" });
+    } finally {
+      setIsUploading(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!photoForm.imageUrl) {
+      toast({ title: "Error", description: "Please upload a photo first", variant: "destructive" });
+      return;
+    }
     const data = {
       imageUrl: photoForm.imageUrl,
       caption: photoForm.caption || null,
@@ -91,12 +151,19 @@ export default function AdminDailyPhotos() {
     setPhotoDialog(true);
   };
 
+  const getImageSrc = (imageUrl: string) => {
+    if (imageUrl.startsWith('/objects/')) {
+      return imageUrl;
+    }
+    return imageUrl;
+  };
+
   return (
     <div className="p-8">
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-3xl font-bold">Daily Photos</h1>
-          <p className="text-muted-foreground">Upload and manage daily Shyam Baba photos (max 10 active photos for slider)</p>
+          <p className="text-muted-foreground">Upload Shyam Baba photos from your phone (max 10 active photos for slider)</p>
         </div>
         <Dialog open={photoDialog} onOpenChange={(open) => { if (!open) resetForm(); else setPhotoDialog(true); }}>
           <DialogTrigger asChild>
@@ -110,28 +177,54 @@ export default function AdminDailyPhotos() {
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <Label htmlFor="imageUrl">Image URL *</Label>
-                <Input
-                  id="imageUrl"
-                  data-testid="input-photo-url"
-                  value={photoForm.imageUrl}
-                  onChange={(e) => setPhotoForm({ ...photoForm, imageUrl: e.target.value })}
-                  placeholder="https://example.com/image.jpg"
-                  required
-                />
-                <p className="text-xs text-muted-foreground mt-1">
-                  Enter the full URL of the image (you can upload to any image hosting service)
-                </p>
+                <Label htmlFor="photo-upload">Upload Photo *</Label>
+                <div className="mt-2">
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    id="photo-upload"
+                    accept="image/*"
+                    onChange={handleFileUpload}
+                    className="hidden"
+                    data-testid="input-photo-file"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="w-full h-24 border-dashed"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={isUploading}
+                    data-testid="button-upload-photo"
+                  >
+                    {isUploading ? (
+                      <>
+                        <Loader2 className="mr-2 h-6 w-6 animate-spin" />
+                        Uploading...
+                      </>
+                    ) : (
+                      <>
+                        <Upload className="mr-2 h-6 w-6" />
+                        Click to Upload Photo
+                      </>
+                    )}
+                  </Button>
+                  <p className="text-xs text-muted-foreground mt-2 text-center">
+                    Supports JPG, PNG, GIF (max 10MB)
+                  </p>
+                </div>
               </div>
               
               {photoForm.imageUrl && (
                 <div className="rounded-lg overflow-hidden border">
                   <img
-                    src={photoForm.imageUrl}
+                    src={getImageSrc(photoForm.imageUrl)}
                     alt="Preview"
                     className="w-full h-48 object-cover"
-                    onError={(e) => (e.currentTarget.src = 'https://via.placeholder.com/400x200?text=Invalid+Image')}
+                    onError={(e) => (e.currentTarget.src = 'https://via.placeholder.com/400x200?text=Image+Error')}
                   />
+                  <div className="p-2 bg-green-50 text-green-700 text-sm text-center">
+                    Photo uploaded successfully
+                  </div>
                 </div>
               )}
 
@@ -179,7 +272,7 @@ export default function AdminDailyPhotos() {
                 <Button 
                   type="submit" 
                   data-testid="button-submit-photo"
-                  disabled={createPhoto.isPending || updatePhoto.isPending}
+                  disabled={createPhoto.isPending || updatePhoto.isPending || !photoForm.imageUrl}
                 >
                   {createPhoto.isPending || updatePhoto.isPending ? "Saving..." : "Save Photo"}
                 </Button>
@@ -205,7 +298,7 @@ export default function AdminDailyPhotos() {
           <Image className="h-16 w-16 mx-auto text-muted-foreground mb-4" />
           <h3 className="text-lg font-semibold mb-2">No Photos Yet</h3>
           <p className="text-muted-foreground mb-4">
-            Start adding daily photos of Shyam Baba to display on the homepage slider.
+            Start uploading daily photos of Shyam Baba to display on the homepage slider.
           </p>
           <Button onClick={() => setPhotoDialog(true)}>
             <Plus className="mr-2 h-4 w-4" /> Add First Photo
@@ -217,7 +310,7 @@ export default function AdminDailyPhotos() {
             <Card key={photo.id} className="overflow-hidden" data-testid={`card-photo-${photo.id}`}>
               <div className="relative">
                 <img
-                  src={photo.imageUrl}
+                  src={getImageSrc(photo.imageUrl)}
                   alt={photo.caption || "Daily Photo"}
                   className="w-full h-48 object-cover"
                   onError={(e) => (e.currentTarget.src = 'https://via.placeholder.com/400x200?text=Image+Error')}
