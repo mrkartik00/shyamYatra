@@ -34,6 +34,7 @@ import AdminWhatsApp from "@/pages/admin/whatsapp";
 import AdminPartners from "@/pages/admin/partners";
 import AdminDailyPhotos from "@/pages/admin/daily-photos";
 import AdminGoogleReviews from "@/pages/admin/google-reviews";
+import AdminPaymentSettings from "@/pages/admin/payment-settings";
 import NotFound from "@/pages/not-found";
 import { Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -212,6 +213,9 @@ function Router() {
       </Route>
       <Route path="/admin/google-reviews">
         {() => <AdminLayout><AdminGoogleReviews /></AdminLayout>}
+      </Route>
+      <Route path="/admin/payment-settings">
+        {() => <AdminLayout><AdminPaymentSettings /></AdminLayout>}
       </Route>
       
       <Route component={NotFound} />

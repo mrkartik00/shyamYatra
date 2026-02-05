@@ -90,6 +90,10 @@ export interface IStorage {
   createDailyPhoto(photo: InsertDailyPhoto): Promise<DailyPhoto>;
   updateDailyPhoto(id: string, photo: UpdateDailyPhoto): Promise<DailyPhoto | undefined>;
   deleteDailyPhoto(id: string): Promise<boolean>;
+
+  // Site Settings
+  getSetting(key: string): Promise<string | null>;
+  setSetting(key: string, value: string): Promise<void>;
 }
 
 export class MemStorage implements IStorage {
@@ -103,6 +107,7 @@ export class MemStorage implements IStorage {
   private aartiSchedule: Map<string, AartiSchedule>;
   private partnerRegistrations: Map<string, PartnerRegistration>;
   private dailyPhotos: Map<string, DailyPhoto>;
+  private siteSettings: Map<string, string>;
 
   constructor() {
     this.buses = new Map();
@@ -115,6 +120,7 @@ export class MemStorage implements IStorage {
     this.aartiSchedule = new Map();
     this.partnerRegistrations = new Map();
     this.dailyPhotos = new Map();
+    this.siteSettings = new Map();
     
     this.seedData();
   }
@@ -745,6 +751,15 @@ export class MemStorage implements IStorage {
   async deleteDailyPhoto(id: string): Promise<boolean> {
     return this.dailyPhotos.delete(id);
   }
+
+  // Site Settings
+  async getSetting(key: string): Promise<string | null> {
+    return this.siteSettings.get(key) || null;
+  }
+
+  async setSetting(key: string, value: string): Promise<void> {
+    this.siteSettings.set(key, value);
+  }
 }
 
 // Database Storage Implementation
@@ -1046,6 +1061,21 @@ export class DatabaseStorage implements IStorage {
   async deleteDailyPhoto(id: string): Promise<boolean> {
     const result = await db.delete(schema.dailyPhotos).where(eq(schema.dailyPhotos.id, id)).returning();
     return result.length > 0;
+  }
+
+  // Site Settings
+  async getSetting(key: string): Promise<string | null> {
+    const result = await db.select().from(schema.siteSettings).where(eq(schema.siteSettings.key, key));
+    return result[0]?.value || null;
+  }
+
+  async setSetting(key: string, value: string): Promise<void> {
+    const existing = await db.select().from(schema.siteSettings).where(eq(schema.siteSettings.key, key));
+    if (existing.length > 0) {
+      await db.update(schema.siteSettings).set({ value, updatedAt: new Date() }).where(eq(schema.siteSettings.key, key));
+    } else {
+      await db.insert(schema.siteSettings).values({ key, value });
+    }
   }
 }
 

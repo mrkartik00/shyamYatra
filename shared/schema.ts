@@ -249,3 +249,15 @@ export type DailyPhoto = typeof dailyPhotos.$inferSelect;
 
 export const updateDailyPhotoSchema = insertDailyPhotoSchema.partial();
 export type UpdateDailyPhoto = z.infer<typeof updateDailyPhotoSchema>;
+
+// Site Settings (for UPI QR code, UPI ID, etc.)
+export const siteSettings = pgTable("site_settings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  key: text("key").notNull().unique(),
+  value: text("value").notNull(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const insertSiteSettingSchema = createInsertSchema(siteSettings).omit({ id: true, updatedAt: true });
+export type InsertSiteSetting = z.infer<typeof insertSiteSettingSchema>;
+export type SiteSetting = typeof siteSettings.$inferSelect;

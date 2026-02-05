@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -40,7 +40,16 @@ export default function PaymentPage() {
   const bookingReference = searchParams.get("ref") || "";
   const passengerName = searchParams.get("name") || "";
 
-  const UPI_ID = "ajaysamota500@oksbi";
+  const { data: paymentSettings } = useQuery({
+    queryKey: ['/api/settings/payment'],
+    queryFn: async () => {
+      const res = await fetch('/api/settings/payment');
+      return res.json();
+    },
+  });
+
+  const UPI_ID = paymentSettings?.upiId || "ajaysamota500@oksbi";
+  const UPI_QR_CODE = paymentSettings?.upiQrCode || null;
   const UPI_NAME = "Khatu Shyam Travel";
 
   const generateUPILink = () => {
@@ -183,9 +192,10 @@ export default function PaymentPage() {
             <div className="bg-white p-6 rounded-xl border-2 border-dashed flex flex-col items-center">
               <div className="w-48 h-48 bg-gray-100 rounded-lg flex items-center justify-center mb-4 overflow-hidden">
                 <img 
-                  src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(generateUPILink())}`}
+                  src={UPI_QR_CODE || `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(generateUPILink())}`}
                   alt="UPI QR Code"
-                  className="w-full h-full"
+                  className="w-full h-full object-contain"
+                  data-testid="img-upi-qr"
                 />
               </div>
               <p className="text-sm text-muted-foreground text-center">

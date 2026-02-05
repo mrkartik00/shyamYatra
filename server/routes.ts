@@ -287,6 +287,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Site Settings Routes (Public - for payment page)
+  app.get("/api/settings/payment", async (req, res) => {
+    try {
+      const upiId = await storage.getSetting("upi_id") || "ajaysamota500@oksbi";
+      const upiQrCode = await storage.getSetting("upi_qr_code") || null;
+      res.json({ upiId, upiQrCode });
+    } catch (error: any) {
+      res.status(500).json({ message: "Error fetching payment settings: " + error.message });
+    }
+  });
+
+  // Admin - Update Payment Settings
+  app.post("/api/admin/settings/payment", requireAdmin as any, async (req: AuthRequest, res) => {
+    try {
+      const { upiId, upiQrCode } = req.body;
+      
+      if (upiId) {
+        await storage.setSetting("upi_id", upiId);
+      }
+      if (upiQrCode) {
+        await storage.setSetting("upi_qr_code", upiQrCode);
+      }
+      
+      res.json({ success: true, message: "Payment settings updated" });
+    } catch (error: any) {
+      res.status(500).json({ message: "Error updating payment settings: " + error.message });
+    }
+  });
+
   // Temple Information Routes
   app.get("/api/temple-info", async (req, res) => {
     try {
