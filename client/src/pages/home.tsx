@@ -99,7 +99,7 @@ export default function Home() {
             <div className="absolute bottom-0 left-0 right-0 p-4 md:p-6">
               <Badge className="mb-2 bg-primary/90 text-white">
                 <Sparkles className="h-3 w-3 mr-1" />
-                Daily Darshan
+                {currentSlide === 0 ? "Latest Darshan" : "Daily Darshan"}
               </Badge>
               <p className="text-white text-lg md:text-2xl font-bold drop-shadow-lg">
                 {dailyPhotos[currentSlide]?.caption || "Shyam Baba Ki Jai"}
