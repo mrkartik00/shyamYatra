@@ -261,8 +261,8 @@ export const partnerRegistrations = pgTable("partner_registrations", {
   businessName: text("business_name").notNull(),
   ownerName: text("owner_name").notNull(),
   ownerPhone: text("owner_phone").notNull(),
-  ownerEmail: text("owner_email"), // Optional
-  gstNumber: text("gst_number"), // Optional
+  ownerEmail: text("owner_email").notNull(),
+  gstNumber: text("gst_number").notNull(),
   businessAddress: text("business_address").notNull(),
   city: text("city").notNull(),
   state: text("state").notNull(),
