@@ -184,6 +184,109 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Payment Routes - Bus Booking UTR submission
+  app.post("/api/bus-bookings/:id/payment", requireAuth as any, async (req: AuthRequest, res) => {
+    try {
+      const { utrNumber } = req.body;
+      
+      if (!utrNumber || utrNumber.length < 10) {
+        return res.status(400).json({ message: "Valid UTR number is required (min 10 digits)" });
+      }
+
+      const booking = await storage.getBusBookingById(req.params.id);
+      if (!booking) {
+        return res.status(404).json({ message: "Booking not found" });
+      }
+      if (booking.userId !== req.user!.id) {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+
+      // Check if UTR is already used
+      const isUsed = await storage.isUTRUsed(utrNumber);
+      if (isUsed) {
+        return res.status(400).json({ message: "This UTR number has already been used for another booking" });
+      }
+
+      const updated = await storage.updateBusBookingPayment(req.params.id, utrNumber);
+      res.json(updated);
+    } catch (error: any) {
+      res.status(500).json({ message: "Error submitting payment: " + error.message });
+    }
+  });
+
+  // Payment Routes - Hotel Booking UTR submission
+  app.post("/api/hotel-bookings/:id/payment", requireAuth as any, async (req: AuthRequest, res) => {
+    try {
+      const { utrNumber } = req.body;
+      
+      if (!utrNumber || utrNumber.length < 10) {
+        return res.status(400).json({ message: "Valid UTR number is required (min 10 digits)" });
+      }
+
+      const booking = await storage.getHotelBookingById(req.params.id);
+      if (!booking) {
+        return res.status(404).json({ message: "Booking not found" });
+      }
+      if (booking.userId !== req.user!.id) {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+
+      // Check if UTR is already used
+      const isUsed = await storage.isUTRUsed(utrNumber);
+      if (isUsed) {
+        return res.status(400).json({ message: "This UTR number has already been used for another booking" });
+      }
+
+      const updated = await storage.updateHotelBookingPayment(req.params.id, utrNumber);
+      res.json(updated);
+    } catch (error: any) {
+      res.status(500).json({ message: "Error submitting payment: " + error.message });
+    }
+  });
+
+  // Admin - Confirm/Reject Bus Booking
+  app.patch("/api/bus-bookings/:id/status", requireAdmin as any, async (req: AuthRequest, res) => {
+    try {
+      const { status, paymentStatus } = req.body;
+      const updated = await storage.updateBusBookingStatus(req.params.id, status, paymentStatus);
+      if (!updated) {
+        return res.status(404).json({ message: "Booking not found" });
+      }
+      res.json(updated);
+    } catch (error: any) {
+      res.status(500).json({ message: "Error updating booking: " + error.message });
+    }
+  });
+
+  // Admin - Confirm/Reject Hotel Booking
+  app.patch("/api/hotel-bookings/:id/status", requireAdmin as any, async (req: AuthRequest, res) => {
+    try {
+      const { status, paymentStatus } = req.body;
+      const updated = await storage.updateHotelBookingStatus(req.params.id, status, paymentStatus);
+      if (!updated) {
+        return res.status(404).json({ message: "Booking not found" });
+      }
+      res.json(updated);
+    } catch (error: any) {
+      res.status(500).json({ message: "Error updating booking: " + error.message });
+    }
+  });
+
+  // Admin - Get all bookings (pending for verification)
+  app.get("/api/admin/pending-bookings", requireAdmin as any, async (req: AuthRequest, res) => {
+    try {
+      const busBookings = await storage.getAllBusBookings();
+      const hotelBookings = await storage.getAllHotelBookings();
+      
+      const pendingBus = busBookings.filter(b => b.status === "pending" || b.paymentStatus === "paid");
+      const pendingHotel = hotelBookings.filter(b => b.status === "pending" || b.paymentStatus === "paid");
+      
+      res.json({ busBookings: pendingBus, hotelBookings: pendingHotel });
+    } catch (error: any) {
+      res.status(500).json({ message: "Error fetching pending bookings: " + error.message });
+    }
+  });
+
   // Temple Information Routes
   app.get("/api/temple-info", async (req, res) => {
     try {

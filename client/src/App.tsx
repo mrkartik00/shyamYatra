@@ -24,6 +24,7 @@ import Booking from "@/pages/booking";
 import PartnerRegistration from "@/pages/partner-registration";
 import MyRegistrations from "@/pages/my-registrations";
 import Login from "@/pages/login";
+import PaymentPage from "@/pages/payment";
 import AdminDashboard from "@/pages/admin/dashboard";
 import AdminBuses from "@/pages/admin/buses";
 import AdminHotels from "@/pages/admin/hotels";
@@ -180,6 +181,9 @@ function Router() {
       </Route>
       <Route path="/my-registrations">
         {() => <AppLayout><MyRegistrations /></AppLayout>}
+      </Route>
+      <Route path="/payment">
+        {() => <PaymentPage />}
       </Route>
       
       <Route path="/admin">

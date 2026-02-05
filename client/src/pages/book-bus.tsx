@@ -38,17 +38,20 @@ export default function BookBus() {
 
   const createBookingMutation = useMutation({
     mutationFn: async (bookingData: any) => {
-      return await apiRequest("POST", "/api/bus-bookings", bookingData);
+      const res = await apiRequest("POST", "/api/bus-bookings", bookingData);
+      return res.json();
     },
-    onSuccess: (data) => {
+    onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ['/api/buses'] });
       toast({
-        title: "Booking Confirmed!",
-        description: `Your booking for ${selectedSeats.length} seat(s) is confirmed. Booking reference: ${data.bookingReference}`,
+        title: "Booking Created!",
+        description: "Redirecting to payment page...",
       });
+      // Redirect to payment page with booking details
+      const paymentUrl = `/payment?type=bus&id=${data.id}&amount=${data.totalAmount}&ref=${data.bookingReference}&name=${encodeURIComponent(data.passengerName)}`;
       setTimeout(() => {
-        setLocation("/");
-      }, 2000);
+        setLocation(paymentUrl);
+      }, 1000);
     },
     onError: (error: any) => {
       toast({

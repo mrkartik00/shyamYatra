@@ -38,12 +38,17 @@ export interface IStorage {
   getBusBookingById(id: string): Promise<BusBooking | undefined>;
   getBusBookingsByUserId(userId: string): Promise<BusBooking[]>;
   createBusBooking(booking: ServerBusBookingInput): Promise<BusBooking>;
+  updateBusBookingPayment(id: string, utrNumber: string): Promise<BusBooking | undefined>;
+  updateBusBookingStatus(id: string, status: string, paymentStatus: string): Promise<BusBooking | undefined>;
+  isUTRUsed(utrNumber: string): Promise<boolean>;
 
   // Hotel Bookings
   getAllHotelBookings(): Promise<HotelBooking[]>;
   getHotelBookingById(id: string): Promise<HotelBooking | undefined>;
   getHotelBookingsByUserId(userId: string): Promise<HotelBooking[]>;
   createHotelBooking(booking: ServerHotelBookingInput): Promise<HotelBooking>;
+  updateHotelBookingPayment(id: string, utrNumber: string): Promise<HotelBooking | undefined>;
+  updateHotelBookingStatus(id: string, status: string, paymentStatus: string): Promise<HotelBooking | undefined>;
 
   // Temple Information
   getAllTempleInfo(): Promise<TempleInfo[]>;
@@ -436,7 +441,9 @@ export class MemStorage implements IStorage {
     const booking: BusBooking = { 
       ...insertBooking, 
       id,
-      status: insertBooking.status ?? "confirmed",
+      status: insertBooking.status ?? "pending",
+      paymentStatus: insertBooking.paymentStatus ?? "pending",
+      utrNumber: insertBooking.utrNumber ?? null,
       bookingDate: new Date(),
       bookingReference
     };
@@ -446,6 +453,32 @@ export class MemStorage implements IStorage {
     await this.updateBusSeats(insertBooking.busId, insertBooking.numberOfSeats);
     
     return booking;
+  }
+
+  async updateBusBookingPayment(id: string, utrNumber: string): Promise<BusBooking | undefined> {
+    const booking = this.busBookings.get(id);
+    if (booking) {
+      const updated = { ...booking, utrNumber, paymentStatus: "paid" };
+      this.busBookings.set(id, updated);
+      return updated;
+    }
+    return undefined;
+  }
+
+  async updateBusBookingStatus(id: string, status: string, paymentStatus: string): Promise<BusBooking | undefined> {
+    const booking = this.busBookings.get(id);
+    if (booking) {
+      const updated = { ...booking, status, paymentStatus };
+      this.busBookings.set(id, updated);
+      return updated;
+    }
+    return undefined;
+  }
+
+  async isUTRUsed(utrNumber: string): Promise<boolean> {
+    const busBookings = Array.from(this.busBookings.values());
+    const hotelBookings = Array.from(this.hotelBookings.values());
+    return busBookings.some(b => b.utrNumber === utrNumber) || hotelBookings.some(b => b.utrNumber === utrNumber);
   }
 
   // Hotel Bookings
@@ -467,7 +500,9 @@ export class MemStorage implements IStorage {
     const booking: HotelBooking = { 
       ...insertBooking, 
       id,
-      status: insertBooking.status ?? "confirmed",
+      status: insertBooking.status ?? "pending",
+      paymentStatus: insertBooking.paymentStatus ?? "pending",
+      utrNumber: insertBooking.utrNumber ?? null,
       bookingDate: new Date(),
       bookingReference
     };
@@ -477,6 +512,26 @@ export class MemStorage implements IStorage {
     await this.updateHotelRooms(insertBooking.hotelId, insertBooking.numberOfRooms);
     
     return booking;
+  }
+
+  async updateHotelBookingPayment(id: string, utrNumber: string): Promise<HotelBooking | undefined> {
+    const booking = this.hotelBookings.get(id);
+    if (booking) {
+      const updated = { ...booking, utrNumber, paymentStatus: "paid" };
+      this.hotelBookings.set(id, updated);
+      return updated;
+    }
+    return undefined;
+  }
+
+  async updateHotelBookingStatus(id: string, status: string, paymentStatus: string): Promise<HotelBooking | undefined> {
+    const booking = this.hotelBookings.get(id);
+    if (booking) {
+      const updated = { ...booking, status, paymentStatus };
+      this.hotelBookings.set(id, updated);
+      return updated;
+    }
+    return undefined;
   }
 
   // Temple Information
@@ -793,6 +848,28 @@ export class DatabaseStorage implements IStorage {
     return result[0];
   }
 
+  async updateBusBookingPayment(id: string, utrNumber: string): Promise<BusBooking | undefined> {
+    const result = await db.update(schema.busBookings)
+      .set({ utrNumber, paymentStatus: "paid" })
+      .where(eq(schema.busBookings.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async updateBusBookingStatus(id: string, status: string, paymentStatus: string): Promise<BusBooking | undefined> {
+    const result = await db.update(schema.busBookings)
+      .set({ status, paymentStatus })
+      .where(eq(schema.busBookings.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async isUTRUsed(utrNumber: string): Promise<boolean> {
+    const busResult = await db.select().from(schema.busBookings).where(eq(schema.busBookings.utrNumber, utrNumber));
+    const hotelResult = await db.select().from(schema.hotelBookings).where(eq(schema.hotelBookings.utrNumber, utrNumber));
+    return busResult.length > 0 || hotelResult.length > 0;
+  }
+
   // Hotel Bookings
   async getAllHotelBookings(): Promise<HotelBooking[]> {
     return await db.select().from(schema.hotelBookings);
@@ -809,6 +886,22 @@ export class DatabaseStorage implements IStorage {
 
   async createHotelBooking(booking: ServerHotelBookingInput): Promise<HotelBooking> {
     const result = await db.insert(schema.hotelBookings).values(booking).returning();
+    return result[0];
+  }
+
+  async updateHotelBookingPayment(id: string, utrNumber: string): Promise<HotelBooking | undefined> {
+    const result = await db.update(schema.hotelBookings)
+      .set({ utrNumber, paymentStatus: "paid" })
+      .where(eq(schema.hotelBookings.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async updateHotelBookingStatus(id: string, status: string, paymentStatus: string): Promise<HotelBooking | undefined> {
+    const result = await db.update(schema.hotelBookings)
+      .set({ status, paymentStatus })
+      .where(eq(schema.hotelBookings.id, id))
+      .returning();
     return result[0];
   }
 
