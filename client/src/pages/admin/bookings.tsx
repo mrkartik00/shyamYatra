@@ -5,7 +5,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
-import { Check, X, Clock, CreditCard, AlertCircle } from "lucide-react";
+import { Check, X, Clock, CreditCard, AlertCircle, Image as ImageIcon, ExternalLink } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 export default function AdminBookings() {
   const { toast } = useToast();
@@ -135,6 +136,42 @@ export default function AdminBookings() {
                     </div>
                   </div>
                   
+                  {booking.paymentScreenshot && (
+                    <div className="pt-4 border-t">
+                      <p className="text-muted-foreground text-sm mb-2">Payment Screenshot</p>
+                      <Dialog>
+                        <DialogTrigger asChild>
+                          <div className="inline-flex items-center gap-3 p-2 border rounded-lg cursor-pointer hover-elevate">
+                            <div className="w-16 h-16 rounded-lg overflow-hidden border bg-white">
+                              <img 
+                                src={booking.paymentScreenshot} 
+                                alt="Payment Screenshot" 
+                                className="w-full h-full object-cover"
+                                data-testid={`img-screenshot-bus-${booking.id}`}
+                              />
+                            </div>
+                            <div className="flex items-center gap-1 text-sm text-primary">
+                              <ExternalLink className="w-4 h-4" />
+                              View Full Image
+                            </div>
+                          </div>
+                        </DialogTrigger>
+                        <DialogContent className="max-w-2xl">
+                          <DialogHeader>
+                            <DialogTitle>Payment Screenshot - {booking.bookingReference}</DialogTitle>
+                          </DialogHeader>
+                          <div className="flex items-center justify-center p-4">
+                            <img 
+                              src={booking.paymentScreenshot} 
+                              alt="Payment Screenshot" 
+                              className="max-w-full max-h-[70vh] object-contain rounded-lg"
+                            />
+                          </div>
+                        </DialogContent>
+                      </Dialog>
+                    </div>
+                  )}
+                  
                   {booking.paymentStatus === "paid" && booking.status === "pending" && (
                     <div className="flex gap-2 pt-4 border-t">
                       <div className="flex items-center gap-2 text-yellow-600 mr-auto">
@@ -219,6 +256,42 @@ export default function AdminBookings() {
                       <p className="font-medium font-mono">{booking.utrNumber || <span className="text-muted-foreground italic">Not submitted</span>}</p>
                     </div>
                   </div>
+                  
+                  {booking.paymentScreenshot && (
+                    <div className="pt-4 border-t">
+                      <p className="text-muted-foreground text-sm mb-2">Payment Screenshot</p>
+                      <Dialog>
+                        <DialogTrigger asChild>
+                          <div className="inline-flex items-center gap-3 p-2 border rounded-lg cursor-pointer hover-elevate">
+                            <div className="w-16 h-16 rounded-lg overflow-hidden border bg-white">
+                              <img 
+                                src={booking.paymentScreenshot} 
+                                alt="Payment Screenshot" 
+                                className="w-full h-full object-cover"
+                                data-testid={`img-screenshot-hotel-${booking.id}`}
+                              />
+                            </div>
+                            <div className="flex items-center gap-1 text-sm text-primary">
+                              <ExternalLink className="w-4 h-4" />
+                              View Full Image
+                            </div>
+                          </div>
+                        </DialogTrigger>
+                        <DialogContent className="max-w-2xl">
+                          <DialogHeader>
+                            <DialogTitle>Payment Screenshot - {booking.bookingReference}</DialogTitle>
+                          </DialogHeader>
+                          <div className="flex items-center justify-center p-4">
+                            <img 
+                              src={booking.paymentScreenshot} 
+                              alt="Payment Screenshot" 
+                              className="max-w-full max-h-[70vh] object-contain rounded-lg"
+                            />
+                          </div>
+                        </DialogContent>
+                      </Dialog>
+                    </div>
+                  )}
                   
                   {booking.paymentStatus === "paid" && booking.status === "pending" && (
                     <div className="flex gap-2 pt-4 border-t">
