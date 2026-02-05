@@ -105,7 +105,9 @@ export default function Home() {
                 {dailyPhotos[currentSlide]?.caption || "Shyam Baba Ki Jai"}
               </p>
               <p className="text-white/80 text-sm mt-1">
-                {new Date().toLocaleDateString('hi-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+                {dailyPhotos[currentSlide]?.uploadedAt 
+                  ? new Date(dailyPhotos[currentSlide].uploadedAt).toLocaleDateString('hi-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
+                  : new Date().toLocaleDateString('hi-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
               </p>
             </div>
             
