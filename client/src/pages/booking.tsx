@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { 
   Bus, 
   Hotel, 
+  Car,
   MapPin,
   Clock,
   Users,
@@ -18,10 +19,12 @@ import {
   Search,
   Wifi,
   Tv,
-  Bed
+  Bed,
+  Fuel,
+  Wind
 } from "lucide-react";
 import { SEO } from "@/components/SEO";
-import type { Bus as BusType, Hotel as HotelType } from "@shared/schema";
+import type { Bus as BusType, Hotel as HotelType, Car as CarType } from "@shared/schema";
 
 export default function Booking() {
   const [, setLocation] = useLocation();
@@ -36,6 +39,10 @@ export default function Booking() {
     queryKey: ['/api/hotels']
   });
 
+  const { data: cars = [], isLoading: carsLoading } = useQuery<CarType[]>({
+    queryKey: ['/api/cars']
+  });
+
   const filteredBuses = buses.filter((bus) => 
     bus.operatorName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
     bus.fromCity?.toLowerCase().includes(searchQuery.toLowerCase())
@@ -45,6 +52,22 @@ export default function Booking() {
     hotel.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
     hotel.location?.toLowerCase().includes(searchQuery.toLowerCase())
   );
+
+  const filteredCars = cars.filter((car) => 
+    car.operatorName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    car.carModel?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    car.carType?.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  const getCarTypeLabel = (type: string) => {
+    const labels: Record<string, string> = {
+      sedan: "Sedan",
+      suv: "SUV",
+      hatchback: "Hatchback",
+      tempo_traveller: "Tempo Traveller"
+    };
+    return labels[type] || type;
+  };
 
   return (
     <div className="min-h-screen pb-20 sm:pb-0">
@@ -60,7 +83,7 @@ export default function Booking() {
             Book Your Trip
           </h1>
           <p className="text-primary-foreground/80 text-sm">
-            Buses and hotels for Khatu Shyam Ji pilgrimage
+            Hotels, buses & cars for Khatu Shyam Ji pilgrimage
           </p>
         </div>
       </div>
@@ -69,14 +92,18 @@ export default function Booking() {
         {/* Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <TabsList className="grid w-full sm:w-auto grid-cols-2">
-              <TabsTrigger value="hotels" className="gap-2" data-testid="tab-hotels">
+            <TabsList className="grid w-full sm:w-auto grid-cols-3">
+              <TabsTrigger value="hotels" className="gap-1.5" data-testid="tab-hotels">
                 <Hotel className="h-4 w-4" />
-                Hotel
+                <span className="hidden sm:inline">Hotel</span>
               </TabsTrigger>
-              <TabsTrigger value="buses" className="gap-2" data-testid="tab-buses">
+              <TabsTrigger value="buses" className="gap-1.5" data-testid="tab-buses">
                 <Bus className="h-4 w-4" />
-                Bus
+                <span className="hidden sm:inline">Bus</span>
+              </TabsTrigger>
+              <TabsTrigger value="cars" className="gap-1.5" data-testid="tab-cars">
+                <Car className="h-4 w-4" />
+                <span className="hidden sm:inline">Car</span>
               </TabsTrigger>
             </TabsList>
 
@@ -350,6 +377,142 @@ export default function Booking() {
                   data-testid="button-view-all-hotels"
                 >
                   View All Hotels
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+              </div>
+            )}
+          </TabsContent>
+
+          {/* Cars Tab */}
+          <TabsContent value="cars" className="space-y-4 mt-4">
+            {carsLoading ? (
+              <div className="space-y-4">
+                {[1, 2, 3].map((i) => (
+                  <Card key={i}>
+                    <CardContent className="p-0">
+                      <div className="flex gap-4 p-4">
+                        <Skeleton className="w-28 h-24 rounded-lg shrink-0" />
+                        <div className="flex-1 space-y-2">
+                          <Skeleton className="h-5 w-40" />
+                          <Skeleton className="h-4 w-32" />
+                          <Skeleton className="h-4 w-24" />
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            ) : filteredCars.length === 0 ? (
+              <Card>
+                <CardContent className="flex flex-col items-center justify-center py-12">
+                  <Car className="h-12 w-12 text-muted-foreground mb-4" />
+                  <h3 className="font-semibold text-lg mb-2">No cars found</h3>
+                  <p className="text-muted-foreground text-center text-sm">
+                    {searchQuery ? "Try a different search term" : "No cars available for rental"}
+                  </p>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="space-y-3">
+                <p className="text-sm text-muted-foreground">
+                  {filteredCars.length} car{filteredCars.length !== 1 ? 's' : ''} available
+                </p>
+                
+                {filteredCars.map((car) => (
+                  <Card 
+                    key={car.id} 
+                    className="overflow-hidden hover-elevate cursor-pointer"
+                    onClick={() => setLocation(`/book-car/${car.id}`)}
+                    data-testid={`card-car-${car.id}`}
+                  >
+                    <CardContent className="p-0">
+                      <div className="flex">
+                        {/* Car Image */}
+                        <div className="w-28 sm:w-36 shrink-0 bg-muted relative">
+                          {car.images && car.images.length > 0 ? (
+                            <img 
+                              src={car.images[0]} 
+                              alt={car.carModel}
+                              className="w-full h-full object-cover min-h-[120px]"
+                            />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center bg-green-500/10 min-h-[120px]">
+                              <Car className="w-8 h-8 text-green-500/40" />
+                            </div>
+                          )}
+                          <Badge className="absolute top-1.5 left-1.5 text-[10px] px-1.5 py-0.5 bg-green-600">
+                            {getCarTypeLabel(car.carType)}
+                          </Badge>
+                        </div>
+                        
+                        {/* Car Details */}
+                        <div className="flex-1 p-3">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-1.5 mb-0.5">
+                                <h3 className="font-bold text-sm truncate">{car.carModel}</h3>
+                                <div className="flex items-center gap-0.5 shrink-0">
+                                  <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+                                  <span className="text-xs font-medium">{car.rating}.0</span>
+                                </div>
+                              </div>
+                              
+                              {/* Operator */}
+                              <p className="text-xs text-muted-foreground mb-1.5 truncate">
+                                {car.operatorName}
+                              </p>
+                              
+                              {/* Details Row */}
+                              <div className="flex items-center gap-2 text-xs mb-2 flex-wrap">
+                                <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
+                                  <Users className="w-2.5 h-2.5 mr-0.5" />
+                                  {car.seatingCapacity} Seats
+                                </Badge>
+                                <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
+                                  <Wind className="w-2.5 h-2.5 mr-0.5" />
+                                  {car.acType}
+                                </Badge>
+                                <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
+                                  <Fuel className="w-2.5 h-2.5 mr-0.5" />
+                                  {car.fuelType}
+                                </Badge>
+                              </div>
+                              
+                              {/* Features */}
+                              <div className="flex flex-wrap gap-1">
+                                {car.features?.slice(0, 3).map((feature, idx) => (
+                                  <Badge key={idx} variant="outline" className="text-[10px] px-1.5 py-0 font-normal">
+                                    {feature}
+                                  </Badge>
+                                ))}
+                              </div>
+                            </div>
+                            
+                            {/* Price */}
+                            <div className="text-right shrink-0">
+                              <p className="text-[10px] text-muted-foreground">Base</p>
+                              <p className="text-lg font-bold text-green-600">₹{car.baseFare}</p>
+                              <p className="text-[10px] text-muted-foreground">+₹{car.pricePerKm}/km</p>
+                              {car.driverIncluded && (
+                                <Badge variant="outline" className="text-[10px] mt-1">
+                                  Driver Incl.
+                                </Badge>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+                
+                <Button 
+                  variant="outline" 
+                  className="w-full"
+                  onClick={() => setLocation('/cars')}
+                  data-testid="button-view-all-cars"
+                >
+                  View All Cars
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
               </div>
