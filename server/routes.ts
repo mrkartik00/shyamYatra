@@ -5,10 +5,13 @@ import { requireAuth, requireAdmin, type AuthRequest } from "./middleware/auth";
 import { 
   insertBusBookingSchema, 
   insertHotelBookingSchema,
+  insertCarBookingSchema,
   insertBusSchema,
   updateBusSchema,
   insertHotelSchema,
   updateHotelSchema,
+  insertCarSchema,
+  updateCarSchema,
   insertTempleInfoSchema,
   updateTempleInfoSchema,
   insertFestivalSchema,
@@ -342,16 +345,126 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Cars
+  app.get("/api/cars", async (req, res) => {
+    try {
+      const cars = await storage.getAvailableCars();
+      res.json(cars);
+    } catch (error: any) {
+      res.status(500).json({ message: "Error fetching cars: " + error.message });
+    }
+  });
+
+  app.get("/api/cars/:id", async (req, res) => {
+    try {
+      const car = await storage.getCarById(req.params.id);
+      if (!car) {
+        return res.status(404).json({ message: "Car not found" });
+      }
+      res.json(car);
+    } catch (error: any) {
+      res.status(500).json({ message: "Error fetching car: " + error.message });
+    }
+  });
+
+  // Car Bookings
+  app.post("/api/car-bookings", requireAuth as any, async (req: AuthRequest, res) => {
+    try {
+      const validatedData = insertCarBookingSchema.parse(req.body);
+      const booking = await storage.createCarBooking({
+        ...validatedData,
+        userId: req.user!.id
+      });
+      res.status(201).json(booking);
+    } catch (error: any) {
+      res.status(400).json({ message: "Error creating car booking: " + error.message });
+    }
+  });
+
+  app.get("/api/car-bookings", requireAuth as any, async (req: AuthRequest, res) => {
+    try {
+      const bookings = req.user!.isAdmin 
+        ? await storage.getAllCarBookings()
+        : await storage.getCarBookingsByUserId(req.user!.id);
+      res.json(bookings);
+    } catch (error: any) {
+      res.status(500).json({ message: "Error fetching car bookings: " + error.message });
+    }
+  });
+
+  app.get("/api/car-bookings/:id", requireAuth as any, async (req: AuthRequest, res) => {
+    try {
+      const booking = await storage.getCarBookingById(req.params.id);
+      if (!booking) {
+        return res.status(404).json({ message: "Booking not found" });
+      }
+      if (booking.userId !== req.user!.id && !req.user!.isAdmin) {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+      res.json(booking);
+    } catch (error: any) {
+      res.status(500).json({ message: "Error fetching booking: " + error.message });
+    }
+  });
+
+  app.post("/api/car-bookings/:id/payment", requireAuth as any, async (req: AuthRequest, res) => {
+    try {
+      const { utrNumber, paymentScreenshot } = req.body;
+      
+      if (!utrNumber || utrNumber.length < 10) {
+        return res.status(400).json({ message: "Valid UTR number is required (min 10 digits)" });
+      }
+
+      if (!validateScreenshotUrl(paymentScreenshot)) {
+        return res.status(400).json({ message: "Invalid payment screenshot URL" });
+      }
+
+      const booking = await storage.getCarBookingById(req.params.id);
+      if (!booking) {
+        return res.status(404).json({ message: "Booking not found" });
+      }
+      if (booking.userId !== req.user!.id) {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+
+      const isUsed = await storage.isUTRUsed(utrNumber);
+      if (isUsed) {
+        return res.status(400).json({ message: "This UTR number has already been used for another booking" });
+      }
+
+      const updated = await storage.updateCarBookingPayment(req.params.id, utrNumber, paymentScreenshot);
+      res.json(updated);
+    } catch (error: any) {
+      res.status(500).json({ message: "Error submitting payment: " + error.message });
+    }
+  });
+
+  // Admin - Confirm/Reject Car Booking
+  app.patch("/api/car-bookings/:id/status", requireAdmin as any, async (req: AuthRequest, res) => {
+    try {
+      const { status, paymentStatus } = req.body;
+      const updated = await storage.updateCarBookingStatus(req.params.id, status, paymentStatus);
+      if (!updated) {
+        return res.status(404).json({ message: "Booking not found" });
+      }
+      res.json(updated);
+    } catch (error: any) {
+      res.status(500).json({ message: "Error updating booking: " + error.message });
+    }
+  });
+
   // Admin - Get all bookings (pending for verification)
   app.get("/api/admin/pending-bookings", requireAdmin as any, async (req: AuthRequest, res) => {
     try {
       const busBookings = await storage.getAllBusBookings();
       const hotelBookings = await storage.getAllHotelBookings();
+      const carBookings = await storage.getAllCarBookings();
       
       const pendingBus = busBookings.filter(b => b.status === "pending" || b.paymentStatus === "paid");
       const pendingHotel = hotelBookings.filter(b => b.status === "pending" || b.paymentStatus === "paid");
+      const pendingCar = carBookings.filter(b => b.status === "pending" || b.paymentStatus === "paid");
       
-      res.json({ busBookings: pendingBus, hotelBookings: pendingHotel });
+      res.json({ busBookings: pendingBus, hotelBookings: pendingHotel, carBookings: pendingCar });
     } catch (error: any) {
       res.status(500).json({ message: "Error fetching pending bookings: " + error.message });
     }
@@ -523,6 +636,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ message: "Hotel deleted successfully" });
     } catch (error: any) {
       res.status(500).json({ message: "Error deleting hotel: " + error.message });
+    }
+  });
+
+  // Admin - Car Management
+  app.get("/api/admin/cars", requireAuth as any, requireAdmin as any, async (req: AuthRequest, res) => {
+    try {
+      const cars = await storage.getAllCars();
+      res.json(cars);
+    } catch (error: any) {
+      res.status(500).json({ message: "Error fetching cars: " + error.message });
+    }
+  });
+
+  app.post("/api/admin/cars", requireAuth as any, requireAdmin as any, async (req: AuthRequest, res) => {
+    try {
+      const validatedData = insertCarSchema.parse(req.body);
+      const car = await storage.createCar(validatedData);
+      res.status(201).json(car);
+    } catch (error: any) {
+      res.status(400).json({ message: "Error creating car: " + error.message });
+    }
+  });
+
+  app.put("/api/admin/cars/:id", requireAuth as any, requireAdmin as any, async (req: AuthRequest, res) => {
+    try {
+      const validatedData = updateCarSchema.parse(req.body);
+      const car = await storage.updateCar(req.params.id, validatedData);
+      if (!car) {
+        return res.status(404).json({ message: "Car not found" });
+      }
+      res.json(car);
+    } catch (error: any) {
+      res.status(400).json({ message: "Error updating car: " + error.message });
+    }
+  });
+
+  app.delete("/api/admin/cars/:id", requireAuth as any, requireAdmin as any, async (req: AuthRequest, res) => {
+    try {
+      const deleted = await storage.deleteCar(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ message: "Car not found" });
+      }
+      res.json({ message: "Car deleted successfully" });
+    } catch (error: any) {
+      res.status(500).json({ message: "Error deleting car: " + error.message });
     }
   });
 
