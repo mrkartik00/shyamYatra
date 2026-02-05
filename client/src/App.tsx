@@ -25,6 +25,7 @@ import AartiSchedule from "@/pages/aarti";
 import Festivals from "@/pages/festivals";
 import Booking from "@/pages/booking";
 import PartnerRegistration from "@/pages/partner-registration";
+import PartnerRegistrationFormPage from "@/pages/partner-registration-form";
 import MyRegistrations from "@/pages/my-registrations";
 import Login from "@/pages/login";
 import PaymentPage from "@/pages/payment";
@@ -189,6 +190,9 @@ function Router() {
       </Route>
       <Route path="/partner-registration">
         {() => <AppLayout><PartnerRegistration /></AppLayout>}
+      </Route>
+      <Route path="/partner-registration/:type">
+        {() => <AppLayout><PartnerRegistrationFormPage /></AppLayout>}
       </Route>
       <Route path="/my-registrations">
         {() => <AppLayout><MyRegistrations /></AppLayout>}

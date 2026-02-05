@@ -1,8 +1,66 @@
 import { SEO } from "@/components/SEO";
-import { PartnerRegistrationForm } from "@/components/PartnerRegistrationForm";
-import { Handshake, Building2, Bus, Car, CheckCircle, Phone } from "lucide-react";
+import { Building2, Bus, Car, CheckCircle, Phone, ArrowRight, Handshake, Star, Users, TrendingUp } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { SiWhatsapp } from "react-icons/si";
+import { Link } from "wouter";
+
+const businessTypes = [
+  {
+    id: "hotel",
+    title: "Hotel / Dharamshala",
+    titleHindi: "होटल / धर्मशाला",
+    description: "List your hotel, lodge, or dharamshala for temple visitors",
+    descriptionHindi: "अपना होटल, लॉज या धर्मशाला मंदिर यात्रियों के लिए लिस्ट करें",
+    icon: Building2,
+    color: "bg-blue-500",
+    bgLight: "bg-blue-50 dark:bg-blue-950/30",
+    borderColor: "border-blue-200 dark:border-blue-800",
+    features: ["24x7 Booking Support", "Direct Customer Connect", "No Commission First Month"],
+  },
+  {
+    id: "bus",
+    title: "Bus Service",
+    titleHindi: "बस सेवा",
+    description: "Register your bus or tempo traveller service for pilgrims",
+    descriptionHindi: "अपनी बस या टेम्पो ट्रैवलर सेवा तीर्थयात्रियों के लिए रजिस्टर करें",
+    icon: Bus,
+    color: "bg-orange-500",
+    bgLight: "bg-orange-50 dark:bg-orange-950/30",
+    borderColor: "border-orange-200 dark:border-orange-800",
+    features: ["Route Management", "Seat Booking System", "Real-time Updates"],
+  },
+  {
+    id: "car_rental",
+    title: "Car Rental",
+    titleHindi: "कार रेंटल",
+    description: "Offer car rental services for temple visitors and tourists",
+    descriptionHindi: "मंदिर आगंतुकों और पर्यटकों के लिए कार किराये की सेवाएं प्रदान करें",
+    icon: Car,
+    color: "bg-green-500",
+    bgLight: "bg-green-50 dark:bg-green-950/30",
+    borderColor: "border-green-200 dark:border-green-800",
+    features: ["Flexible Pricing", "Multiple Vehicle Types", "Driver Management"],
+  },
+];
+
+const benefits = [
+  {
+    icon: Users,
+    title: "Lakhs of Devotees",
+    description: "Connect with thousands of pilgrims visiting Khatu Shyam Ji Temple every month",
+  },
+  {
+    icon: Star,
+    title: "Verified Platform",
+    description: "GST verified partners only - builds trust and credibility with customers",
+  },
+  {
+    icon: TrendingUp,
+    title: "Grow Your Business",
+    description: "Increase your bookings with our digital platform and marketing support",
+  },
+];
 
 export default function PartnerRegistration() {
   return (
@@ -14,7 +72,7 @@ export default function PartnerRegistration() {
       />
 
       {/* Hero Section */}
-      <section className="bg-gradient-to-br from-primary/10 via-accent/5 to-background py-16 px-4">
+      <section className="bg-gradient-to-br from-primary/10 via-accent/5 to-background py-12 md:py-16 px-4">
         <div className="max-w-4xl mx-auto text-center">
           <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6">
             <Handshake className="w-10 h-10 text-primary" />
@@ -23,7 +81,7 @@ export default function PartnerRegistration() {
             Partner With Us
           </h1>
           <p className="text-lg sm:text-xl text-muted-foreground mb-2">
-            Apna Hotel, Bus Service ya Car Rental hamare platform par list karein
+            Apna Business Hamare Platform Par List Karein
           </p>
           <p className="text-base text-muted-foreground max-w-2xl mx-auto">
             Join our trusted network of service providers and reach thousands of devotees visiting Khatu Shyam Ji Temple
@@ -32,82 +90,86 @@ export default function PartnerRegistration() {
         </div>
       </section>
 
-      {/* Benefits Section */}
-      <section className="py-12 px-4 bg-card">
-        <div className="max-w-6xl mx-auto">
-          <h2 className="text-2xl font-bold text-center text-card-foreground mb-8" data-testid="text-benefits-title">
-            Why Partner With Khatu Shyam Ji Mandir?
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <Card className="hover-elevate" data-testid="card-benefit-1">
-              <CardContent className="pt-6 text-center">
-                <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <CheckCircle className="w-6 h-6 text-primary" />
-                </div>
-                <h3 className="font-semibold text-lg mb-2">Verified Platform</h3>
-                <p className="text-sm text-muted-foreground">
-                  GST verified partners only - builds trust with devotees
-                </p>
-              </CardContent>
-            </Card>
+      {/* Business Type Selection */}
+      <section className="py-12 md:py-16 px-4">
+        <div className="max-w-5xl mx-auto">
+          <div className="text-center mb-10">
+            <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-3" data-testid="text-select-business-title">
+              Apna Business Type Select Karein
+            </h2>
+            <p className="text-muted-foreground">
+              Choose the type of business you want to register
+            </p>
+          </div>
 
-            <Card className="hover-elevate" data-testid="card-benefit-2">
-              <CardContent className="pt-6 text-center">
-                <div className="w-12 h-12 bg-accent/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Building2 className="w-6 h-6 text-accent-foreground" />
-                </div>
-                <h3 className="font-semibold text-lg mb-2">Wide Reach</h3>
-                <p className="text-sm text-muted-foreground">
-                  Connect with lakhs of devotees visiting the temple every year
-                </p>
-              </CardContent>
-            </Card>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {businessTypes.map((type) => (
+              <Link key={type.id} href={`/partner-registration/${type.id}`}>
+                <Card 
+                  className={`relative overflow-hidden cursor-pointer transition-all duration-300 hover:shadow-lg hover:-translate-y-1 border-2 ${type.borderColor} ${type.bgLight}`}
+                  data-testid={`card-business-${type.id}`}
+                >
+                  <CardContent className="pt-6 pb-6">
+                    <div className={`w-16 h-16 ${type.color} rounded-2xl flex items-center justify-center mb-4 mx-auto shadow-lg`}>
+                      <type.icon className="w-8 h-8 text-white" />
+                    </div>
+                    
+                    <h3 className="text-xl font-bold text-center mb-1" data-testid={`text-business-title-${type.id}`}>
+                      {type.title}
+                    </h3>
+                    <p className="text-sm text-primary font-medium text-center mb-3">
+                      {type.titleHindi}
+                    </p>
+                    
+                    <p className="text-sm text-muted-foreground text-center mb-4">
+                      {type.descriptionHindi}
+                    </p>
 
-            <Card className="hover-elevate" data-testid="card-benefit-3">
-              <CardContent className="pt-6 text-center">
-                <div className="w-12 h-12 bg-destructive/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Bus className="w-6 h-6 text-destructive" />
-                </div>
-                <h3 className="font-semibold text-lg mb-2">Easy Management</h3>
-                <p className="text-sm text-muted-foreground">
-                  Simple dashboard to manage your listings and bookings
-                </p>
-              </CardContent>
-            </Card>
+                    <div className="space-y-2 mb-4">
+                      {type.features.map((feature, idx) => (
+                        <div key={idx} className="flex items-center gap-2 text-sm">
+                          <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0" />
+                          <span className="text-foreground">{feature}</span>
+                        </div>
+                      ))}
+                    </div>
 
-            <Card className="hover-elevate" data-testid="card-benefit-4">
-              <CardContent className="pt-6 text-center">
-                <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Car className="w-6 h-6 text-blue-600" />
-                </div>
-                <h3 className="font-semibold text-lg mb-2">Car Rentals Welcome</h3>
-                <p className="text-sm text-muted-foreground">
-                  Register your car rental business and serve temple visitors
-                </p>
-              </CardContent>
-            </Card>
+                    <Button className="w-full group" data-testid={`button-select-${type.id}`}>
+                      Select {type.title.split('/')[0].trim()}
+                      <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
+                    </Button>
+                  </CardContent>
+                </Card>
+              </Link>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Registration Form Section */}
-      <section className="py-16 px-4 bg-background">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-10">
-            <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-4" data-testid="text-form-section-title">
-              Register Your Business
-            </h2>
-            <p className="text-muted-foreground">
-              Fill in the details below to apply as a partner
-            </p>
+      {/* Benefits Section */}
+      <section className="py-12 px-4 bg-muted/30">
+        <div className="max-w-5xl mx-auto">
+          <h2 className="text-2xl font-bold text-center text-foreground mb-8" data-testid="text-benefits-title">
+            Why Partner With Khatu Shyam Ji Mandir?
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {benefits.map((benefit, idx) => (
+              <Card key={idx} className="hover-elevate" data-testid={`card-benefit-${idx + 1}`}>
+                <CardContent className="pt-6 text-center">
+                  <div className="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <benefit.icon className="w-7 h-7 text-primary" />
+                  </div>
+                  <h3 className="font-semibold text-lg mb-2">{benefit.title}</h3>
+                  <p className="text-sm text-muted-foreground">{benefit.description}</p>
+                </CardContent>
+              </Card>
+            ))}
           </div>
-          
-          <PartnerRegistrationForm />
         </div>
       </section>
 
       {/* Contact Section */}
-      <section className="py-12 px-4 bg-muted/30">
+      <section className="py-12 px-4 bg-background">
         <div className="max-w-3xl mx-auto text-center">
           <h2 className="text-xl font-bold text-foreground mb-4">Need Help?</h2>
           <p className="text-muted-foreground mb-6">
