@@ -1,8 +1,10 @@
 import { 
   type Bus, type InsertBus, type UpdateBus,
   type Hotel, type InsertHotel, type UpdateHotel,
+  type Car, type InsertCar, type UpdateCar,
   type BusBooking, type ServerBusBookingInput,
   type HotelBooking, type ServerHotelBookingInput,
+  type CarBooking, type ServerCarBookingInput,
   type TempleInfo, type InsertTempleInfo, type UpdateTempleInfo,
   type Festival, type InsertFestival, type UpdateFestival,
   type DarshanTiming, type InsertDarshanTiming, type UpdateDarshanTiming,
@@ -49,6 +51,22 @@ export interface IStorage {
   createHotelBooking(booking: ServerHotelBookingInput): Promise<HotelBooking>;
   updateHotelBookingPayment(id: string, utrNumber: string, paymentScreenshot?: string): Promise<HotelBooking | undefined>;
   updateHotelBookingStatus(id: string, status: string, paymentStatus: string): Promise<HotelBooking | undefined>;
+
+  // Cars
+  getAllCars(): Promise<Car[]>;
+  getCarById(id: string): Promise<Car | undefined>;
+  getAvailableCars(): Promise<Car[]>;
+  createCar(car: InsertCar): Promise<Car>;
+  updateCar(id: string, car: UpdateCar): Promise<Car | undefined>;
+  deleteCar(id: string): Promise<boolean>;
+
+  // Car Bookings
+  getAllCarBookings(): Promise<CarBooking[]>;
+  getCarBookingById(id: string): Promise<CarBooking | undefined>;
+  getCarBookingsByUserId(userId: string): Promise<CarBooking[]>;
+  createCarBooking(booking: ServerCarBookingInput): Promise<CarBooking>;
+  updateCarBookingPayment(id: string, utrNumber: string, paymentScreenshot?: string): Promise<CarBooking | undefined>;
+  updateCarBookingStatus(id: string, status: string, paymentStatus: string): Promise<CarBooking | undefined>;
 
   // Temple Information
   getAllTempleInfo(): Promise<TempleInfo[]>;
@@ -99,8 +117,10 @@ export interface IStorage {
 export class MemStorage implements IStorage {
   private buses: Map<string, Bus>;
   private hotels: Map<string, Hotel>;
+  private cars: Map<string, Car>;
   private busBookings: Map<string, BusBooking>;
   private hotelBookings: Map<string, HotelBooking>;
+  private carBookings: Map<string, CarBooking>;
   private templeInfo: Map<string, TempleInfo>;
   private festivals: Map<string, Festival>;
   private darshanTimings: Map<string, DarshanTiming>;
@@ -112,8 +132,10 @@ export class MemStorage implements IStorage {
   constructor() {
     this.buses = new Map();
     this.hotels = new Map();
+    this.cars = new Map();
     this.busBookings = new Map();
     this.hotelBookings = new Map();
+    this.carBookings = new Map();
     this.templeInfo = new Map();
     this.festivals = new Map();
     this.darshanTimings = new Map();
@@ -540,6 +562,103 @@ export class MemStorage implements IStorage {
     return undefined;
   }
 
+  // Cars
+  async getAllCars(): Promise<Car[]> {
+    return Array.from(this.cars.values());
+  }
+
+  async getCarById(id: string): Promise<Car | undefined> {
+    return this.cars.get(id);
+  }
+
+  async getAvailableCars(): Promise<Car[]> {
+    return Array.from(this.cars.values()).filter(car => car.isAvailable);
+  }
+
+  async createCar(car: InsertCar): Promise<Car> {
+    const id = randomUUID();
+    const newCar: Car = { 
+      ...car, 
+      id,
+      rating: car.rating ?? 4,
+      images: car.images ?? [],
+      driverIncluded: car.driverIncluded ?? true,
+      isAvailable: car.isAvailable ?? true
+    };
+    this.cars.set(id, newCar);
+    return newCar;
+  }
+
+  async updateCar(id: string, car: UpdateCar): Promise<Car | undefined> {
+    const existing = this.cars.get(id);
+    if (existing) {
+      const updated = { ...existing, ...car };
+      this.cars.set(id, updated);
+      return updated;
+    }
+    return undefined;
+  }
+
+  async deleteCar(id: string): Promise<boolean> {
+    return this.cars.delete(id);
+  }
+
+  // Car Bookings
+  async getAllCarBookings(): Promise<CarBooking[]> {
+    return Array.from(this.carBookings.values());
+  }
+
+  async getCarBookingById(id: string): Promise<CarBooking | undefined> {
+    return this.carBookings.get(id);
+  }
+
+  async getCarBookingsByUserId(userId: string): Promise<CarBooking[]> {
+    return Array.from(this.carBookings.values()).filter(b => b.userId === userId);
+  }
+
+  async createCarBooking(booking: ServerCarBookingInput): Promise<CarBooking> {
+    const id = randomUUID();
+    const bookingReference = `CAR${Date.now().toString(36).toUpperCase()}${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+    const newBooking: CarBooking = {
+      ...booking,
+      id,
+      bookingReference,
+      bookingDate: new Date(),
+      status: "pending",
+      paymentStatus: "pending",
+      utrNumber: null,
+      paymentScreenshot: null,
+      returnDate: booking.returnDate ?? null,
+    };
+    this.carBookings.set(id, newBooking);
+    return newBooking;
+  }
+
+  async updateCarBookingPayment(id: string, utrNumber: string, paymentScreenshot?: string): Promise<CarBooking | undefined> {
+    const booking = this.carBookings.get(id);
+    if (booking) {
+      const updated = { 
+        ...booking, 
+        utrNumber, 
+        paymentStatus: "paid",
+        paymentScreenshot: paymentScreenshot || null 
+      };
+      this.carBookings.set(id, updated);
+      return updated;
+    }
+    return undefined;
+  }
+
+  async updateCarBookingStatus(id: string, status: string, paymentStatus: string): Promise<CarBooking | undefined> {
+    const booking = this.carBookings.get(id);
+    if (booking) {
+      const updated = { ...booking, status, paymentStatus };
+      this.carBookings.set(id, updated);
+      return updated;
+    }
+    return undefined;
+  }
+
   // Temple Information
   async getAllTempleInfo(): Promise<TempleInfo[]> {
     return Array.from(this.templeInfo.values()).sort((a, b) => a.order - b.order);
@@ -924,6 +1043,80 @@ export class DatabaseStorage implements IStorage {
     const result = await db.update(schema.hotelBookings)
       .set({ status, paymentStatus })
       .where(eq(schema.hotelBookings.id, id))
+      .returning();
+    return result[0];
+  }
+
+  // Cars
+  async getAllCars(): Promise<Car[]> {
+    return await db.select().from(schema.cars);
+  }
+
+  async getCarById(id: string): Promise<Car | undefined> {
+    const result = await db.select().from(schema.cars).where(eq(schema.cars.id, id));
+    return result[0];
+  }
+
+  async getAvailableCars(): Promise<Car[]> {
+    return await db.select().from(schema.cars).where(eq(schema.cars.isAvailable, true));
+  }
+
+  async createCar(car: InsertCar): Promise<Car> {
+    const result = await db.insert(schema.cars).values(car).returning();
+    return result[0];
+  }
+
+  async updateCar(id: string, car: UpdateCar): Promise<Car | undefined> {
+    const result = await db.update(schema.cars).set(car).where(eq(schema.cars.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteCar(id: string): Promise<boolean> {
+    const result = await db.delete(schema.cars).where(eq(schema.cars.id, id)).returning();
+    return result.length > 0;
+  }
+
+  // Car Bookings
+  async getAllCarBookings(): Promise<CarBooking[]> {
+    return await db.select().from(schema.carBookings).orderBy(desc(schema.carBookings.bookingDate));
+  }
+
+  async getCarBookingById(id: string): Promise<CarBooking | undefined> {
+    const result = await db.select().from(schema.carBookings).where(eq(schema.carBookings.id, id));
+    return result[0];
+  }
+
+  async getCarBookingsByUserId(userId: string): Promise<CarBooking[]> {
+    return await db.select().from(schema.carBookings).where(eq(schema.carBookings.userId, userId));
+  }
+
+  async createCarBooking(booking: ServerCarBookingInput): Promise<CarBooking> {
+    const bookingReference = `CAR${Date.now().toString(36).toUpperCase()}${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+    const result = await db.insert(schema.carBookings).values({
+      ...booking,
+      bookingReference,
+      status: "pending",
+      paymentStatus: "pending",
+    }).returning();
+    return result[0];
+  }
+
+  async updateCarBookingPayment(id: string, utrNumber: string, paymentScreenshot?: string): Promise<CarBooking | undefined> {
+    const updateData: any = { utrNumber, paymentStatus: "paid" };
+    if (paymentScreenshot) {
+      updateData.paymentScreenshot = paymentScreenshot;
+    }
+    const result = await db.update(schema.carBookings)
+      .set(updateData)
+      .where(eq(schema.carBookings.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async updateCarBookingStatus(id: string, status: string, paymentStatus: string): Promise<CarBooking | undefined> {
+    const result = await db.update(schema.carBookings)
+      .set({ status, paymentStatus })
+      .where(eq(schema.carBookings.id, id))
       .returning();
     return result[0];
   }
