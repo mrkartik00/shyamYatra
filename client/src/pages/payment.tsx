@@ -230,10 +230,10 @@ export default function PaymentPage() {
                   id="utr"
                   data-testid="input-utr"
                   value={utrNumber}
-                  onChange={(e) => setUtrNumber(e.target.value.replace(/\D/g, "").slice(0, 12))}
-                  placeholder="Enter 12-digit UTR number"
+                  onChange={(e) => setUtrNumber(e.target.value.replace(/[^a-zA-Z0-9]/g, "").slice(0, 22).toUpperCase())}
+                  placeholder="Enter UTR/Transaction ID"
                   className="font-mono text-lg"
-                  maxLength={12}
+                  maxLength={22}
                 />
                 <p className="text-xs text-muted-foreground mt-1">
                   Find UTR in payment confirmation message or transaction history
