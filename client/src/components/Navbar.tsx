@@ -37,6 +37,9 @@ export function Navbar() {
           <Button variant="ghost" size="sm" asChild data-testid="link-hotels" className="text-xs sm:text-sm">
             <Link href="/hotels">Hotels</Link>
           </Button>
+          <Button variant="ghost" size="sm" asChild data-testid="link-cars" className="text-xs sm:text-sm">
+            <Link href="/cars">Cars</Link>
+          </Button>
 
           {user ? (
             <DropdownMenu>

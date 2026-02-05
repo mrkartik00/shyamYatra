@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, Ticket, Sparkles, Clock, Calendar, X } from "lucide-react";
+import { LayoutDashboard, Ticket, Sparkles, Clock, Calendar, X, Bus, Building2, Car } from "lucide-react";
 
 const navItems = [
   {
@@ -8,10 +8,23 @@ const navItems = [
     url: "/",
     icon: LayoutDashboard,
   },
+];
+
+const bookingSubItems = [
   {
-    title: "Book",
-    url: "/booking",
-    icon: Ticket,
+    title: "Buses",
+    url: "/buses",
+    icon: Bus,
+  },
+  {
+    title: "Hotels",
+    url: "/hotels",
+    icon: Building2,
+  },
+  {
+    title: "Cars",
+    url: "/cars",
+    icon: Car,
   },
 ];
 
@@ -31,11 +44,53 @@ const templeSubItems = [
 export function BottomNav() {
   const [location] = useLocation();
   const [showTempleMenu, setShowTempleMenu] = useState(false);
+  const [showBookingMenu, setShowBookingMenu] = useState(false);
 
   const isTempleActive = location === "/darshan" || location === "/festivals" || location === "/aarti";
+  const isBookingActive = location === "/buses" || location === "/hotels" || location === "/cars" || location.startsWith("/book-");
 
   return (
     <>
+      {/* Booking Submenu */}
+      {showBookingMenu && (
+        <div 
+          className="fixed inset-0 z-40 bg-black/50 sm:hidden"
+          onClick={() => setShowBookingMenu(false)}
+        />
+      )}
+      
+      {showBookingMenu && (
+        <div className="fixed bottom-16 left-0 right-0 z-50 bg-background border-t rounded-t-2xl p-4 sm:hidden animate-in slide-in-from-bottom-4 duration-200">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="font-semibold text-sm">Book Services</h3>
+            <button 
+              onClick={() => setShowBookingMenu(false)}
+              className="p-1 rounded-full hover-elevate"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+          <div className="grid grid-cols-3 gap-3">
+            {bookingSubItems.map((item) => (
+              <Link
+                key={item.title}
+                href={item.url}
+                onClick={() => setShowBookingMenu(false)}
+                className={`flex flex-col items-center gap-2 p-4 rounded-xl border transition-colors ${
+                  location === item.url
+                    ? "bg-primary/10 border-primary text-primary"
+                    : "bg-muted/50 border-transparent"
+                }`}
+                data-testid={`bottomnav-book-${item.title.toLowerCase()}`}
+              >
+                <item.icon className="h-6 w-6" />
+                <span className="text-xs font-medium">{item.title}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Temple Submenu */}
       {showTempleMenu && (
         <div 
@@ -100,9 +155,29 @@ export function BottomNav() {
             );
           })}
           
+          {/* Book Button with Submenu */}
+          <button
+            onClick={() => {
+              setShowBookingMenu(!showBookingMenu);
+              setShowTempleMenu(false);
+            }}
+            className={`flex flex-col items-center justify-center flex-1 h-full gap-1 transition-colors ${
+              isBookingActive || showBookingMenu
+                ? "text-primary" 
+                : "text-muted-foreground"
+            }`}
+            data-testid="bottomnav-book"
+          >
+            <Ticket className={`h-5 w-5 ${isBookingActive ? "stroke-[2.5px]" : ""}`} />
+            <span className="text-[10px] font-medium">Book</span>
+          </button>
+
           {/* Temple Button with Submenu */}
           <button
-            onClick={() => setShowTempleMenu(!showTempleMenu)}
+            onClick={() => {
+              setShowTempleMenu(!showTempleMenu);
+              setShowBookingMenu(false);
+            }}
             className={`flex flex-col items-center justify-center flex-1 h-full gap-1 transition-colors ${
               isTempleActive || showTempleMenu
                 ? "text-primary" 
