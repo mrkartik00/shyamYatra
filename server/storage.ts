@@ -38,7 +38,7 @@ export interface IStorage {
   getBusBookingById(id: string): Promise<BusBooking | undefined>;
   getBusBookingsByUserId(userId: string): Promise<BusBooking[]>;
   createBusBooking(booking: ServerBusBookingInput): Promise<BusBooking>;
-  updateBusBookingPayment(id: string, utrNumber: string): Promise<BusBooking | undefined>;
+  updateBusBookingPayment(id: string, utrNumber: string, paymentScreenshot?: string): Promise<BusBooking | undefined>;
   updateBusBookingStatus(id: string, status: string, paymentStatus: string): Promise<BusBooking | undefined>;
   isUTRUsed(utrNumber: string): Promise<boolean>;
 
@@ -47,7 +47,7 @@ export interface IStorage {
   getHotelBookingById(id: string): Promise<HotelBooking | undefined>;
   getHotelBookingsByUserId(userId: string): Promise<HotelBooking[]>;
   createHotelBooking(booking: ServerHotelBookingInput): Promise<HotelBooking>;
-  updateHotelBookingPayment(id: string, utrNumber: string): Promise<HotelBooking | undefined>;
+  updateHotelBookingPayment(id: string, utrNumber: string, paymentScreenshot?: string): Promise<HotelBooking | undefined>;
   updateHotelBookingStatus(id: string, status: string, paymentStatus: string): Promise<HotelBooking | undefined>;
 
   // Temple Information
@@ -461,10 +461,10 @@ export class MemStorage implements IStorage {
     return booking;
   }
 
-  async updateBusBookingPayment(id: string, utrNumber: string): Promise<BusBooking | undefined> {
+  async updateBusBookingPayment(id: string, utrNumber: string, paymentScreenshot?: string): Promise<BusBooking | undefined> {
     const booking = this.busBookings.get(id);
     if (booking) {
-      const updated = { ...booking, utrNumber, paymentStatus: "paid" };
+      const updated = { ...booking, utrNumber, paymentStatus: "paid", paymentScreenshot: paymentScreenshot || booking.paymentScreenshot };
       this.busBookings.set(id, updated);
       return updated;
     }
@@ -520,10 +520,10 @@ export class MemStorage implements IStorage {
     return booking;
   }
 
-  async updateHotelBookingPayment(id: string, utrNumber: string): Promise<HotelBooking | undefined> {
+  async updateHotelBookingPayment(id: string, utrNumber: string, paymentScreenshot?: string): Promise<HotelBooking | undefined> {
     const booking = this.hotelBookings.get(id);
     if (booking) {
-      const updated = { ...booking, utrNumber, paymentStatus: "paid" };
+      const updated = { ...booking, utrNumber, paymentStatus: "paid", paymentScreenshot: paymentScreenshot || booking.paymentScreenshot };
       this.hotelBookings.set(id, updated);
       return updated;
     }
@@ -863,9 +863,13 @@ export class DatabaseStorage implements IStorage {
     return result[0];
   }
 
-  async updateBusBookingPayment(id: string, utrNumber: string): Promise<BusBooking | undefined> {
+  async updateBusBookingPayment(id: string, utrNumber: string, paymentScreenshot?: string): Promise<BusBooking | undefined> {
+    const updateData: any = { utrNumber, paymentStatus: "paid" };
+    if (paymentScreenshot) {
+      updateData.paymentScreenshot = paymentScreenshot;
+    }
     const result = await db.update(schema.busBookings)
-      .set({ utrNumber, paymentStatus: "paid" })
+      .set(updateData)
       .where(eq(schema.busBookings.id, id))
       .returning();
     return result[0];
@@ -904,9 +908,13 @@ export class DatabaseStorage implements IStorage {
     return result[0];
   }
 
-  async updateHotelBookingPayment(id: string, utrNumber: string): Promise<HotelBooking | undefined> {
+  async updateHotelBookingPayment(id: string, utrNumber: string, paymentScreenshot?: string): Promise<HotelBooking | undefined> {
+    const updateData: any = { utrNumber, paymentStatus: "paid" };
+    if (paymentScreenshot) {
+      updateData.paymentScreenshot = paymentScreenshot;
+    }
     const result = await db.update(schema.hotelBookings)
-      .set({ utrNumber, paymentStatus: "paid" })
+      .set(updateData)
       .where(eq(schema.hotelBookings.id, id))
       .returning();
     return result[0];
