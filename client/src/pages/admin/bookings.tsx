@@ -47,11 +47,27 @@ export default function AdminBookings() {
     }
   });
 
+  const updateCarStatusMutation = useMutation({
+    mutationFn: async ({ id, status, paymentStatus }: { id: string; status: string; paymentStatus: string }) => {
+      const res = await apiRequest("PATCH", `/api/car-bookings/${id}/status`, { status, paymentStatus });
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/all-bookings'] });
+      toast({ title: "Car Booking Updated", description: "Booking status updated successfully" });
+    },
+    onError: (error: any) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    }
+  });
+
   const busBookings = allBookings?.busBookings || [];
   const hotelBookings = allBookings?.hotelBookings || [];
+  const carBookings = allBookings?.carBookings || [];
 
   const pendingBusCount = busBookings.filter((b: any) => b.status === "pending" || b.paymentStatus === "paid").length;
   const pendingHotelCount = hotelBookings.filter((b: any) => b.status === "pending" || b.paymentStatus === "paid").length;
+  const pendingCarCount = carBookings.filter((b: any) => b.status === "pending" || b.paymentStatus === "paid").length;
 
   const getPaymentBadge = (paymentStatus: string) => {
     switch (paymentStatus) {
@@ -83,7 +99,7 @@ export default function AdminBookings() {
     <div className="p-8">
       <h1 className="text-3xl font-bold mb-2">Bookings Management</h1>
       <p className="text-muted-foreground mb-6">
-        Review payments and confirm bookings. Pending verifications: {pendingBusCount + pendingHotelCount}
+        Review payments and confirm bookings. Pending verifications: {pendingBusCount + pendingHotelCount + pendingCarCount}
       </p>
       
       <Tabs defaultValue="bus" className="w-full">
@@ -93,6 +109,9 @@ export default function AdminBookings() {
           </TabsTrigger>
           <TabsTrigger value="hotel" data-testid="tab-hotel-bookings">
             Hotel Bookings ({hotelBookings.length}) {pendingHotelCount > 0 && <Badge className="ml-2 bg-red-500">{pendingHotelCount}</Badge>}
+          </TabsTrigger>
+          <TabsTrigger value="car" data-testid="tab-car-bookings">
+            Car Bookings ({carBookings.length}) {pendingCarCount > 0 && <Badge className="ml-2 bg-red-500">{pendingCarCount}</Badge>}
           </TabsTrigger>
         </TabsList>
         
@@ -334,6 +353,131 @@ export default function AdminBookings() {
             ))}
             {hotelBookings.length === 0 && (
               <div className="text-center py-8 text-muted-foreground">No hotel bookings yet</div>
+            )}
+          </div>
+        </TabsContent>
+        
+        <TabsContent value="car" className="space-y-4 mt-4">
+          <div className="grid gap-4">
+            {carBookings.map((booking: any) => (
+              <Card key={booking.id} data-testid={`card-car-booking-${booking.id}`} className={booking.paymentStatus === "paid" && booking.status === "pending" ? "border-yellow-500 border-2" : ""}>
+                <CardHeader>
+                  <div className="flex justify-between items-start flex-wrap gap-2">
+                    <div>
+                      <CardTitle>{booking.passengerName}</CardTitle>
+                      <p className="text-sm text-muted-foreground">{booking.passengerEmail} | {booking.passengerPhone}</p>
+                    </div>
+                    <div className="flex gap-2 flex-wrap">
+                      {getStatusBadge(booking.status)}
+                      {getPaymentBadge(booking.paymentStatus)}
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-2 md:grid-cols-6 gap-4 text-sm mb-4">
+                    <div>
+                      <p className="text-muted-foreground">Booking Ref</p>
+                      <p className="font-medium font-mono">{booking.bookingReference}</p>
+                    </div>
+                    <div>
+                      <p className="text-muted-foreground">Pickup Date</p>
+                      <p className="font-medium">{booking.pickupDate}</p>
+                    </div>
+                    <div>
+                      <p className="text-muted-foreground">Route</p>
+                      <p className="font-medium text-xs">{booking.pickupLocation} → {booking.dropLocation}</p>
+                    </div>
+                    <div>
+                      <p className="text-muted-foreground">Trip Type</p>
+                      <p className="font-medium capitalize">{booking.tripType?.replace('_', ' ')}</p>
+                    </div>
+                    <div>
+                      <p className="text-muted-foreground">Amount</p>
+                      <p className="font-medium text-green-600">₹{booking.totalAmount}</p>
+                    </div>
+                    <div>
+                      <p className="text-muted-foreground">UTR Number</p>
+                      <p className="font-medium font-mono">{booking.utrNumber || <span className="text-muted-foreground italic">Not submitted</span>}</p>
+                    </div>
+                  </div>
+                  
+                  {booking.paymentScreenshot && (
+                    <div className="pt-4 border-t">
+                      <p className="text-muted-foreground text-sm mb-2">Payment Screenshot</p>
+                      <Dialog>
+                        <DialogTrigger asChild>
+                          <div className="inline-flex items-center gap-3 p-2 border rounded-lg cursor-pointer hover-elevate">
+                            <div className="w-16 h-16 rounded-lg overflow-hidden border bg-white">
+                              <img 
+                                src={booking.paymentScreenshot} 
+                                alt="Payment Screenshot" 
+                                className="w-full h-full object-cover"
+                                data-testid={`img-screenshot-car-${booking.id}`}
+                              />
+                            </div>
+                            <div className="flex items-center gap-1 text-sm text-primary">
+                              <ExternalLink className="w-4 h-4" />
+                              View Full Image
+                            </div>
+                          </div>
+                        </DialogTrigger>
+                        <DialogContent className="max-w-2xl">
+                          <DialogHeader>
+                            <DialogTitle>Payment Screenshot - {booking.bookingReference}</DialogTitle>
+                          </DialogHeader>
+                          <div className="flex items-center justify-center p-4">
+                            <img 
+                              src={booking.paymentScreenshot} 
+                              alt="Payment Screenshot" 
+                              className="max-w-full max-h-[70vh] object-contain rounded-lg"
+                            />
+                          </div>
+                        </DialogContent>
+                      </Dialog>
+                    </div>
+                  )}
+                  
+                  {booking.paymentStatus === "paid" && booking.status === "pending" && (
+                    <div className="flex gap-2 pt-4 border-t">
+                      <div className="flex items-center gap-2 text-yellow-600 mr-auto">
+                        <AlertCircle className="w-4 h-4" />
+                        <span className="text-sm font-medium">Payment submitted - verify UTR and confirm</span>
+                      </div>
+                      <Button 
+                        size="sm" 
+                        variant="outline" 
+                        className="text-red-600 border-red-600"
+                        onClick={() => updateCarStatusMutation.mutate({ id: booking.id, status: "rejected", paymentStatus: "failed" })}
+                        disabled={updateCarStatusMutation.isPending}
+                        data-testid={`button-reject-car-${booking.id}`}
+                      >
+                        <X className="w-4 h-4 mr-1" /> Reject
+                      </Button>
+                      <Button 
+                        size="sm" 
+                        className="bg-green-600"
+                        onClick={() => updateCarStatusMutation.mutate({ id: booking.id, status: "confirmed", paymentStatus: "verified" })}
+                        disabled={updateCarStatusMutation.isPending}
+                        data-testid={`button-confirm-car-${booking.id}`}
+                      >
+                        <Check className="w-4 h-4 mr-1" /> Confirm Booking
+                      </Button>
+                    </div>
+                  )}
+                  
+                  {booking.status === "pending" && booking.paymentStatus === "pending" && (
+                    <div className="flex gap-2 pt-4 border-t">
+                      <div className="flex items-center gap-2 text-muted-foreground mr-auto">
+                        <CreditCard className="w-4 h-4" />
+                        <span className="text-sm">Waiting for customer payment</span>
+                      </div>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            ))}
+            {carBookings.length === 0 && (
+              <div className="text-center py-8 text-muted-foreground">No car bookings yet</div>
             )}
           </div>
         </TabsContent>

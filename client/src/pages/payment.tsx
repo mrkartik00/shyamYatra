@@ -24,7 +24,7 @@ import {
 import { SEO } from "@/components/SEO";
 
 interface PaymentPageProps {
-  bookingType: "bus" | "hotel";
+  bookingType: "bus" | "hotel" | "car";
   bookingId: string;
   amount: number;
   bookingReference: string;
@@ -40,7 +40,7 @@ export default function PaymentPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const searchParams = new URLSearchParams(window.location.search);
-  const bookingType = searchParams.get("type") as "bus" | "hotel";
+  const bookingType = searchParams.get("type") as "bus" | "hotel" | "car";
   const bookingId = searchParams.get("id") || "";
   const amount = parseInt(searchParams.get("amount") || "0");
   const bookingReference = searchParams.get("ref") || "";
@@ -72,9 +72,14 @@ export default function PaymentPage() {
 
   const submitUTRMutation = useMutation({
     mutationFn: async (data: { utrNumber: string; paymentScreenshot?: string }) => {
-      const endpoint = bookingType === "bus" 
-        ? `/api/bus-bookings/${bookingId}/payment`
-        : `/api/hotel-bookings/${bookingId}/payment`;
+      let endpoint: string;
+      if (bookingType === "bus") {
+        endpoint = `/api/bus-bookings/${bookingId}/payment`;
+      } else if (bookingType === "hotel") {
+        endpoint = `/api/hotel-bookings/${bookingId}/payment`;
+      } else {
+        endpoint = `/api/car-bookings/${bookingId}/payment`;
+      }
       const res = await apiRequest("POST", endpoint, data);
       return res.json();
     },
@@ -119,7 +124,7 @@ export default function PaymentPage() {
           size: file.size,
           contentType: file.type,
           bookingId: bookingId,
-          bookingType: type,
+          bookingType: bookingType,
         }),
       });
 
@@ -232,7 +237,7 @@ export default function PaymentPage() {
           <CardHeader className="text-center pb-2">
             <CardTitle className="text-2xl">Complete Payment</CardTitle>
             <CardDescription>
-              {bookingType === "bus" ? "Bus Booking" : "Hotel Booking"} for {passengerName}
+              {bookingType === "bus" ? "Bus Booking" : bookingType === "hotel" ? "Hotel Booking" : "Car Booking"} for {passengerName}
             </CardDescription>
           </CardHeader>
           <CardContent>
