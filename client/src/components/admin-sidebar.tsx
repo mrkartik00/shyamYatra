@@ -11,7 +11,7 @@ import {
   SidebarHeader,
   SidebarFooter
 } from "@/components/ui/sidebar";
-import { LayoutDashboard, Bus, Hotel, Building2, ShoppingBag, Home, MessageSquare, Users, Image, Star, CreditCard } from "lucide-react";
+import { LayoutDashboard, Bus, Hotel, Car, Building2, ShoppingBag, Home, MessageSquare, Users, Image, Star, CreditCard } from "lucide-react";
 import basuriLogo from "@assets/generated_images/spiritual_basuri_flute_logo.png";
 
 const menuItems = [
@@ -29,6 +29,11 @@ const menuItems = [
     title: "Hotels",
     url: "/admin/hotels",
     icon: Hotel,
+  },
+  {
+    title: "Cars",
+    url: "/admin/cars",
+    icon: Car,
   },
   {
     title: "Temple Info",

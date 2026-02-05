@@ -30,6 +30,7 @@ import PaymentPage from "@/pages/payment";
 import AdminDashboard from "@/pages/admin/dashboard";
 import AdminBuses from "@/pages/admin/buses";
 import AdminHotels from "@/pages/admin/hotels";
+import AdminCars from "@/pages/admin/cars";
 import AdminTemple from "@/pages/admin/temple";
 import AdminBookings from "@/pages/admin/bookings";
 import AdminWhatsApp from "@/pages/admin/whatsapp";
@@ -203,6 +204,9 @@ function Router() {
       </Route>
       <Route path="/admin/hotels">
         {() => <AdminLayout><AdminHotels /></AdminLayout>}
+      </Route>
+      <Route path="/admin/cars">
+        {() => <AdminLayout><AdminCars /></AdminLayout>}
       </Route>
       <Route path="/admin/temple">
         {() => <AdminLayout><AdminTemple /></AdminLayout>}
