@@ -74,6 +74,7 @@ export const busBookings = pgTable("bus_bookings", {
   status: text("status").notNull().default("pending"), // pending, confirmed, rejected
   paymentStatus: text("payment_status").notNull().default("pending"), // pending, paid, verified, failed
   utrNumber: text("utr_number"), // UPI Transaction Reference
+  paymentScreenshot: text("payment_screenshot"), // Screenshot of payment confirmation
   bookingReference: text("booking_reference").notNull(),
 });
 
@@ -107,6 +108,7 @@ export const hotelBookings = pgTable("hotel_bookings", {
   status: text("status").notNull().default("pending"), // pending, confirmed, rejected
   paymentStatus: text("payment_status").notNull().default("pending"), // pending, paid, verified, failed
   utrNumber: text("utr_number"), // UPI Transaction Reference
+  paymentScreenshot: text("payment_screenshot"), // Screenshot of payment confirmation
   bookingReference: text("booking_reference").notNull(),
 });
 
