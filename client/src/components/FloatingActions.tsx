@@ -14,7 +14,11 @@ interface Message {
   content: string;
 }
 
-export default function FloatingActions() {
+interface FloatingActionsProps {
+  hidden?: boolean;
+}
+
+export default function FloatingActions({ hidden = false }: FloatingActionsProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
@@ -102,7 +106,7 @@ export default function FloatingActions() {
       {/* Floating Action Button Container */}
       <div 
         ref={menuRef}
-        className="fixed z-[9999] bottom-24 right-5 sm:bottom-5"
+        className={`fixed z-[9999] bottom-24 right-5 sm:bottom-5 transition-opacity duration-200 ${hidden ? 'opacity-0 pointer-events-none sm:opacity-100 sm:pointer-events-auto' : ''}`}
       >
         {/* Expanded Menu Options */}
         {isMenuOpen && (

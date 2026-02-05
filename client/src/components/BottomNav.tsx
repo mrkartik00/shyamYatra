@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { LayoutDashboard, Ticket, Sparkles, Clock, Calendar, X, Bus, Building2, Car } from "lucide-react";
+import { useBottomNav } from "@/contexts/BottomNavContext";
 
 const navItems = [
   {
@@ -45,9 +46,24 @@ export function BottomNav() {
   const [location] = useLocation();
   const [showTempleMenu, setShowTempleMenu] = useState(false);
   const [showBookingMenu, setShowBookingMenu] = useState(false);
+  const { setIsMenuOpen } = useBottomNav();
 
   const isTempleActive = location === "/darshan" || location === "/festivals" || location === "/aarti";
   const isBookingActive = location === "/buses" || location === "/hotels" || location === "/cars" || location.startsWith("/book-");
+
+  useEffect(() => {
+    setIsMenuOpen(showBookingMenu || showTempleMenu);
+  }, [showBookingMenu, showTempleMenu, setIsMenuOpen]);
+
+  const handleBookingMenuToggle = (open: boolean) => {
+    setShowBookingMenu(open);
+    setShowTempleMenu(false);
+  };
+
+  const handleTempleMenuToggle = (open: boolean) => {
+    setShowTempleMenu(open);
+    setShowBookingMenu(false);
+  };
 
   return (
     <>
@@ -55,7 +71,7 @@ export function BottomNav() {
       {showBookingMenu && (
         <div 
           className="fixed inset-0 z-40 bg-black/50 sm:hidden"
-          onClick={() => setShowBookingMenu(false)}
+          onClick={() => handleBookingMenuToggle(false)}
         />
       )}
       
@@ -64,7 +80,7 @@ export function BottomNav() {
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-semibold text-sm">Book Services</h3>
             <button 
-              onClick={() => setShowBookingMenu(false)}
+              onClick={() => handleBookingMenuToggle(false)}
               className="p-1 rounded-full hover-elevate"
             >
               <X className="h-4 w-4" />
@@ -75,7 +91,7 @@ export function BottomNav() {
               <Link
                 key={item.title}
                 href={item.url}
-                onClick={() => setShowBookingMenu(false)}
+                onClick={() => handleBookingMenuToggle(false)}
                 className={`flex flex-col items-center gap-2 p-4 rounded-xl border transition-colors ${
                   location === item.url
                     ? "bg-primary/10 border-primary text-primary"
@@ -95,7 +111,7 @@ export function BottomNav() {
       {showTempleMenu && (
         <div 
           className="fixed inset-0 z-40 bg-black/50 sm:hidden"
-          onClick={() => setShowTempleMenu(false)}
+          onClick={() => handleTempleMenuToggle(false)}
         />
       )}
       
@@ -104,7 +120,7 @@ export function BottomNav() {
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-semibold text-sm">Temple Info</h3>
             <button 
-              onClick={() => setShowTempleMenu(false)}
+              onClick={() => handleTempleMenuToggle(false)}
               className="p-1 rounded-full hover-elevate"
             >
               <X className="h-4 w-4" />
@@ -115,7 +131,7 @@ export function BottomNav() {
               <Link
                 key={item.title}
                 href={item.url}
-                onClick={() => setShowTempleMenu(false)}
+                onClick={() => handleTempleMenuToggle(false)}
                 className={`flex flex-col items-center gap-2 p-4 rounded-xl border transition-colors ${
                   location === item.url
                     ? "bg-primary/10 border-primary text-primary"
@@ -157,10 +173,7 @@ export function BottomNav() {
           
           {/* Book Button with Submenu */}
           <button
-            onClick={() => {
-              setShowBookingMenu(!showBookingMenu);
-              setShowTempleMenu(false);
-            }}
+            onClick={() => handleBookingMenuToggle(!showBookingMenu)}
             className={`flex flex-col items-center justify-center flex-1 h-full gap-1 transition-colors ${
               isBookingActive || showBookingMenu
                 ? "text-primary" 
@@ -174,10 +187,7 @@ export function BottomNav() {
 
           {/* Temple Button with Submenu */}
           <button
-            onClick={() => {
-              setShowTempleMenu(!showTempleMenu);
-              setShowBookingMenu(false);
-            }}
+            onClick={() => handleTempleMenuToggle(!showTempleMenu)}
             className={`flex flex-col items-center justify-center flex-1 h-full gap-1 transition-colors ${
               isTempleActive || showTempleMenu
                 ? "text-primary" 

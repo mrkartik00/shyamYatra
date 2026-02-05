@@ -12,6 +12,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import FloatingActions from "@/components/FloatingActions";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import { BottomNav } from "@/components/BottomNav";
+import { BottomNavProvider, useBottomNav } from "@/contexts/BottomNavContext";
 import Home from "@/pages/home";
 import Buses from "@/pages/buses";
 import Hotels from "@/pages/hotels";
@@ -235,17 +236,24 @@ function Router() {
   );
 }
 
+function FloatingActionsWrapper() {
+  const { isMenuOpen } = useBottomNav();
+  return <FloatingActions hidden={isMenuOpen} />;
+}
+
 function App() {
   return (
     <HelmetProvider>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
-          <TooltipProvider>
-            <Toaster />
-            <ScrollToTop />
-            <Router />
-            <FloatingActions />
-          </TooltipProvider>
+          <BottomNavProvider>
+            <TooltipProvider>
+              <Toaster />
+              <ScrollToTop />
+              <Router />
+              <FloatingActionsWrapper />
+            </TooltipProvider>
+          </BottomNavProvider>
         </AuthProvider>
       </QueryClientProvider>
     </HelmetProvider>
