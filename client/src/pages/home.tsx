@@ -495,7 +495,7 @@ export default function Home() {
                 data-testid="button-bhandara-whatsapp"
               >
                 <a 
-                  href="https://wa.me/919876543210?text=नमस्ते! मुझे खाटू श्याम मंदिर के पास भंडारे के लिए जमीन किराये पर चाहिए।" 
+                  href="https://wa.me/919649098116?text=नमस्ते! मुझे खाटू श्याम मंदिर के पास भंडारे के लिए जमीन किराये पर चाहिए।" 
                   target="_blank" 
                   rel="noopener noreferrer"
                 >
