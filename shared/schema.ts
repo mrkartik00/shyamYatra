@@ -257,7 +257,7 @@ export type UpdateAartiSchedule = z.infer<typeof updateAartiScheduleSchema>;
 export const partnerRegistrations = pgTable("partner_registrations", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull(), // Supabase auth user ID
-  businessType: text("business_type").notNull(), // 'hotel', 'bus', or 'car'
+  businessType: text("business_type").notNull(), // 'hotel', 'bus', or 'car_rental'
   businessName: text("business_name").notNull(),
   ownerName: text("owner_name").notNull(),
   ownerPhone: text("owner_phone").notNull(),
