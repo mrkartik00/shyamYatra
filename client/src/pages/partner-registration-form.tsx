@@ -47,8 +47,8 @@ const partnerFormSchema = z.object({
   businessName: z.string().min(2, "Business name kam se kam 2 characters hona chahiye"),
   ownerName: z.string().min(2, "Owner name kam se kam 2 characters hona chahiye"),
   ownerPhone: z.string().regex(/^[6-9]\d{9}$/, "Valid 10-digit mobile number enter karein"),
-  ownerEmail: z.string().email("Valid email address enter karein"),
-  gstNumber: z.string().regex(/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/, "Valid 15-character GST number enter karein (e.g., 27AAPFU0939F1ZV)"),
+  ownerEmail: z.string().email("Valid email address enter karein").optional().or(z.literal("")),
+  gstNumber: z.string().regex(/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/, "Valid 15-character GST number enter karein (e.g., 27AAPFU0939F1ZV)").optional().or(z.literal("")),
   businessAddress: z.string().min(10, "Complete address enter karein"),
   city: z.string().min(2, "City name enter karein"),
   state: z.string().min(2, "State name enter karein"),
@@ -339,7 +339,7 @@ export default function PartnerRegistrationForm() {
                     name="gstNumber"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>GST Number *</FormLabel>
+                        <FormLabel>GST Number (Optional)</FormLabel>
                         <FormControl>
                           <Input placeholder="e.g., 27AAPFU0939F1ZV" {...field} className="uppercase" data-testid="input-gst-number" />
                         </FormControl>
@@ -395,7 +395,7 @@ export default function PartnerRegistrationForm() {
                   name="ownerEmail"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Email Address *</FormLabel>
+                      <FormLabel>Email Address (Optional)</FormLabel>
                       <FormControl>
                         <Input type="email" placeholder="email@example.com" {...field} data-testid="input-owner-email" />
                       </FormControl>
