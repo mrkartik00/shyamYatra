@@ -15,8 +15,10 @@ import { BottomNav } from "@/components/BottomNav";
 import Home from "@/pages/home";
 import Buses from "@/pages/buses";
 import Hotels from "@/pages/hotels";
+import Cars from "@/pages/cars";
 import BookBus from "@/pages/book-bus";
 import BookHotel from "@/pages/book-hotel";
+import BookCar from "@/pages/book-car";
 import DarshanTimings from "@/pages/darshan";
 import AartiSchedule from "@/pages/aarti";
 import Festivals from "@/pages/festivals";
@@ -164,6 +166,12 @@ function Router() {
       </Route>
       <Route path="/book-hotel/:id">
         {() => <AppLayout><BookHotel /></AppLayout>}
+      </Route>
+      <Route path="/cars">
+        {() => <AppLayout><Cars /></AppLayout>}
+      </Route>
+      <Route path="/book-car/:id">
+        {() => <AppLayout><BookCar /></AppLayout>}
       </Route>
       <Route path="/darshan">
         {() => <AppLayout><DarshanTimings /></AppLayout>}
