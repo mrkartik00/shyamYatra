@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { 
   Bus, 
   Hotel, 
+  Car,
   Clock, 
   Star, 
   Calendar, 
@@ -37,6 +38,10 @@ export default function Home() {
 
   const { data: hotels = [] } = useQuery<any[]>({
     queryKey: ['/api/hotels']
+  });
+
+  const { data: cars = [] } = useQuery<any[]>({
+    queryKey: ['/api/cars']
   });
 
   const { data: dailyPhotos = [] } = useQuery<any[]>({
@@ -280,6 +285,21 @@ export default function Home() {
                           <p className="text-sm text-muted-foreground">Stay near the temple</p>
                         </div>
                         <ChevronRight className="h-5 w-5 text-muted-foreground group-hover:text-blue-500 transition-colors" />
+                      </CardContent>
+                    </Card>
+                  </Link>
+
+                  <Link href="/cars">
+                    <Card className="hover-elevate cursor-pointer group" data-testid="action-car-booking">
+                      <CardContent className="flex items-center gap-4 p-4">
+                        <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-gradient-to-br from-green-500 to-green-500/70">
+                          <Car className="h-7 w-7 text-white" />
+                        </div>
+                        <div className="flex-1">
+                          <h3 className="font-semibold">Car Rental</h3>
+                          <p className="text-sm text-muted-foreground">Comfortable temple travel</p>
+                        </div>
+                        <ChevronRight className="h-5 w-5 text-muted-foreground group-hover:text-green-500 transition-colors" />
                       </CardContent>
                     </Card>
                   </Link>
