@@ -187,7 +187,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Payment Routes - Bus Booking UTR submission
   app.post("/api/bus-bookings/:id/payment", requireAuth as any, async (req: AuthRequest, res) => {
     try {
-      const { utrNumber } = req.body;
+      const { utrNumber, paymentScreenshot } = req.body;
       
       if (!utrNumber || utrNumber.length < 10) {
         return res.status(400).json({ message: "Valid UTR number is required (min 10 digits)" });
@@ -207,7 +207,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "This UTR number has already been used for another booking" });
       }
 
-      const updated = await storage.updateBusBookingPayment(req.params.id, utrNumber);
+      const updated = await storage.updateBusBookingPayment(req.params.id, utrNumber, paymentScreenshot);
       res.json(updated);
     } catch (error: any) {
       res.status(500).json({ message: "Error submitting payment: " + error.message });
@@ -217,7 +217,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Payment Routes - Hotel Booking UTR submission
   app.post("/api/hotel-bookings/:id/payment", requireAuth as any, async (req: AuthRequest, res) => {
     try {
-      const { utrNumber } = req.body;
+      const { utrNumber, paymentScreenshot } = req.body;
       
       if (!utrNumber || utrNumber.length < 10) {
         return res.status(400).json({ message: "Valid UTR number is required (min 10 digits)" });
@@ -237,7 +237,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "This UTR number has already been used for another booking" });
       }
 
-      const updated = await storage.updateHotelBookingPayment(req.params.id, utrNumber);
+      const updated = await storage.updateHotelBookingPayment(req.params.id, utrNumber, paymentScreenshot);
       res.json(updated);
     } catch (error: any) {
       res.status(500).json({ message: "Error submitting payment: " + error.message });
