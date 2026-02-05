@@ -124,6 +124,67 @@ export type InsertHotelBooking = z.infer<typeof insertHotelBookingSchema>;
 export type ServerHotelBookingInput = InsertHotelBooking & { userId: string };
 export type HotelBooking = typeof hotelBookings.$inferSelect;
 
+// Cars (Car Rentals)
+export const cars = pgTable("cars", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  operatorName: text("operator_name").notNull(),
+  carModel: text("car_model").notNull(),
+  carType: text("car_type").notNull(), // sedan, suv, hatchback, tempo traveller
+  seatingCapacity: integer("seating_capacity").notNull(),
+  pricePerKm: integer("price_per_km").notNull(),
+  baseFare: integer("base_fare").notNull(), // base fare for minimum distance
+  acType: text("ac_type").notNull(), // AC, Non-AC
+  fuelType: text("fuel_type").notNull(), // Petrol, Diesel, CNG
+  driverIncluded: boolean("driver_included").notNull().default(true),
+  features: text("features").array().notNull(),
+  images: text("images").array().notNull().default(sql`'{}'::text[]`),
+  rating: integer("rating").notNull().default(4),
+  isAvailable: boolean("is_available").notNull().default(true),
+});
+
+export const insertCarSchema = createInsertSchema(cars).omit({ id: true });
+export type InsertCar = z.infer<typeof insertCarSchema>;
+export type Car = typeof cars.$inferSelect;
+
+export const updateCarSchema = insertCarSchema.partial();
+export type UpdateCar = z.infer<typeof updateCarSchema>;
+
+// Car Bookings
+export const carBookings = pgTable("car_bookings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(),
+  carId: varchar("car_id").notNull(),
+  passengerName: text("passenger_name").notNull(),
+  passengerEmail: text("passenger_email").notNull(),
+  passengerPhone: text("passenger_phone").notNull(),
+  pickupLocation: text("pickup_location").notNull(),
+  dropLocation: text("drop_location").notNull(),
+  pickupDate: text("pickup_date").notNull(),
+  pickupTime: text("pickup_time").notNull(),
+  tripType: text("trip_type").notNull(), // one-way, round-trip
+  returnDate: text("return_date"), // for round-trip
+  estimatedKm: integer("estimated_km").notNull(),
+  totalAmount: integer("total_amount").notNull(),
+  bookingDate: timestamp("booking_date").notNull().defaultNow(),
+  status: text("status").notNull().default("pending"), // pending, confirmed, rejected
+  paymentStatus: text("payment_status").notNull().default("pending"), // pending, paid, verified, failed
+  utrNumber: text("utr_number"), // UPI Transaction Reference
+  paymentScreenshot: text("payment_screenshot"), // Screenshot of payment confirmation
+  bookingReference: text("booking_reference").notNull(),
+});
+
+export const insertCarBookingSchema = createInsertSchema(carBookings).omit({ 
+  id: true, 
+  userId: true,
+  bookingDate: true,
+  bookingReference: true 
+});
+export type InsertCarBooking = z.infer<typeof insertCarBookingSchema>;
+
+// Server-side type with userId injected (not from client)
+export type ServerCarBookingInput = InsertCarBooking & { userId: string };
+export type CarBooking = typeof carBookings.$inferSelect;
+
 // Temple Information
 export const templeInfo = pgTable("temple_info", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -192,11 +253,11 @@ export type AartiSchedule = typeof aartiSchedule.$inferSelect;
 export const updateAartiScheduleSchema = insertAartiScheduleSchema.partial();
 export type UpdateAartiSchedule = z.infer<typeof updateAartiScheduleSchema>;
 
-// Partner Registration (Hotels & Buses) - Stored in Supabase
+// Partner Registration (Hotels, Buses & Cars) - Stored in Supabase
 export const partnerRegistrations = pgTable("partner_registrations", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull(), // Supabase auth user ID
-  businessType: text("business_type").notNull(), // 'hotel' or 'bus'
+  businessType: text("business_type").notNull(), // 'hotel', 'bus', or 'car'
   businessName: text("business_name").notNull(),
   ownerName: text("owner_name").notNull(),
   ownerPhone: text("owner_phone").notNull(),
