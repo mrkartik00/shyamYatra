@@ -110,13 +110,16 @@ export default function PaymentPage() {
 
     setUploading(true);
     try {
-      const urlResponse = await fetch('/api/uploads/request-url', {
+      const urlResponse = await fetch('/api/payment-screenshot/request-url', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({
           name: `payment-screenshot-${bookingId}-${Date.now()}.${file.name.split('.').pop()}`,
           size: file.size,
           contentType: file.type,
+          bookingId: bookingId,
+          bookingType: type,
         }),
       });
 

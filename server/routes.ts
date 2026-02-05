@@ -30,7 +30,7 @@ import { fetchFestivalsFromGemini } from "./lib/festivalService";
 import { supabasePartnerStorage } from "./lib/supabasePartnerStorage";
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
-import { registerObjectStorageRoutes } from "./replit_integrations/object_storage";
+import { registerObjectStorageRoutes, ObjectStorageService } from "./replit_integrations/object_storage";
 
 // Google OAuth configuration for Business Profile API
 const GOOGLE_OAUTH_SCOPES = [
@@ -184,6 +184,66 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Helper function to validate payment screenshot URL
+  const validateScreenshotUrl = (url: string | undefined): boolean => {
+    if (!url) return true; // Screenshot is optional
+    // Ensure screenshot URL is from our object storage (starts with /objects/)
+    if (!url.startsWith('/objects/')) {
+      return false;
+    }
+    return true;
+  };
+
+  // Protected endpoint for payment screenshot upload (requires authentication)
+  const objectStorageService = new ObjectStorageService();
+  
+  app.post("/api/payment-screenshot/request-url", requireAuth as any, async (req: AuthRequest, res) => {
+    try {
+      const { name, size, contentType, bookingId, bookingType } = req.body;
+
+      if (!name) {
+        return res.status(400).json({ error: "Missing required field: name" });
+      }
+
+      // Validate file type (images only)
+      if (!contentType || !contentType.startsWith('image/')) {
+        return res.status(400).json({ error: "Only image files are allowed" });
+      }
+
+      // Validate file size (max 5MB)
+      if (size && size > 5 * 1024 * 1024) {
+        return res.status(400).json({ error: "File size must be under 5MB" });
+      }
+
+      // Verify the user owns the booking they're uploading for
+      if (bookingId && bookingType) {
+        const booking = bookingType === 'bus' 
+          ? await storage.getBusBookingById(bookingId)
+          : await storage.getHotelBookingById(bookingId);
+        
+        if (!booking) {
+          return res.status(404).json({ error: "Booking not found" });
+        }
+        
+        if (booking.userId !== req.user!.id) {
+          return res.status(403).json({ error: "Not authorized to upload for this booking" });
+        }
+      }
+
+      const uploadURL = await objectStorageService.getObjectEntityUploadURL();
+      const objectPath = objectStorageService.normalizeObjectEntityPath(uploadURL);
+
+      res.json({
+        uploadURL,
+        objectPath,
+        metadata: { name, size, contentType },
+      });
+    } catch (error) {
+      console.error("Error generating upload URL:", error);
+      res.status(500).json({ error: "Failed to generate upload URL" });
+    }
+  });
+
   // Payment Routes - Bus Booking UTR submission
   app.post("/api/bus-bookings/:id/payment", requireAuth as any, async (req: AuthRequest, res) => {
     try {
@@ -191,6 +251,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       if (!utrNumber || utrNumber.length < 10) {
         return res.status(400).json({ message: "Valid UTR number is required (min 10 digits)" });
+      }
+
+      // Validate screenshot URL if provided
+      if (!validateScreenshotUrl(paymentScreenshot)) {
+        return res.status(400).json({ message: "Invalid payment screenshot URL" });
       }
 
       const booking = await storage.getBusBookingById(req.params.id);
@@ -221,6 +286,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       if (!utrNumber || utrNumber.length < 10) {
         return res.status(400).json({ message: "Valid UTR number is required (min 10 digits)" });
+      }
+
+      // Validate screenshot URL if provided
+      if (!validateScreenshotUrl(paymentScreenshot)) {
+        return res.status(400).json({ message: "Invalid payment screenshot URL" });
       }
 
       const booking = await storage.getHotelBookingById(req.params.id);
