@@ -12,12 +12,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
-import { MapPin, Building2, Bus, Loader2, Video, CheckCircle, LogIn, FileText } from "lucide-react";
+import { MapPin, Building2, Bus, Car, Loader2, Video, CheckCircle, LogIn, FileText } from "lucide-react";
 import { Link } from "wouter";
 import { SiGoogle } from "react-icons/si";
 
 const partnerFormSchema = z.object({
-  businessType: z.enum(["hotel", "bus"], { required_error: "Business type select karein" }),
+  businessType: z.enum(["hotel", "bus", "car_rental"], { required_error: "Business type select karein" }),
   businessName: z.string().min(2, "Business name kam se kam 2 characters hona chahiye"),
   ownerName: z.string().min(2, "Owner name kam se kam 2 characters hona chahiye"),
   ownerPhone: z.string().regex(/^[6-9]\d{9}$/, "Valid 10-digit mobile number enter karein"),
@@ -356,7 +356,7 @@ export function PartnerRegistrationForm() {
           Partner Registration
         </CardTitle>
         <CardDescription>
-          Apna hotel ya bus service Khatu Shyam Ji Mandir portal par list karein
+          Apna hotel, bus service ya car rental Khatu Shyam Ji Mandir portal par list karein
           <span className="block text-sm mt-1">
             Logged in as: <span className="font-medium">{user.email || user.phone}</span>
           </span>
@@ -375,7 +375,7 @@ export function PartnerRegistrationForm() {
                     <RadioGroup
                       onValueChange={field.onChange}
                       defaultValue={field.value}
-                      className="flex gap-6"
+                      className="flex flex-wrap gap-4"
                     >
                       <div className="flex items-center space-x-2">
                         <RadioGroupItem value="hotel" id="hotel" data-testid="radio-hotel" />
@@ -389,6 +389,13 @@ export function PartnerRegistrationForm() {
                         <label htmlFor="bus" className="flex items-center gap-2 cursor-pointer">
                           <Bus className="w-4 h-4" />
                           Bus Service
+                        </label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="car_rental" id="car_rental" data-testid="radio-car-rental" />
+                        <label htmlFor="car_rental" className="flex items-center gap-2 cursor-pointer">
+                          <Car className="w-4 h-4" />
+                          Car Rental
                         </label>
                       </div>
                     </RadioGroup>

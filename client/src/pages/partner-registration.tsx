@@ -1,6 +1,6 @@
 import { SEO } from "@/components/SEO";
 import { PartnerRegistrationForm } from "@/components/PartnerRegistrationForm";
-import { Handshake, Building2, Bus, CheckCircle, Phone } from "lucide-react";
+import { Handshake, Building2, Bus, Car, CheckCircle, Phone } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { SiWhatsapp } from "react-icons/si";
 
@@ -8,8 +8,8 @@ export default function PartnerRegistration() {
   return (
     <div className="min-h-screen bg-background">
       <SEO 
-        title="Partner With Us - List Your Hotel or Bus Service | Khatu Shyam Ji Mandir"
-        description="Register your hotel or bus service on Khatu Shyam Ji Mandir platform. Reach thousands of devotees visiting the temple. GST verified partners only."
+        title="Partner With Us - List Your Hotel, Bus or Car Rental Service | Khatu Shyam Ji Mandir"
+        description="Register your hotel, bus service or car rental on Khatu Shyam Ji Mandir platform. Reach thousands of devotees visiting the temple. GST verified partners only."
         canonical="https://shrikhatushyamyatra.com/partner-registration"
       />
 
@@ -23,7 +23,7 @@ export default function PartnerRegistration() {
             Partner With Us
           </h1>
           <p className="text-lg sm:text-xl text-muted-foreground mb-2">
-            Apna Hotel ya Bus Service hamare platform par list karein
+            Apna Hotel, Bus Service ya Car Rental hamare platform par list karein
           </p>
           <p className="text-base text-muted-foreground max-w-2xl mx-auto">
             Join our trusted network of service providers and reach thousands of devotees visiting Khatu Shyam Ji Temple
@@ -38,7 +38,7 @@ export default function PartnerRegistration() {
           <h2 className="text-2xl font-bold text-center text-card-foreground mb-8" data-testid="text-benefits-title">
             Why Partner With Khatu Shyam Ji Mandir?
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <Card className="hover-elevate" data-testid="card-benefit-1">
               <CardContent className="pt-6 text-center">
                 <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -71,6 +71,18 @@ export default function PartnerRegistration() {
                 <h3 className="font-semibold text-lg mb-2">Easy Management</h3>
                 <p className="text-sm text-muted-foreground">
                   Simple dashboard to manage your listings and bookings
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card className="hover-elevate" data-testid="card-benefit-4">
+              <CardContent className="pt-6 text-center">
+                <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Car className="w-6 h-6 text-blue-600" />
+                </div>
+                <h3 className="font-semibold text-lg mb-2">Car Rentals Welcome</h3>
+                <p className="text-sm text-muted-foreground">
+                  Register your car rental business and serve temple visitors
                 </p>
               </CardContent>
             </Card>
