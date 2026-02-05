@@ -71,7 +71,9 @@ export const busBookings = pgTable("bus_bookings", {
   totalAmount: integer("total_amount").notNull(),
   travelDate: text("travel_date").notNull(),
   bookingDate: timestamp("booking_date").notNull().defaultNow(),
-  status: text("status").notNull().default("confirmed"),
+  status: text("status").notNull().default("pending"), // pending, confirmed, rejected
+  paymentStatus: text("payment_status").notNull().default("pending"), // pending, paid, verified, failed
+  utrNumber: text("utr_number"), // UPI Transaction Reference
   bookingReference: text("booking_reference").notNull(),
 });
 
@@ -102,7 +104,9 @@ export const hotelBookings = pgTable("hotel_bookings", {
   numberOfNights: integer("number_of_nights").notNull(),
   totalAmount: integer("total_amount").notNull(),
   bookingDate: timestamp("booking_date").notNull().defaultNow(),
-  status: text("status").notNull().default("confirmed"),
+  status: text("status").notNull().default("pending"), // pending, confirmed, rejected
+  paymentStatus: text("payment_status").notNull().default("pending"), // pending, paid, verified, failed
+  utrNumber: text("utr_number"), // UPI Transaction Reference
   bookingReference: text("booking_reference").notNull(),
 });
 
