@@ -840,7 +840,7 @@ export class MemStorage implements IStorage {
   async getActiveDailyPhotos(): Promise<DailyPhoto[]> {
     return Array.from(this.dailyPhotos.values())
       .filter(photo => photo.isActive)
-      .sort((a, b) => a.order - b.order);
+      .sort((a, b) => new Date(b.uploadedAt).getTime() - new Date(a.uploadedAt).getTime());
   }
 
   async createDailyPhoto(insertPhoto: InsertDailyPhoto): Promise<DailyPhoto> {
@@ -1246,7 +1246,7 @@ export class DatabaseStorage implements IStorage {
   async getActiveDailyPhotos(): Promise<DailyPhoto[]> {
     return await db.select().from(schema.dailyPhotos)
       .where(eq(schema.dailyPhotos.isActive, true))
-      .orderBy(asc(schema.dailyPhotos.order));
+      .orderBy(desc(schema.dailyPhotos.uploadedAt));
   }
 
   async createDailyPhoto(photo: InsertDailyPhoto): Promise<DailyPhoto> {
