@@ -153,7 +153,7 @@ export default function AdminBookings() {
                       </Button>
                       <Button 
                         size="sm" 
-                        className="bg-green-600 hover:bg-green-700"
+                        className="bg-green-600"
                         onClick={() => updateBusStatusMutation.mutate({ id: booking.id, status: "confirmed", paymentStatus: "verified" })}
                         disabled={updateBusStatusMutation.isPending}
                         data-testid={`button-confirm-bus-${booking.id}`}
@@ -238,7 +238,7 @@ export default function AdminBookings() {
                       </Button>
                       <Button 
                         size="sm" 
-                        className="bg-green-600 hover:bg-green-700"
+                        className="bg-green-600"
                         onClick={() => updateHotelStatusMutation.mutate({ id: booking.id, status: "confirmed", paymentStatus: "verified" })}
                         disabled={updateHotelStatusMutation.isPending}
                         data-testid={`button-confirm-hotel-${booking.id}`}

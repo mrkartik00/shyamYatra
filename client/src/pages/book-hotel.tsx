@@ -95,7 +95,8 @@ export default function BookHotel() {
       checkOutDate: bookingDetails.checkOut,
       numberOfNights,
       totalAmount: Math.floor(roomTotal * 1.12),
-      status: "confirmed"
+      status: "pending",
+      paymentStatus: "pending"
     };
 
     createBookingMutation.mutate(bookingData);

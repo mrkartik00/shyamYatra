@@ -96,7 +96,8 @@ export default function BookBus() {
       numberOfSeats: selectedSeats.length,
       totalAmount: Math.floor(selectedSeats.length * bus.fare * 1.05),
       travelDate: new Date().toISOString().split('T')[0],
-      status: "confirmed"
+      status: "pending",
+      paymentStatus: "pending"
     };
 
     createBookingMutation.mutate(bookingData);
