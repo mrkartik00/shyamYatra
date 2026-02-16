@@ -48,6 +48,10 @@ export default function Home() {
     queryKey: ['/api/daily-photos']
   });
 
+  const { data: templeInfo = [] } = useQuery<any[]>({
+    queryKey: ['/api/temple-info']
+  });
+
   const upcomingFestival = festivals.find((f) => f.isUpcoming);
 
   useEffect(() => {
@@ -452,11 +456,22 @@ export default function Home() {
               <div className="flex-1">
                 <Badge variant="secondary" className="mb-3">About the Temple</Badge>
                 <h2 className="text-xl font-bold mb-2">Khatu Shyam Ji Mandir</h2>
-                <p className="text-muted-foreground mb-4">
-                  One of the most sacred pilgrimage sites dedicated to Barbarika, the grandson of Bhima. 
-                  Located in Khatu village of Sikar district in Rajasthan, the temple attracts millions 
-                  of devotees every year.
-                </p>
+                {templeInfo.length > 0 ? (
+                  <div className="space-y-3 mb-4">
+                    {[...templeInfo].sort((a: any, b: any) => a.order - b.order).map((info: any) => (
+                      <div key={info.id}>
+                        <h3 className="font-semibold text-sm">{info.title}</h3>
+                        <p className="text-muted-foreground text-sm whitespace-pre-wrap">{info.content}</p>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-muted-foreground mb-4">
+                    One of the most sacred pilgrimage sites dedicated to Barbarika, the grandson of Bhima. 
+                    Located in Khatu village of Sikar district in Rajasthan, the temple attracts millions 
+                    of devotees every year.
+                  </p>
+                )}
                 <div className="flex flex-wrap gap-4 text-sm">
                   <span className="flex items-center gap-1 text-muted-foreground">
                     <MapPin className="h-4 w-4" />

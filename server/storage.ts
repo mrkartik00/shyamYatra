@@ -1123,7 +1123,7 @@ export class DatabaseStorage implements IStorage {
 
   // Temple Information
   async getAllTempleInfo(): Promise<TempleInfo[]> {
-    return await db.select().from(schema.templeInfo);
+    return await db.select().from(schema.templeInfo).orderBy(schema.templeInfo.order);
   }
 
   async getTempleInfoByCategory(category: string): Promise<TempleInfo[]> {

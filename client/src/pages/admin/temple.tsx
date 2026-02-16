@@ -29,9 +29,15 @@ export default function AdminTemple() {
   const [editingAarti, setEditingAarti] = useState<any>(null);
   const [aartiForm, setAartiForm] = useState({ name: "", winterTime: "", summerTime: "", description: "", order: "1" });
 
+  // Temple Info state
+  const [infoDialog, setInfoDialog] = useState(false);
+  const [editingInfo, setEditingInfo] = useState<any>(null);
+  const [infoForm, setInfoForm] = useState({ title: "", content: "", category: "general", order: "1" });
+
   const { data: festivals = [] } = useQuery({ queryKey: ['/api/festivals'], queryFn: async () => (await fetch('/api/festivals')).json() });
   const { data: darshanTimings = [] } = useQuery({ queryKey: ['/api/darshan-timings'], queryFn: async () => (await fetch('/api/darshan-timings')).json() });
   const { data: aartiSchedule = [] } = useQuery({ queryKey: ['/api/aarti-schedule'], queryFn: async () => (await fetch('/api/aarti-schedule')).json() });
+  const { data: templeInfoList = [] } = useQuery({ queryKey: ['/api/temple-info'], queryFn: async () => (await fetch('/api/temple-info')).json() });
 
   // Festival mutations
   const createFestival = useMutation({
@@ -73,6 +79,20 @@ export default function AdminTemple() {
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['/api/darshan-timings'] }); toast({ title: "Success", description: "Darshan timing deleted" }); }
   });
 
+  // Temple Info mutations
+  const createInfo = useMutation({
+    mutationFn: async (data: any) => apiRequest("POST", "/api/admin/temple-info", data),
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['/api/temple-info'] }); toast({ title: "Success", description: "Temple info added" }); setInfoDialog(false); setInfoForm({ title: "", content: "", category: "general", order: "1" }); setEditingInfo(null); }
+  });
+  const updateInfo = useMutation({
+    mutationFn: async ({ id, data }: any) => apiRequest("PUT", `/api/admin/temple-info/${id}`, data),
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['/api/temple-info'] }); toast({ title: "Success", description: "Temple info updated" }); setInfoDialog(false); setInfoForm({ title: "", content: "", category: "general", order: "1" }); setEditingInfo(null); }
+  });
+  const deleteInfo = useMutation({
+    mutationFn: async (id: string) => apiRequest("DELETE", `/api/admin/temple-info/${id}`),
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['/api/temple-info'] }); toast({ title: "Success", description: "Temple info deleted" }); }
+  });
+
   // Aarti mutations
   const createAarti = useMutation({
     mutationFn: async (data: any) => apiRequest("POST", "/api/admin/aarti-schedule", data),
@@ -91,13 +111,66 @@ export default function AdminTemple() {
     <div className="p-8">
       <h1 className="text-3xl font-bold mb-6">Temple Information Management</h1>
       
-      <Tabs defaultValue="festivals" className="w-full">
+      <Tabs defaultValue="temple-info" className="w-full">
         <TabsList>
+          <TabsTrigger value="temple-info" data-testid="tab-temple-info">Temple Info</TabsTrigger>
           <TabsTrigger value="festivals">Festivals</TabsTrigger>
           <TabsTrigger value="darshan">Darshan Timings</TabsTrigger>
           <TabsTrigger value="aarti">Aarti Schedule</TabsTrigger>
         </TabsList>
         
+        {/* TEMPLE INFO TAB */}
+        <TabsContent value="temple-info" className="space-y-4 mt-4">
+          <div className="flex justify-end">
+            <Dialog open={infoDialog} onOpenChange={setInfoDialog}>
+              <DialogTrigger asChild>
+                <Button data-testid="button-add-temple-info"><Plus className="mr-2 h-4 w-4" /> Add Info</Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader><DialogTitle>{editingInfo ? "Edit" : "Add"} Temple Info</DialogTitle></DialogHeader>
+                <form onSubmit={(e) => { e.preventDefault(); const data = {...infoForm, order: parseInt(infoForm.order)}; editingInfo ? updateInfo.mutate({id: editingInfo.id, data}) : createInfo.mutate(data); }} className="space-y-4">
+                  <div><Label>Title</Label><Input data-testid="input-info-title" value={infoForm.title} onChange={(e) => setInfoForm({...infoForm, title: e.target.value})} required /></div>
+                  <div><Label>Category</Label>
+                    <select data-testid="select-info-category" className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" value={infoForm.category} onChange={(e) => setInfoForm({...infoForm, category: e.target.value})}>
+                      <option value="general">General</option>
+                      <option value="history">History</option>
+                      <option value="location">Location</option>
+                      <option value="rules">Rules & Guidelines</option>
+                      <option value="facilities">Facilities</option>
+                    </select>
+                  </div>
+                  <div><Label>Content</Label><Textarea data-testid="input-info-content" rows={5} value={infoForm.content} onChange={(e) => setInfoForm({...infoForm, content: e.target.value})} required /></div>
+                  <div><Label>Display Order</Label><Input type="number" data-testid="input-info-order" value={infoForm.order} onChange={(e) => setInfoForm({...infoForm, order: e.target.value})} required /></div>
+                  <div className="flex justify-end gap-2">
+                    <Button type="button" variant="outline" data-testid="button-cancel-temple-info" onClick={() => setInfoDialog(false)}>Cancel</Button>
+                    <Button type="submit" data-testid="button-submit-temple-info">Save</Button>
+                  </div>
+                </form>
+              </DialogContent>
+            </Dialog>
+          </div>
+          {templeInfoList.length === 0 && (
+            <Card><CardContent className="p-6 text-center text-muted-foreground">No temple info added yet. Click "Add Info" to add temple details that will show on the homepage.</CardContent></Card>
+          )}
+          {templeInfoList.map((info: any) => (
+            <Card key={info.id} data-testid={`card-info-${info.id}`}>
+              <CardHeader>
+                <div className="flex justify-between items-start gap-4">
+                  <div>
+                    <CardTitle>{info.title}</CardTitle>
+                    <p className="text-sm text-muted-foreground mt-1 capitalize">{info.category}</p>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button size="icon" variant="ghost" data-testid={`button-edit-info-${info.id}`} onClick={() => { setEditingInfo(info); setInfoForm({title: info.title, content: info.content, category: info.category, order: info.order.toString()}); setInfoDialog(true); }}><Pencil className="h-4 w-4" /></Button>
+                    <Button size="icon" variant="ghost" data-testid={`button-delete-info-${info.id}`} onClick={() => confirm("Delete?") && deleteInfo.mutate(info.id)}><Trash2 className="h-4 w-4" /></Button>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent><p className="text-sm whitespace-pre-wrap">{info.content}</p></CardContent>
+            </Card>
+          ))}
+        </TabsContent>
+
         {/* FESTIVALS TAB */}
         <TabsContent value="festivals" className="space-y-4 mt-4">
           <div className="flex justify-between items-center gap-4 flex-wrap">
