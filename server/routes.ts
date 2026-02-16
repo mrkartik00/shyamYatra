@@ -1,5 +1,6 @@
 import type { Express, RequestHandler } from "express";
 import { createServer, type Server } from "http";
+import rateLimit from "express-rate-limit";
 import { storage } from "./storage";
 import { requireAuth, requireAdmin, type AuthRequest } from "./middleware/auth";
 import { 
@@ -41,6 +42,27 @@ const GOOGLE_OAUTH_SCOPES = [
 ];
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  const apiLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 100,
+    message: { error: "Too many requests, please try again later" },
+    standardHeaders: true,
+    legacyHeaders: false,
+  });
+
+  const bookingLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 20,
+    message: { error: "Too many booking requests, please try again later" },
+    standardHeaders: true,
+    legacyHeaders: false,
+  });
+
+  app.use("/api/", apiLimiter as any);
+  app.use("/api/bus-bookings", bookingLimiter as any);
+  app.use("/api/hotel-bookings", bookingLimiter as any);
+  app.use("/api/car-bookings", bookingLimiter as any);
+
   // Register Object Storage routes for file uploads
   registerObjectStorageRoutes(app);
 
@@ -189,9 +211,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Helper function to validate payment screenshot URL
   const validateScreenshotUrl = (url: string | undefined): boolean => {
-    if (!url) return true; // Screenshot is optional
-    // Ensure screenshot URL is from our object storage (starts with /objects/)
+    if (!url) return true;
     if (!url.startsWith('/objects/')) {
+      return false;
+    }
+    const decoded = decodeURIComponent(url);
+    if (decoded.includes('..') || decoded.includes('//') || decoded.includes('\0')) {
       return false;
     }
     return true;
@@ -318,7 +343,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin - Confirm/Reject Bus Booking
-  app.patch("/api/bus-bookings/:id/status", requireAdmin as any, async (req: AuthRequest, res) => {
+  app.patch("/api/bus-bookings/:id/status", requireAuth as any, requireAdmin as any, async (req: AuthRequest, res) => {
     try {
       const { status, paymentStatus } = req.body;
       const updated = await storage.updateBusBookingStatus(req.params.id, status, paymentStatus);
@@ -332,7 +357,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin - Confirm/Reject Hotel Booking
-  app.patch("/api/hotel-bookings/:id/status", requireAdmin as any, async (req: AuthRequest, res) => {
+  app.patch("/api/hotel-bookings/:id/status", requireAuth as any, requireAdmin as any, async (req: AuthRequest, res) => {
     try {
       const { status, paymentStatus } = req.body;
       const updated = await storage.updateHotelBookingStatus(req.params.id, status, paymentStatus);
@@ -440,7 +465,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin - Confirm/Reject Car Booking
-  app.patch("/api/car-bookings/:id/status", requireAdmin as any, async (req: AuthRequest, res) => {
+  app.patch("/api/car-bookings/:id/status", requireAuth as any, requireAdmin as any, async (req: AuthRequest, res) => {
     try {
       const { status, paymentStatus } = req.body;
       const updated = await storage.updateCarBookingStatus(req.params.id, status, paymentStatus);
@@ -454,7 +479,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin - Get all bookings (pending for verification)
-  app.get("/api/admin/pending-bookings", requireAdmin as any, async (req: AuthRequest, res) => {
+  app.get("/api/admin/pending-bookings", requireAuth as any, requireAdmin as any, async (req: AuthRequest, res) => {
     try {
       const busBookings = await storage.getAllBusBookings();
       const hotelBookings = await storage.getAllHotelBookings();
@@ -482,7 +507,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin - Update Payment Settings
-  app.post("/api/admin/settings/payment", requireAdmin as any, async (req: AuthRequest, res) => {
+  app.post("/api/admin/settings/payment", requireAuth as any, requireAdmin as any, async (req: AuthRequest, res) => {
     try {
       const { upiId, upiQrCode } = req.body;
       
