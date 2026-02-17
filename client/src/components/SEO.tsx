@@ -1,4 +1,5 @@
 import { Helmet } from "react-helmet-async";
+import { useQuery } from "@tanstack/react-query";
 
 interface SEOProps {
   title: string;
@@ -17,10 +18,16 @@ export function SEO({
   ogImage = "https://shrikhatushyamyatra.com/og-image.jpg",
   canonical
 }: SEOProps) {
+  const { data: seoMeta } = useQuery<{ title: string; description: string; keywords: string }>({
+    queryKey: ["/api/seo/meta"],
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const aiKeywords = seoMeta?.keywords || "";
   const fullTitle = `${title} | Shri Khatu Shyam Yatra - श्री खातू श्याम यात्रा`;
   const pathname = typeof window !== 'undefined' ? window.location.pathname : '/';
   const url = canonical || `https://shrikhatushyamyatra.com${pathname}`;
-  const allKeywords = keywords ? `${keywords}, ${DEFAULT_KEYWORDS}` : DEFAULT_KEYWORDS;
+  const allKeywords = [keywords, aiKeywords, DEFAULT_KEYWORDS].filter(Boolean).join(", ");
 
   const organizationSchema = {
     "@context": "https://schema.org",

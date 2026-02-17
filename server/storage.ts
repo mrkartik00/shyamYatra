@@ -10,7 +10,9 @@ import {
   type DarshanTiming, type InsertDarshanTiming, type UpdateDarshanTiming,
   type AartiSchedule, type InsertAartiSchedule, type UpdateAartiSchedule,
   type PartnerRegistration, type InsertPartnerRegistration, type UpdatePartnerRegistration,
-  type DailyPhoto, type InsertDailyPhoto, type UpdateDailyPhoto
+  type DailyPhoto, type InsertDailyPhoto, type UpdateDailyPhoto,
+  type SeoKeyword, type InsertSeoKeyword,
+  type SeoAgentLog, type InsertSeoAgentLog
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 
@@ -109,6 +111,18 @@ export interface IStorage {
   updateDailyPhoto(id: string, photo: UpdateDailyPhoto): Promise<DailyPhoto | undefined>;
   deleteDailyPhoto(id: string): Promise<boolean>;
 
+  // SEO Keywords
+  getAllSeoKeywords(): Promise<SeoKeyword[]>;
+  getActiveSeoKeywords(): Promise<SeoKeyword[]>;
+  getSeoKeywordsByCategory(category: string): Promise<SeoKeyword[]>;
+  createSeoKeyword(keyword: InsertSeoKeyword): Promise<SeoKeyword>;
+  deleteSeoKeyword(id: string): Promise<boolean>;
+  clearSeoKeywords(): Promise<void>;
+
+  // SEO Agent Log
+  getSeoAgentLogs(): Promise<SeoAgentLog[]>;
+  createSeoAgentLog(log: InsertSeoAgentLog): Promise<SeoAgentLog>;
+
   // Site Settings
   getSetting(key: string): Promise<string | null>;
   setSetting(key: string, value: string): Promise<void>;
@@ -127,6 +141,8 @@ export class MemStorage implements IStorage {
   private aartiSchedule: Map<string, AartiSchedule>;
   private partnerRegistrations: Map<string, PartnerRegistration>;
   private dailyPhotos: Map<string, DailyPhoto>;
+  private seoKeywords: Map<string, SeoKeyword>;
+  private seoAgentLogs: Map<string, SeoAgentLog>;
   private siteSettings: Map<string, string>;
 
   constructor() {
@@ -142,6 +158,8 @@ export class MemStorage implements IStorage {
     this.aartiSchedule = new Map();
     this.partnerRegistrations = new Map();
     this.dailyPhotos = new Map();
+    this.seoKeywords = new Map();
+    this.seoAgentLogs = new Map();
     this.siteSettings = new Map();
     
     this.seedData();
@@ -871,6 +889,40 @@ export class MemStorage implements IStorage {
     return this.dailyPhotos.delete(id);
   }
 
+  // SEO Keywords
+  async getAllSeoKeywords(): Promise<SeoKeyword[]> {
+    return Array.from(this.seoKeywords.values());
+  }
+  async getActiveSeoKeywords(): Promise<SeoKeyword[]> {
+    return Array.from(this.seoKeywords.values()).filter(k => k.isActive);
+  }
+  async getSeoKeywordsByCategory(category: string): Promise<SeoKeyword[]> {
+    return Array.from(this.seoKeywords.values()).filter(k => k.category === category);
+  }
+  async createSeoKeyword(keyword: InsertSeoKeyword): Promise<SeoKeyword> {
+    const id = randomUUID();
+    const newKeyword: SeoKeyword = { ...keyword, id, lastUpdated: new Date(), keyword: keyword.keyword, searchVolume: keyword.searchVolume || "medium", category: keyword.category || "general", priority: keyword.priority || 5, isActive: keyword.isActive ?? true, source: keyword.source || "gemini", keywordHindi: keyword.keywordHindi || null };
+    this.seoKeywords.set(id, newKeyword);
+    return newKeyword;
+  }
+  async deleteSeoKeyword(id: string): Promise<boolean> {
+    return this.seoKeywords.delete(id);
+  }
+  async clearSeoKeywords(): Promise<void> {
+    this.seoKeywords.clear();
+  }
+
+  // SEO Agent Log
+  async getSeoAgentLogs(): Promise<SeoAgentLog[]> {
+    return Array.from(this.seoAgentLogs.values());
+  }
+  async createSeoAgentLog(log: InsertSeoAgentLog): Promise<SeoAgentLog> {
+    const id = randomUUID();
+    const newLog: SeoAgentLog = { ...log, id, createdAt: new Date(), keywordsFound: log.keywordsFound || 0, metaUpdated: log.metaUpdated ?? false, details: log.details || null };
+    this.seoAgentLogs.set(id, newLog);
+    return newLog;
+  }
+
   // Site Settings
   async getSetting(key: string): Promise<string | null> {
     return this.siteSettings.get(key) || null;
@@ -1262,6 +1314,47 @@ export class DatabaseStorage implements IStorage {
   async deleteDailyPhoto(id: string): Promise<boolean> {
     const result = await db.delete(schema.dailyPhotos).where(eq(schema.dailyPhotos.id, id)).returning();
     return result.length > 0;
+  }
+
+  // SEO Keywords
+  async getAllSeoKeywords(): Promise<SeoKeyword[]> {
+    return await db.select().from(schema.seoKeywords).orderBy(desc(schema.seoKeywords.priority));
+  }
+
+  async getActiveSeoKeywords(): Promise<SeoKeyword[]> {
+    return await db.select().from(schema.seoKeywords)
+      .where(eq(schema.seoKeywords.isActive, true))
+      .orderBy(desc(schema.seoKeywords.priority));
+  }
+
+  async getSeoKeywordsByCategory(category: string): Promise<SeoKeyword[]> {
+    return await db.select().from(schema.seoKeywords)
+      .where(eq(schema.seoKeywords.category, category))
+      .orderBy(desc(schema.seoKeywords.priority));
+  }
+
+  async createSeoKeyword(keyword: InsertSeoKeyword): Promise<SeoKeyword> {
+    const result = await db.insert(schema.seoKeywords).values(keyword).returning();
+    return result[0];
+  }
+
+  async deleteSeoKeyword(id: string): Promise<boolean> {
+    const result = await db.delete(schema.seoKeywords).where(eq(schema.seoKeywords.id, id)).returning();
+    return result.length > 0;
+  }
+
+  async clearSeoKeywords(): Promise<void> {
+    await db.delete(schema.seoKeywords);
+  }
+
+  // SEO Agent Log
+  async getSeoAgentLogs(): Promise<SeoAgentLog[]> {
+    return await db.select().from(schema.seoAgentLog).orderBy(desc(schema.seoAgentLog.createdAt));
+  }
+
+  async createSeoAgentLog(log: InsertSeoAgentLog): Promise<SeoAgentLog> {
+    const result = await db.insert(schema.seoAgentLog).values(log).returning();
+    return result[0];
   }
 
   // Site Settings

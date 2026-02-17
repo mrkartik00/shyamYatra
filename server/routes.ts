@@ -31,6 +31,7 @@ import { generateChatResponse } from "./lib/chatService";
 import { googleBusinessService } from "./lib/googleBusinessService";
 import { whatsappService } from "./lib/whatsappService";
 import { fetchFestivalsFromGemini } from "./lib/festivalService";
+import { runSeoAgent, getKeywordsForMeta } from "./lib/seoAgentService";
 import { supabasePartnerStorage } from "./lib/supabasePartnerStorage";
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
@@ -1534,6 +1535,98 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error: any) {
       res.status(500).json({ message: "Error deleting registration: " + error.message });
+    }
+  });
+
+  // ============================================
+  // SEO Agent Routes (Admin + Public)
+  // ============================================
+
+  app.get("/api/seo/keywords", async (req, res) => {
+    try {
+      const keywords = await storage.getActiveSeoKeywords();
+      const meta = await getKeywordsForMeta();
+      res.json({ keywords, meta });
+    } catch (error: any) {
+      res.status(500).json({ message: "Error fetching SEO keywords: " + error.message });
+    }
+  });
+
+  app.get("/api/seo/meta", async (req, res) => {
+    try {
+      const meta = await getKeywordsForMeta();
+      res.json(meta);
+    } catch (error: any) {
+      res.status(500).json({ message: "Error fetching SEO meta: " + error.message });
+    }
+  });
+
+  app.post("/api/admin/seo/research", requireAuth as any, requireAdmin as any, async (req: AuthRequest, res) => {
+    try {
+      const result = await runSeoAgent();
+      res.json({
+        success: true,
+        message: `SEO Agent found ${result.keywordsFound} top keywords and updated meta tags`,
+        ...result,
+      });
+    } catch (error: any) {
+      console.error("SEO Agent error:", error);
+      res.status(500).json({ message: "SEO Agent failed: " + error.message });
+    }
+  });
+
+  app.get("/api/admin/seo/keywords", requireAuth as any, requireAdmin as any, async (req: AuthRequest, res) => {
+    try {
+      const keywords = await storage.getAllSeoKeywords();
+      res.json(keywords);
+    } catch (error: any) {
+      res.status(500).json({ message: "Error fetching keywords: " + error.message });
+    }
+  });
+
+  app.delete("/api/admin/seo/keywords/:id", requireAuth as any, requireAdmin as any, async (req: AuthRequest, res) => {
+    try {
+      const deleted = await storage.deleteSeoKeyword(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ message: "Keyword not found" });
+      }
+      res.json({ success: true, message: "Keyword deleted" });
+    } catch (error: any) {
+      res.status(500).json({ message: "Error deleting keyword: " + error.message });
+    }
+  });
+
+  app.get("/api/admin/seo/logs", requireAuth as any, requireAdmin as any, async (req: AuthRequest, res) => {
+    try {
+      const logs = await storage.getSeoAgentLogs();
+      res.json(logs);
+    } catch (error: any) {
+      res.status(500).json({ message: "Error fetching SEO logs: " + error.message });
+    }
+  });
+
+  app.get("/api/admin/seo/status", requireAuth as any, requireAdmin as any, async (req: AuthRequest, res) => {
+    try {
+      const keywords = await storage.getAllSeoKeywords();
+      const lastUpdated = await storage.getSetting("seo_last_updated");
+      const meta = await getKeywordsForMeta();
+      res.json({
+        totalKeywords: keywords.length,
+        activeKeywords: keywords.filter(k => k.isActive).length,
+        categories: {
+          temple: keywords.filter(k => k.category === "temple").length,
+          travel: keywords.filter(k => k.category === "travel").length,
+          booking: keywords.filter(k => k.category === "booking").length,
+          spiritual: keywords.filter(k => k.category === "spiritual").length,
+          location: keywords.filter(k => k.category === "location").length,
+          trending: keywords.filter(k => k.category === "trending").length,
+          long_tail: keywords.filter(k => k.category === "long_tail").length,
+        },
+        lastUpdated,
+        meta,
+      });
+    } catch (error: any) {
+      res.status(500).json({ message: "Error fetching SEO status: " + error.message });
     }
   });
 

@@ -34,12 +34,13 @@ Preferred communication style: Simple, everyday language.
 
 - **ORM**: Drizzle ORM for type-safe queries and migrations.
 - **Database**: PostgreSQL (via Neon serverless driver).
-- **Data Models**: Buses, Hotels, Bus Bookings, Hotel Bookings, Temple Info, Festivals, Aarti Schedule (seasonal), Darshan Timings, Partner Registrations.
+- **Data Models**: Buses, Hotels, Bus Bookings, Hotel Bookings, Temple Info, Festivals, Aarti Schedule (seasonal), Darshan Timings, Partner Registrations, SEO Keywords, SEO Agent Log, Daily Photos, Site Settings.
 
 ### Admin Interface
 
 - **Access Control**: Role-based access restricted to `ajaysamota500@gmail.com` via Supabase `app_metadata.isAdmin` flag.
-- **Capabilities**: Dashboard, CRUD for buses and hotels, temple content management, booking oversight, partner registration management (approve/reject/delete).
+- **Capabilities**: Dashboard, CRUD for buses and hotels, temple content management, booking oversight, partner registration management (approve/reject/delete), SEO keyword agent.
+- **SEO Agent**: Gemini AI-powered keyword research agent that automatically discovers top-ranking keywords for Khatu Shyam searches, updates meta tags, and tracks trending keywords. Admin can trigger research from `/admin/seo-agent`. Keywords stored in PostgreSQL and dynamically loaded into SEO component.
 - **Partner Registration System**: Hotel and bus operators can register their businesses with GST number, GPS location, and optional video verification URL. Admins can review, approve, or reject submissions.
 
 ## External Dependencies

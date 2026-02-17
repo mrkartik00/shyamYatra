@@ -313,6 +313,37 @@ export type DailyPhoto = typeof dailyPhotos.$inferSelect;
 export const updateDailyPhotoSchema = insertDailyPhotoSchema.partial();
 export type UpdateDailyPhoto = z.infer<typeof updateDailyPhotoSchema>;
 
+// SEO Keywords (AI-discovered keywords for Google ranking)
+export const seoKeywords = pgTable("seo_keywords", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  keyword: text("keyword").notNull(),
+  keywordHindi: text("keyword_hindi"),
+  searchVolume: text("search_volume").notNull().default("medium"),
+  category: text("category").notNull().default("general"),
+  priority: integer("priority").notNull().default(5),
+  isActive: boolean("is_active").notNull().default(true),
+  source: text("source").notNull().default("gemini"),
+  lastUpdated: timestamp("last_updated").notNull().defaultNow(),
+});
+
+export const insertSeoKeywordSchema = createInsertSchema(seoKeywords).omit({ id: true, lastUpdated: true });
+export type InsertSeoKeyword = z.infer<typeof insertSeoKeywordSchema>;
+export type SeoKeyword = typeof seoKeywords.$inferSelect;
+
+// SEO Agent Log (tracks when agent ran and what it updated)
+export const seoAgentLog = pgTable("seo_agent_log", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  action: text("action").notNull(),
+  keywordsFound: integer("keywords_found").notNull().default(0),
+  metaUpdated: boolean("meta_updated").notNull().default(false),
+  details: text("details"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertSeoAgentLogSchema = createInsertSchema(seoAgentLog).omit({ id: true, createdAt: true });
+export type InsertSeoAgentLog = z.infer<typeof insertSeoAgentLogSchema>;
+export type SeoAgentLog = typeof seoAgentLog.$inferSelect;
+
 // Site Settings (for UPI QR code, UPI ID, etc.)
 export const siteSettings = pgTable("site_settings", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
