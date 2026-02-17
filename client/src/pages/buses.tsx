@@ -38,6 +38,7 @@ export default function Buses() {
         title="Bus Booking to Khatu Shyam Ji Temple - Shyam Yatra Bus"
         description="Book bus tickets for Shyam Yatra to Khatu Shyam Ji Temple from Jaipur, Delhi, Ahmedabad & more cities. AC/Non-AC buses, online booking, best prices. खातू श्याम बस बुकिंग"
         keywords="Khatu Shyam bus booking, Shyam Yatra bus, bus to Khatu Shyam, खातू श्याम बस, Jaipur to Khatu bus, Delhi to Khatu Shyam bus, Shyam Baba bus tickets, temple bus booking online"
+        pagePath="/buses"
       />
       
       {/* Header */}

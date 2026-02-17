@@ -16,6 +16,7 @@ export default function AartiSchedule() {
         description="Khatu Shyam Ji Mandir aarti timings - Mangla, Shringar, Bhog, Sandhya & Shayan aarti schedule for winter & summer. खातू श्याम आरती समय"
         keywords="Khatu Shyam aarti time, Khatu Shyam aarti schedule, खातू श्याम आरती, Mangla aarti timing, Shyam Baba aarti, temple aarti schedule today"
         canonical="https://shrikhatushyamyatra.com/aarti"
+        pagePath="/aarti"
       />
 
       <div className="mb-6">

@@ -31,7 +31,7 @@ import { generateChatResponse } from "./lib/chatService";
 import { googleBusinessService } from "./lib/googleBusinessService";
 import { whatsappService } from "./lib/whatsappService";
 import { fetchFestivalsFromGemini } from "./lib/festivalService";
-import { runSeoAgent, getKeywordsForMeta } from "./lib/seoAgentService";
+import { runSeoAgent, getKeywordsForMeta, getPageSeo, getSeoScore, startAutoSchedule, stopAutoSchedule, getAutoScheduleStatus } from "./lib/seoAgentService";
 import { supabasePartnerStorage } from "./lib/supabasePartnerStorage";
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
@@ -78,6 +78,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Register Object Storage routes for file uploads
   registerObjectStorageRoutes(app);
+
+  // Restore SEO auto-schedule from settings on startup
+  (async () => {
+    try {
+      const autoEnabled = await storage.getSetting("seo_auto_schedule");
+      if (autoEnabled === "true") {
+        const intervalStr = await storage.getSetting("seo_auto_interval");
+        const hours = parseInt(intervalStr || "24", 10);
+        startAutoSchedule(hours);
+        console.log(`[SEO Agent] Restored auto-schedule: every ${hours} hours`);
+      }
+    } catch {}
+  })();
 
   // Bus Routes
   app.get("/api/buses", async (req, res) => {
@@ -972,12 +985,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   setInterval(() => {
     const now = Date.now();
-    for (const [key, val] of chatRateLimiter) {
+    Array.from(chatRateLimiter.entries()).forEach(([key, val]) => {
       if (now > val.resetTime) chatRateLimiter.delete(key);
-    }
-    for (const [key, expiry] of oauthStateStore) {
+    });
+    Array.from(oauthStateStore.entries()).forEach(([key, expiry]) => {
       if (now > expiry) oauthStateStore.delete(key);
-    }
+    });
   }, 5 * 60 * 1000);
   
   app.post("/api/chat", async (req, res) => {
@@ -1653,23 +1666,64 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const keywords = await storage.getAllSeoKeywords();
       const lastUpdated = await storage.getSetting("seo_last_updated");
       const meta = await getKeywordsForMeta();
+      const seoScore = await getSeoScore();
+      const competitorInsights = await storage.getSetting("seo_competitor_insights") || "";
+      const rankingTipsRaw = await storage.getSetting("seo_ranking_tips");
+      let rankingTips: string[] = [];
+      try { rankingTips = rankingTipsRaw ? JSON.parse(rankingTipsRaw) : []; } catch {}
+      const autoSchedule = getAutoScheduleStatus();
+      
+      const allCategories: Record<string, number> = {};
+      for (const kw of keywords) {
+        allCategories[kw.category] = (allCategories[kw.category] || 0) + 1;
+      }
+
       res.json({
         totalKeywords: keywords.length,
         activeKeywords: keywords.filter(k => k.isActive).length,
-        categories: {
-          temple: keywords.filter(k => k.category === "temple").length,
-          travel: keywords.filter(k => k.category === "travel").length,
-          booking: keywords.filter(k => k.category === "booking").length,
-          spiritual: keywords.filter(k => k.category === "spiritual").length,
-          location: keywords.filter(k => k.category === "location").length,
-          trending: keywords.filter(k => k.category === "trending").length,
-          long_tail: keywords.filter(k => k.category === "long_tail").length,
-        },
+        categories: allCategories,
         lastUpdated,
         meta,
+        seoScore: seoScore.score,
+        scoreBreakdown: seoScore.breakdown,
+        competitorInsights,
+        rankingTips,
+        autoSchedule,
       });
     } catch (error: any) {
       res.status(500).json({ message: "Error fetching SEO status: " + error.message });
+    }
+  });
+
+  app.get("/api/seo/page/:path", async (req, res) => {
+    try {
+      const pagePath = "/" + (req.params.path || "");
+      const pageSeo = await getPageSeo(pagePath);
+      if (!pageSeo) {
+        return res.json({ page: pagePath, title: null, description: null, keywords: null });
+      }
+      res.json(pageSeo);
+    } catch (error: any) {
+      res.status(500).json({ message: "Error fetching page SEO" });
+    }
+  });
+
+  app.post("/api/admin/seo/auto-schedule", requireAuth as any, requireAdmin as any, async (req: AuthRequest, res) => {
+    try {
+      const { enabled, intervalHours } = req.body;
+      if (enabled) {
+        const safeInterval = Math.max(1, Math.min(intervalHours || 24, 168));
+        startAutoSchedule(safeInterval);
+        await storage.setSetting("seo_auto_schedule", "true");
+        await storage.setSetting("seo_auto_interval", String(safeInterval));
+        res.json({ success: true, message: `Auto-schedule enabled: runs every ${safeInterval} hours` });
+      } else {
+        stopAutoSchedule();
+        await storage.setSetting("seo_auto_schedule", "false");
+        res.json({ success: true, message: "Auto-schedule disabled" });
+      }
+    } catch (error: any) {
+      res.status(500).json({ message: "Error updating auto-schedule: " + error.message });
     }
   });
 

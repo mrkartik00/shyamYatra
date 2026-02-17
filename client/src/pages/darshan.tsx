@@ -16,6 +16,7 @@ export default function DarshanTimings() {
         description="Khatu Shyam Ji Mandir darshan timings today. Morning & evening darshan schedule, special darshan on Ekadashi & festivals. Plan your Shyam Yatra visit. खातू श्याम दर्शन समय"
         keywords="Khatu Shyam darshan timing, Khatu Shyam darshan time today, खातू श्याम दर्शन समय, Shyam Baba darshan schedule, temple darshan hours, Khatu Shyam mandir timing"
         canonical="https://shrikhatushyamyatra.com/darshan"
+        pagePath="/darshan"
       />
 
       <div className="mb-6">

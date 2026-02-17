@@ -41,6 +41,13 @@ Preferred communication style: Simple, everyday language.
 - **Access Control**: Role-based access restricted to `ajaysamota500@gmail.com` via Supabase `app_metadata.isAdmin` flag.
 - **Capabilities**: Dashboard, CRUD for buses and hotels, temple content management, booking oversight, partner registration management (approve/reject/delete), SEO keyword agent.
 - **SEO Agent**: Gemini AI-powered keyword research agent that automatically discovers top-ranking keywords for Khatu Shyam searches, updates meta tags, and tracks trending keywords. Admin can trigger research from `/admin/seo-agent`. Keywords stored in PostgreSQL and dynamically loaded into SEO component.
+  - Auto-schedule: Runs every 24 hours automatically when enabled (toggle in admin)
+  - Competitor analysis: AI analyzes competitor keyword gaps
+  - Page-specific SEO: Generates unique meta tags for each page (buses, hotels, cars, darshan, aarti, festivals)
+  - SEO Score: 0-100 score with breakdown across 7 metrics
+  - Ranking Tips: AI generates 5 actionable tips to improve Google ranking
+  - Schema.org: HinduTemple, TravelAgency, BreadcrumbList, FAQPage structured data
+  - Dynamic sitemap.xml and robots.txt
 - **Partner Registration System**: Hotel and bus operators can register their businesses with GST number, GPS location, and optional video verification URL. Admins can review, approve, or reject submissions.
 
 ## External Dependencies

@@ -40,6 +40,7 @@ export default function Hotels() {
         title="Hotels Near Khatu Shyam Ji Temple - Shyam Yatra Stay"
         description="Book hotels near Khatu Shyam Ji Temple for your Shyam Yatra. Budget to luxury rooms, dharamshala, guest houses near Khatu Shyam Dham. Online booking available. खातू श्याम होटल बुकिंग"
         keywords="Khatu Shyam hotel, hotels near Khatu Shyam temple, Shyam Yatra hotel booking, खातू श्याम होटल, Khatu dharamshala, Khatu Shyam accommodation, stay near Khatu Shyam Dham"
+        pagePath="/hotels"
       />
       
       {/* Header */}

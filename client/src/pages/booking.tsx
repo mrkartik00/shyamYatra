@@ -74,6 +74,7 @@ export default function Booking() {
       <SEO 
         title="Book Your Trip - Khatu Shyam Ji Mandir"
         description="Book buses and hotels for your pilgrimage to Khatu Shyam Ji Temple."
+        pagePath="/booking"
       />
 
       {/* Header Section */}

@@ -36,6 +36,7 @@ export default function Cars() {
         title="Car Rental for Khatu Shyam Yatra"
         description="Book cars for your Khatu Shyam Yatra. Sedan, SUV & Tempo Traveller with experienced drivers for comfortable temple pilgrimage. खातू श्याम कार बुकिंग"
         keywords="Khatu Shyam car rental, cab to Khatu Shyam, Shyam Yatra car booking, खातू श्याम कार, taxi to Khatu Shyam temple, Khatu Shyam tempo traveller"
+        pagePath="/cars"
       />
       
       <div className="bg-gradient-to-r from-primary to-primary/80 text-primary-foreground py-8 px-4">
