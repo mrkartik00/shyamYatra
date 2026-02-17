@@ -42,6 +42,18 @@ const GOOGLE_OAUTH_SCOPES = [
   'https://www.googleapis.com/auth/business.manage'
 ];
 
+import crypto from 'crypto';
+const oauthStateStore = new Map<string, number>();
+
+function escapeHtml(str: string): string {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
   const apiLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
@@ -958,6 +970,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Simple in-memory rate limiting (5 requests per minute per IP)
   const chatRateLimiter = new Map<string, { count: number; resetTime: number }>();
   
+  setInterval(() => {
+    const now = Date.now();
+    for (const [key, val] of chatRateLimiter) {
+      if (now > val.resetTime) chatRateLimiter.delete(key);
+    }
+    for (const [key, expiry] of oauthStateStore) {
+      if (now > expiry) oauthStateStore.delete(key);
+    }
+  }, 5 * 60 * 1000);
+  
   app.post("/api/chat", async (req, res) => {
     try {
       // Rate limiting check
@@ -1014,13 +1036,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(500).json({ message: "GOOGLE_OAUTH_CLIENT_ID not configured" });
       }
 
+      const state = crypto.randomBytes(32).toString('hex');
+      oauthStateStore.set(state, Date.now() + 10 * 60 * 1000);
+
       const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?` +
         `client_id=${encodeURIComponent(clientId)}` +
         `&redirect_uri=${encodeURIComponent(redirectUri)}` +
         `&response_type=code` +
         `&scope=${encodeURIComponent(GOOGLE_OAUTH_SCOPES.join(' '))}` +
         `&access_type=offline` +
-        `&prompt=consent`;
+        `&prompt=consent` +
+        `&state=${encodeURIComponent(state)}`;
 
       res.json({ authUrl, redirectUri });
     } catch (error: any) {
@@ -1032,7 +1058,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // OAuth callback - exchange code for tokens
   app.get("/api/admin/google-oauth/callback", async (req, res) => {
     try {
-      const { code, error } = req.query;
+      const { code, error, state } = req.query;
+
+      const stateStr = String(state || '');
+      const stateExpiry = oauthStateStore.get(stateStr);
+      if (!stateExpiry || Date.now() > stateExpiry) {
+        oauthStateStore.delete(stateStr);
+        return res.status(403).send(`
+          <html>
+            <head><title>Invalid Request</title></head>
+            <body style="font-family: Arial; padding: 40px; text-align: center;">
+              <h1 style="color: #dc2626;">Invalid or Expired Request</h1>
+              <p>This OAuth request is invalid or has expired. Please try again from the admin panel.</p>
+              <a href="/admin">Go back to Admin Panel</a>
+            </body>
+          </html>
+        `);
+      }
+      oauthStateStore.delete(stateStr);
       
       if (error) {
         return res.send(`
@@ -1040,7 +1083,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             <head><title>Authorization Failed</title></head>
             <body style="font-family: Arial; padding: 40px; text-align: center;">
               <h1 style="color: #dc2626;">Authorization Failed</h1>
-              <p>Error: ${error}</p>
+              <p>Error: ${escapeHtml(String(error))}</p>
               <a href="/admin">Go back to Admin Panel</a>
             </body>
           </html>
@@ -1076,7 +1119,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             <head><title>Token Error</title></head>
             <body style="font-family: Arial; padding: 40px; text-align: center;">
               <h1 style="color: #dc2626;">Token Exchange Failed</h1>
-              <p>Error: ${tokens.error_description || tokens.error}</p>
+              <p>Error: ${escapeHtml(String(tokens.error_description || tokens.error))}</p>
               <a href="/admin">Go back to Admin Panel</a>
             </body>
           </html>
@@ -1116,7 +1159,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             
             <div class="token-box">
               <strong>GOOGLE_OAUTH_REFRESH_TOKEN:</strong><br><br>
-              <code id="token">${tokens.refresh_token || 'No refresh token received - you may need to revoke access and try again'}</code>
+              <code id="token">${escapeHtml(String(tokens.refresh_token || 'No refresh token received - you may need to revoke access and try again'))}</code>
             </div>
             
             <button class="copy-btn" onclick="copyToken()">Copy Token</button>
@@ -1149,7 +1192,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           <head><title>Error</title></head>
           <body style="font-family: Arial; padding: 40px; text-align: center;">
             <h1 style="color: #dc2626;">Something went wrong</h1>
-            <p>${error.message}</p>
+            <p>${escapeHtml(String(error.message))}</p>
             <a href="/admin">Go back to Admin Panel</a>
           </body>
         </html>
@@ -1360,7 +1403,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({
       ...stats,
       webhookUrl: `${req.protocol}://${req.get('host')}/api/webhook/whatsapp`,
-      verifyToken: config.verifyToken || 'khatu_shyam_verify_token',
+      verifyTokenConfigured: !!(config.verifyToken),
     });
   });
 

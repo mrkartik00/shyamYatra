@@ -41,7 +41,7 @@ interface WhatsAppStatus {
   isEnabled: boolean;
   isConfigured: boolean;
   webhookUrl: string;
-  verifyToken: string;
+  verifyTokenConfigured: boolean;
 }
 
 export default function WhatsAppAdmin() {
@@ -224,16 +224,8 @@ export default function WhatsAppAdmin() {
               <label className="text-sm font-medium text-muted-foreground">Verify Token</label>
               <div className="flex items-center gap-2 mt-1">
                 <code className="flex-1 bg-muted px-3 py-2 rounded text-sm">
-                  {status?.verifyToken || 'khatu_shyam_verify_token'}
+                  {status?.verifyTokenConfigured ? '(configured in secrets)' : 'Not configured'}
                 </code>
-                <Button 
-                  size="icon" 
-                  variant="outline"
-                  onClick={() => copyToClipboard(status?.verifyToken || 'khatu_shyam_verify_token', 'Verify Token')}
-                  data-testid="button-copy-verify-token"
-                >
-                  <Copy className="h-4 w-4" />
-                </Button>
               </div>
             </div>
             
