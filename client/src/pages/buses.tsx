@@ -35,9 +35,9 @@ export default function Buses() {
   return (
     <div className="min-h-screen bg-background pb-20 sm:pb-0">
       <SEO 
-        title="Bus Booking to Khatu Shyam Ji Temple"
-        description="Book comfortable bus tickets to Khatu Shyam Ji Temple from major cities. AC/Non-AC buses with online booking."
-        keywords="Khatu Shyam Ji bus booking, bus to Khatu, Shyam Baba bus tickets"
+        title="Bus Booking to Khatu Shyam Ji Temple - Shyam Yatra Bus"
+        description="Book bus tickets for Shyam Yatra to Khatu Shyam Ji Temple from Jaipur, Delhi, Ahmedabad & more cities. AC/Non-AC buses, online booking, best prices. खातू श्याम बस बुकिंग"
+        keywords="Khatu Shyam bus booking, Shyam Yatra bus, bus to Khatu Shyam, खातू श्याम बस, Jaipur to Khatu bus, Delhi to Khatu Shyam bus, Shyam Baba bus tickets, temple bus booking online"
       />
       
       {/* Header */}

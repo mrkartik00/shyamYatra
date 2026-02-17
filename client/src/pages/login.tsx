@@ -44,9 +44,9 @@ export default function Login() {
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <SEO 
-        title="Login - Khatu Shyam Ji Mandir"
-        description="Sign in to your Khatu Shyam Ji Mandir account to book bus and hotel, view darshan information."
-        keywords="Khatu Shyam Ji login, devotee login, temple booking account"
+        title="Login - Shyam Yatra Account"
+        description="Sign in to your Shyam Yatra account to book buses, hotels & cars for Khatu Shyam Ji Temple visit."
+        keywords="Shyam Yatra login, Khatu Shyam booking login"
       />
       
       <div className="w-full max-w-md">

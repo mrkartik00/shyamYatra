@@ -12,8 +12,10 @@ export default function AartiSchedule() {
   return (
     <div className="p-6">
       <SEO 
-        title="Aarti Schedule - Khatu Shyam Ji Mandir"
-        description="Complete aarti schedule for Khatu Shyam Ji Temple. Mangala, Shringar, Bhog, Sandhya and Shayan aarti timings."
+        title="Aarti Schedule & Timings - Khatu Shyam Ji Mandir"
+        description="Khatu Shyam Ji Mandir aarti timings - Mangla, Shringar, Bhog, Sandhya & Shayan aarti schedule for winter & summer. खातू श्याम आरती समय"
+        keywords="Khatu Shyam aarti time, Khatu Shyam aarti schedule, खातू श्याम आरती, Mangla aarti timing, Shyam Baba aarti, temple aarti schedule today"
+        canonical="https://shrikhatushyamyatra.com/aarti"
       />
 
       <div className="mb-6">

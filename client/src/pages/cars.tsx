@@ -33,9 +33,9 @@ export default function Cars() {
   return (
     <div className="min-h-screen bg-background pb-20 sm:pb-0">
       <SEO 
-        title="Car Rental for Khatu Shyam Ji Temple Visit"
-        description="Book comfortable cars for your Khatu Shyam Ji Temple pilgrimage. Sedan, SUV, and Tempo Traveller options with experienced drivers."
-        keywords="Khatu Shyam Ji car rental, cab to Khatu, car booking for temple visit"
+        title="Car Rental for Khatu Shyam Yatra"
+        description="Book cars for your Khatu Shyam Yatra. Sedan, SUV & Tempo Traveller with experienced drivers for comfortable temple pilgrimage. खातू श्याम कार बुकिंग"
+        keywords="Khatu Shyam car rental, cab to Khatu Shyam, Shyam Yatra car booking, खातू श्याम कार, taxi to Khatu Shyam temple, Khatu Shyam tempo traveller"
       />
       
       <div className="bg-gradient-to-r from-primary to-primary/80 text-primary-foreground py-8 px-4">

@@ -1,6 +1,15 @@
 User-agent: *
 Allow: /
-Disallow: /admin/
+Allow: /buses
+Allow: /hotels
+Allow: /cars
+Allow: /darshan
+Allow: /aarti
+Allow: /festivals
+Allow: /booking
+Allow: /partner-registration
+
+Disallow: /admin
 Disallow: /api/
 
 Sitemap: https://shrikhatushyamyatra.com/sitemap.xml

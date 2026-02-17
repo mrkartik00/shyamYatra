@@ -15,8 +15,10 @@ export default function Festivals() {
   return (
     <div className="p-6">
       <SEO 
-        title="Festivals - Khatu Shyam Ji Mandir"
-        description="Upcoming festivals and celebrations at Khatu Shyam Ji Temple. Plan your visit during special occasions."
+        title="Upcoming Festivals & Mela - Khatu Shyam Ji Mandir 2026"
+        description="Khatu Shyam Ji Mandir festivals 2026 - Phalguna Mela, Shyam Baba Mela, Ekadashi dates & celebrations. Plan your Shyam Yatra during festivals. खातू श्याम मेला"
+        keywords="Khatu Shyam festival, Khatu Shyam mela 2026, खातू श्याम मेला, Phalguna mela Khatu, Shyam Baba festival, Ekadashi Khatu Shyam, upcoming festivals at temple"
+        canonical="https://shrikhatushyamyatra.com/festivals"
       />
 
       <div className="mb-6">

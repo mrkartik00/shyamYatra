@@ -1537,6 +1537,60 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // SEO - Sitemap.xml
+  app.get("/sitemap.xml", (req, res) => {
+    const baseUrl = "https://shrikhatushyamyatra.com";
+    const pages = [
+      { url: "/", priority: "1.0", changefreq: "daily" },
+      { url: "/buses", priority: "0.9", changefreq: "daily" },
+      { url: "/hotels", priority: "0.9", changefreq: "daily" },
+      { url: "/cars", priority: "0.9", changefreq: "daily" },
+      { url: "/darshan", priority: "0.9", changefreq: "daily" },
+      { url: "/aarti", priority: "0.8", changefreq: "weekly" },
+      { url: "/festivals", priority: "0.8", changefreq: "weekly" },
+      { url: "/booking", priority: "0.7", changefreq: "daily" },
+      { url: "/partner-registration", priority: "0.6", changefreq: "monthly" },
+      { url: "/login", priority: "0.4", changefreq: "monthly" },
+    ];
+
+    const today = new Date().toISOString().split('T')[0];
+    const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${pages.map(p => `  <url>
+    <loc>${baseUrl}${p.url}</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>${p.changefreq}</changefreq>
+    <priority>${p.priority}</priority>
+    <xhtml:link rel="alternate" hreflang="hi" href="${baseUrl}${p.url}"/>
+    <xhtml:link rel="alternate" hreflang="en" href="${baseUrl}${p.url}"/>
+  </url>`).join("\n")}
+</urlset>`;
+    res.header("Content-Type", "application/xml");
+    res.send(sitemap);
+  });
+
+  // SEO - Robots.txt
+  app.get("/robots.txt", (req, res) => {
+    const robotsTxt = `User-agent: *
+Allow: /
+Allow: /buses
+Allow: /hotels
+Allow: /cars
+Allow: /darshan
+Allow: /aarti
+Allow: /festivals
+Allow: /booking
+Allow: /partner-registration
+
+Disallow: /admin
+Disallow: /api/
+
+Sitemap: https://shrikhatushyamyatra.com/sitemap.xml`;
+    res.header("Content-Type", "text/plain");
+    res.send(robotsTxt);
+  });
+
   const httpServer = createServer(app);
 
   return httpServer;

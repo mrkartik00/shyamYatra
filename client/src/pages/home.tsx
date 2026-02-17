@@ -74,8 +74,10 @@ export default function Home() {
   return (
     <div className="min-h-screen">
       <SEO 
-        title="Khatu Shyam Ji Mandir - Dashboard"
-        description="Complete spiritual travel platform for Khatu Shyam Ji Temple devotees."
+        title="Shyam Yatra - Home"
+        description="Plan your Shyam Yatra to Khatu Shyam Ji Mandir. Book buses, hotels & cars for your pilgrimage. Darshan timings, aarti schedule, festivals & online booking. श्याम यात्रा - खातू श्याम जी मंदिर"
+        keywords="Shyam Yatra home, Khatu Shyam booking, खातू श्याम यात्रा, Shyam Baba darshan online, Khatu Shyam trip planner"
+        canonical="https://shrikhatushyamyatra.com"
       />
 
       {/* Daily Darshan Photos - Top Slider */}
