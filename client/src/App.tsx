@@ -42,6 +42,7 @@ import AdminDailyPhotos from "@/pages/admin/daily-photos";
 import AdminGoogleReviews from "@/pages/admin/google-reviews";
 import AdminPaymentSettings from "@/pages/admin/payment-settings";
 import AdminSeoAgent from "@/pages/admin/seo-agent";
+import AdminParking from "@/pages/admin/parking";
 import NotFound from "@/pages/not-found";
 import { Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -241,6 +242,9 @@ function Router() {
       </Route>
       <Route path="/admin/seo-agent">
         {() => <AdminLayout><AdminSeoAgent /></AdminLayout>}
+      </Route>
+      <Route path="/admin/parking">
+        {() => <AdminLayout><AdminParking /></AdminLayout>}
       </Route>
       
       <Route component={NotFound} />

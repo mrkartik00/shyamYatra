@@ -26,6 +26,8 @@ import {
   updatePartnerRegistrationSchema,
   insertDailyPhotoSchema,
   updateDailyPhotoSchema,
+  insertParkingAreaSchema,
+  updateParkingAreaSchema,
 } from "@shared/schema";
 import { generateChatResponse } from "./lib/chatService";
 import { googleBusinessService } from "./lib/googleBusinessService";
@@ -604,6 +606,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Parking Areas (Public)
+  app.get("/api/parking", async (req, res) => {
+    try {
+      const areas = await storage.getAllParkingAreas();
+      res.json(areas);
+    } catch (error: any) {
+      res.status(500).json({ message: "Error fetching parking areas: " + error.message });
+    }
+  });
+
   // Daily Photos Routes (Public - Active photos only)
   app.get("/api/daily-photos", async (req, res) => {
     try {
@@ -915,6 +927,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ message: "Aarti schedule deleted successfully" });
     } catch (error: any) {
       res.status(500).json({ message: "Error deleting aarti schedule: " + error.message });
+    }
+  });
+
+  // Admin - Parking Areas Management
+  app.get("/api/admin/parking", requireAuth as any, requireAdmin as any, async (req: AuthRequest, res) => {
+    try {
+      const areas = await storage.getAllParkingAreas();
+      res.json(areas);
+    } catch (error: any) {
+      res.status(500).json({ message: "Error fetching parking areas: " + error.message });
+    }
+  });
+
+  app.post("/api/admin/parking", requireAuth as any, requireAdmin as any, async (req: AuthRequest, res) => {
+    try {
+      const validatedData = insertParkingAreaSchema.parse(req.body);
+      const area = await storage.createParkingArea(validatedData);
+      res.status(201).json(area);
+    } catch (error: any) {
+      res.status(400).json({ message: "Error creating parking area: " + error.message });
+    }
+  });
+
+  app.put("/api/admin/parking/:id", requireAuth as any, requireAdmin as any, async (req: AuthRequest, res) => {
+    try {
+      const validatedData = updateParkingAreaSchema.parse(req.body);
+      const area = await storage.updateParkingArea(req.params.id, validatedData);
+      if (!area) {
+        return res.status(404).json({ message: "Parking area not found" });
+      }
+      res.json(area);
+    } catch (error: any) {
+      res.status(400).json({ message: "Error updating parking area: " + error.message });
+    }
+  });
+
+  app.delete("/api/admin/parking/:id", requireAuth as any, requireAdmin as any, async (req: AuthRequest, res) => {
+    try {
+      const success = await storage.deleteParkingArea(req.params.id);
+      if (!success) {
+        return res.status(404).json({ message: "Parking area not found" });
+      }
+      res.json({ message: "Parking area deleted" });
+    } catch (error: any) {
+      res.status(500).json({ message: "Error deleting parking area: " + error.message });
     }
   });
 

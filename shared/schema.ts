@@ -344,6 +344,28 @@ export const insertSeoAgentLogSchema = createInsertSchema(seoAgentLog).omit({ id
 export type InsertSeoAgentLog = z.infer<typeof insertSeoAgentLogSchema>;
 export type SeoAgentLog = typeof seoAgentLog.$inferSelect;
 
+// Parking Areas
+export const parkingAreas = pgTable("parking_areas", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  nameHi: text("name_hi").notNull(),
+  route: text("route").notNull(),
+  routeHi: text("route_hi").notNull(),
+  status: text("status").notNull().default("active"),
+  spotsLeft: integer("spots_left").notNull().default(0),
+  qrImageUrl: text("qr_image_url"),
+  mapUrl: text("map_url").notNull(),
+  bgColor: text("bg_color").notNull().default("yellow"),
+  sortOrder: integer("sort_order").notNull().default(0),
+});
+
+export const insertParkingAreaSchema = createInsertSchema(parkingAreas).omit({ id: true });
+export type InsertParkingArea = z.infer<typeof insertParkingAreaSchema>;
+export type ParkingArea = typeof parkingAreas.$inferSelect;
+
+export const updateParkingAreaSchema = insertParkingAreaSchema.partial();
+export type UpdateParkingArea = z.infer<typeof updateParkingAreaSchema>;
+
 // Site Settings (for UPI QR code, UPI ID, etc.)
 export const siteSettings = pgTable("site_settings", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),

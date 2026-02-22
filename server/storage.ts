@@ -12,7 +12,8 @@ import {
   type PartnerRegistration, type InsertPartnerRegistration, type UpdatePartnerRegistration,
   type DailyPhoto, type InsertDailyPhoto, type UpdateDailyPhoto,
   type SeoKeyword, type InsertSeoKeyword,
-  type SeoAgentLog, type InsertSeoAgentLog
+  type SeoAgentLog, type InsertSeoAgentLog,
+  type ParkingArea, type InsertParkingArea, type UpdateParkingArea
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 
@@ -123,6 +124,13 @@ export interface IStorage {
   getSeoAgentLogs(): Promise<SeoAgentLog[]>;
   createSeoAgentLog(log: InsertSeoAgentLog): Promise<SeoAgentLog>;
 
+  // Parking Areas
+  getAllParkingAreas(): Promise<ParkingArea[]>;
+  getParkingAreaById(id: string): Promise<ParkingArea | undefined>;
+  createParkingArea(area: InsertParkingArea): Promise<ParkingArea>;
+  updateParkingArea(id: string, area: UpdateParkingArea): Promise<ParkingArea | undefined>;
+  deleteParkingArea(id: string): Promise<boolean>;
+
   // Site Settings
   getSetting(key: string): Promise<string | null>;
   setSetting(key: string, value: string): Promise<void>;
@@ -143,6 +151,7 @@ export class MemStorage implements IStorage {
   private dailyPhotos: Map<string, DailyPhoto>;
   private seoKeywords: Map<string, SeoKeyword>;
   private seoAgentLogs: Map<string, SeoAgentLog>;
+  private parkingAreasMap: Map<string, ParkingArea>;
   private siteSettings: Map<string, string>;
 
   constructor() {
@@ -160,6 +169,7 @@ export class MemStorage implements IStorage {
     this.dailyPhotos = new Map();
     this.seoKeywords = new Map();
     this.seoAgentLogs = new Map();
+    this.parkingAreasMap = new Map();
     this.siteSettings = new Map();
     
     this.seedData();
@@ -923,6 +933,36 @@ export class MemStorage implements IStorage {
     return newLog;
   }
 
+  // Parking Areas
+  async getAllParkingAreas(): Promise<ParkingArea[]> {
+    return Array.from(this.parkingAreasMap.values()).sort((a, b) => a.sortOrder - b.sortOrder);
+  }
+
+  async getParkingAreaById(id: string): Promise<ParkingArea | undefined> {
+    return this.parkingAreasMap.get(id);
+  }
+
+  async createParkingArea(area: InsertParkingArea): Promise<ParkingArea> {
+    const id = randomUUID();
+    const parking: ParkingArea = { ...area, id, status: area.status || "active", spotsLeft: area.spotsLeft || 0, bgColor: area.bgColor || "yellow", sortOrder: area.sortOrder || 0, qrImageUrl: area.qrImageUrl || null };
+    this.parkingAreasMap.set(id, parking);
+    return parking;
+  }
+
+  async updateParkingArea(id: string, update: UpdateParkingArea): Promise<ParkingArea | undefined> {
+    const area = this.parkingAreasMap.get(id);
+    if (area) {
+      const updated = { ...area, ...update };
+      this.parkingAreasMap.set(id, updated);
+      return updated;
+    }
+    return undefined;
+  }
+
+  async deleteParkingArea(id: string): Promise<boolean> {
+    return this.parkingAreasMap.delete(id);
+  }
+
   // Site Settings
   async getSetting(key: string): Promise<string | null> {
     return this.siteSettings.get(key) || null;
@@ -1355,6 +1395,31 @@ export class DatabaseStorage implements IStorage {
   async createSeoAgentLog(log: InsertSeoAgentLog): Promise<SeoAgentLog> {
     const result = await db.insert(schema.seoAgentLog).values(log).returning();
     return result[0];
+  }
+
+  // Parking Areas
+  async getAllParkingAreas(): Promise<ParkingArea[]> {
+    return await db.select().from(schema.parkingAreas).orderBy(asc(schema.parkingAreas.sortOrder));
+  }
+
+  async getParkingAreaById(id: string): Promise<ParkingArea | undefined> {
+    const result = await db.select().from(schema.parkingAreas).where(eq(schema.parkingAreas.id, id));
+    return result[0];
+  }
+
+  async createParkingArea(area: InsertParkingArea): Promise<ParkingArea> {
+    const result = await db.insert(schema.parkingAreas).values(area).returning();
+    return result[0];
+  }
+
+  async updateParkingArea(id: string, update: UpdateParkingArea): Promise<ParkingArea | undefined> {
+    const result = await db.update(schema.parkingAreas).set(update).where(eq(schema.parkingAreas.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteParkingArea(id: string): Promise<boolean> {
+    const result = await db.delete(schema.parkingAreas).where(eq(schema.parkingAreas.id, id)).returning();
+    return result.length > 0;
   }
 
   // Site Settings
