@@ -1440,3 +1440,66 @@ export class DatabaseStorage implements IStorage {
 
 // Use DatabaseStorage for persistent data
 export const storage = new DatabaseStorage();
+
+export async function seedParkingAreas() {
+  try {
+    const existing = await db.select().from(schema.parkingAreas);
+    if (existing.length > 0) return;
+
+    const defaultAreas: InsertParkingArea[] = [
+      {
+        name: "52 Bigha Parking",
+        nameHi: "52 बीगा पार्किंग",
+        route: "For pilgrims coming from Jaipur & Reengus",
+        routeHi: "जयपुर और रींगस से आने वाले यात्रियों के लिए",
+        status: "active",
+        spotsLeft: 2200,
+        qrImageUrl: null,
+        mapUrl: "https://maps.google.com/?q=27.5957,75.2854",
+        bgColor: "yellow",
+        sortOrder: 0,
+      },
+      {
+        name: "Sanwalpura Road (Gaushala Parking)",
+        nameHi: "सांवलपुरा रोड (गौशाला पार्किंग)",
+        route: "For pilgrims coming from Sikar & Palsana",
+        routeHi: "सीकर और पलसाना से आने वाले यात्रियों के लिए",
+        status: "active",
+        spotsLeft: 9500,
+        qrImageUrl: null,
+        mapUrl: "https://maps.google.com/?q=27.5940,75.2870",
+        bgColor: "green",
+        sortOrder: 1,
+      },
+      {
+        name: "Dataram Garh Parking",
+        nameHi: "दाताराम गढ़ पार्किंग",
+        route: "For pilgrims coming from Renwal / Lamiya Road",
+        routeHi: "रेनवाल / लामिया रोड से आने वाले यात्रियों के लिए",
+        status: "active",
+        spotsLeft: 800,
+        qrImageUrl: null,
+        mapUrl: "https://maps.google.com/?q=27.5930,75.2840",
+        bgColor: "pink",
+        sortOrder: 2,
+      },
+      {
+        name: "Lamiya Road Parking",
+        nameHi: "लामिया रोड पार्किंग",
+        route: "For pilgrims coming from Sitarampura / Johadi side",
+        routeHi: "सीतारामपुरा / जोहड़ी की तरफ से आने वाले यात्रियों के लिए",
+        status: "active",
+        spotsLeft: 2450,
+        qrImageUrl: null,
+        mapUrl: "https://maps.google.com/?q=27.5920,75.2860",
+        bgColor: "blue",
+        sortOrder: 3,
+      },
+    ];
+
+    await db.insert(schema.parkingAreas).values(defaultAreas);
+    console.log("Seeded 4 default parking areas");
+  } catch (error) {
+    console.error("Error seeding parking areas:", error);
+  }
+}
