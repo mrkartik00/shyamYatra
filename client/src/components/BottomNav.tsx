@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, Ticket, Sparkles, Clock, Calendar, X, Bus, Building2, Car } from "lucide-react";
+import { LayoutDashboard, Ticket, Sparkles, Clock, Calendar, X, Bus, Building2, Car, ParkingSquare } from "lucide-react";
 import { useBottomNav } from "@/contexts/BottomNavContext";
 
 const navItems = [
@@ -8,6 +8,11 @@ const navItems = [
     title: "Home",
     url: "/",
     icon: LayoutDashboard,
+  },
+  {
+    title: "Parking",
+    url: "/parking",
+    icon: ParkingSquare,
   },
 ];
 

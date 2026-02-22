@@ -25,7 +25,8 @@ import {
   LogIn,
   LogOut,
   Settings,
-  Ticket
+  Ticket,
+  ParkingSquare
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import basuriLogo from "@assets/generated_images/spiritual_basuri_flute_logo.png";
@@ -50,6 +51,14 @@ const mainMenuItems = [
     title: "Hotels",
     url: "/hotels",
     icon: Hotel,
+  },
+];
+
+const servicesMenuItems = [
+  {
+    title: "Parking",
+    url: "/parking",
+    icon: ParkingSquare,
   },
 ];
 
@@ -104,6 +113,28 @@ export function AppSidebar() {
           <SidebarGroupContent>
             <SidebarMenu>
               {mainMenuItems.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={location === item.url}
+                    data-testid={`link-sidebar-${item.title.toLowerCase().replace(' ', '-')}`}
+                  >
+                    <Link href={item.url} onClick={handleNavClick}>
+                      <item.icon />
+                      <span>{item.title}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarGroup>
+          <SidebarGroupLabel>Services</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {servicesMenuItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton
                     asChild
