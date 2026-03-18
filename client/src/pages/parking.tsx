@@ -125,20 +125,6 @@ export default function Parking() {
           </p>
         </div>
 
-        <div className="rounded-md border bg-blue-600 dark:bg-blue-800 p-4 text-white">
-          <div className="flex items-center gap-2 mb-1">
-            <Phone className="h-4 w-4" />
-            <span className="font-semibold text-sm">Police Helpline / पुलिस सहायता</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-4 text-sm">
-            <a href="tel:112" className="flex items-center gap-1 hover:underline" data-testid="link-police-112">
-              <Phone className="h-3 w-3" /> 112
-            </a>
-            <a href="tel:+919667600788" className="flex items-center gap-1 hover:underline" data-testid="link-police-phone">
-              <Phone className="h-3 w-3" /> +91 96676 00788
-            </a>
-          </div>
-        </div>
 
         {isLoading ? (
           <div className="flex items-center justify-center py-12">
