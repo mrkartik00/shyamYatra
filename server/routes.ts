@@ -34,7 +34,6 @@ import { googleBusinessService } from "./lib/googleBusinessService";
 import { whatsappService } from "./lib/whatsappService";
 import { fetchFestivalsFromGemini } from "./lib/festivalService";
 import { runSeoAgent, getKeywordsForMeta, getPageSeo, getSeoScore, startAutoSchedule, stopAutoSchedule, getAutoScheduleStatus } from "./lib/seoAgentService";
-import { supabasePartnerStorage } from "./lib/supabasePartnerStorage";
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
 import { registerObjectStorageRoutes, ObjectStorageService } from "./replit_integrations/object_storage";
@@ -1536,7 +1535,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const validatedData = insertPartnerRegistrationSchema.parse(req.body);
       
-      const registration = await supabasePartnerStorage.create({
+      const registration = await storage.createPartnerRegistration({
         ...validatedData,
         userId: authReq.user.id,
       });
@@ -1560,7 +1559,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: "User ID not found in auth token" });
       }
 
-      const registrations = await supabasePartnerStorage.getByUserId(authReq.user.id);
+      const registrations = await storage.getPartnerRegistrationsByUserId(authReq.user.id);
       res.json(registrations);
     } catch (error: any) {
       res.status(500).json({ message: "Error fetching your registrations: " + error.message });
@@ -1574,14 +1573,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get all partner registrations (Admin only)
   app.get("/api/admin/partner-registrations", requireAuth as RequestHandler, requireAdmin as RequestHandler, async (req, res) => {
     try {
-      const { status, type } = req.query;
-      
-      const registrations = await supabasePartnerStorage.getAll({
-        status: status && typeof status === 'string' ? status : undefined,
-        type: type && typeof type === 'string' ? type : undefined,
-      });
-      
-      res.json(registrations);
+      const allRegistrations = await storage.getAllPartnerRegistrations();
+      res.json(allRegistrations);
     } catch (error: any) {
       res.status(500).json({ message: "Error fetching partner registrations: " + error.message });
     }
@@ -1590,7 +1583,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get partner registration statistics (Admin only)
   app.get("/api/admin/partner-registrations/stats", requireAuth as RequestHandler, requireAdmin as RequestHandler, async (req, res) => {
     try {
-      const stats = await supabasePartnerStorage.getStats();
+      const allRegistrations = await storage.getAllPartnerRegistrations();
+      const stats = {
+        total: allRegistrations.length,
+        pending: allRegistrations.filter(r => r.status === 'pending').length,
+        approved: allRegistrations.filter(r => r.status === 'approved').length,
+        rejected: allRegistrations.filter(r => r.status === 'rejected').length,
+        hotels: allRegistrations.filter(r => r.businessType === 'hotel').length,
+        buses: allRegistrations.filter(r => r.businessType === 'bus').length,
+      };
       res.json(stats);
     } catch (error: any) {
       res.status(500).json({ message: "Error fetching stats: " + error.message });
@@ -1600,7 +1601,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get single partner registration (Admin only)
   app.get("/api/admin/partner-registrations/:id", requireAuth as RequestHandler, requireAdmin as RequestHandler, async (req, res) => {
     try {
-      const registration = await supabasePartnerStorage.getById(req.params.id);
+      const registration = await storage.getPartnerRegistrationById(req.params.id);
       
       if (!registration) {
         return res.status(404).json({ message: "Registration not found" });
@@ -1617,7 +1618,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const validatedData = updatePartnerRegistrationSchema.parse(req.body);
       
-      const updated = await supabasePartnerStorage.update(req.params.id, validatedData);
+      const updated = await storage.updatePartnerRegistration(req.params.id, validatedData);
       
       if (!updated) {
         return res.status(404).json({ message: "Registration not found" });
@@ -1638,7 +1639,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const authReq = req as AuthRequest;
       const validatedData = insertPartnerRegistrationSchema.parse(req.body);
-      const registration = await supabasePartnerStorage.create({
+      const registration = await storage.createPartnerRegistration({
         ...validatedData,
         userId: authReq.user?.id || 'admin',
       });
@@ -1652,7 +1653,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Delete partner registration (Admin only)
   app.delete("/api/admin/partner-registrations/:id", requireAuth as RequestHandler, requireAdmin as RequestHandler, async (req, res) => {
     try {
-      const deleted = await supabasePartnerStorage.delete(req.params.id);
+      const deleted = await storage.deletePartnerRegistration(req.params.id);
       
       if (!deleted) {
         return res.status(404).json({ message: "Registration not found" });

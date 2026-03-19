@@ -100,8 +100,9 @@ export interface IStorage {
   // Partner Registration
   getAllPartnerRegistrations(): Promise<PartnerRegistration[]>;
   getPartnerRegistrationById(id: string): Promise<PartnerRegistration | undefined>;
+  getPartnerRegistrationsByUserId(userId: string): Promise<PartnerRegistration[]>;
   getPartnerRegistrationsByStatus(status: string): Promise<PartnerRegistration[]>;
-  createPartnerRegistration(registration: InsertPartnerRegistration): Promise<PartnerRegistration>;
+  createPartnerRegistration(registration: InsertPartnerRegistration & { userId: string }): Promise<PartnerRegistration>;
   updatePartnerRegistration(id: string, update: UpdatePartnerRegistration): Promise<PartnerRegistration | undefined>;
   deletePartnerRegistration(id: string): Promise<boolean>;
 
@@ -819,17 +820,25 @@ export class MemStorage implements IStorage {
     return this.partnerRegistrations.get(id);
   }
 
+  async getPartnerRegistrationsByUserId(userId: string): Promise<PartnerRegistration[]> {
+    return Array.from(this.partnerRegistrations.values())
+      .filter(reg => reg.userId === userId)
+      .sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime());
+  }
+
   async getPartnerRegistrationsByStatus(status: string): Promise<PartnerRegistration[]> {
     return Array.from(this.partnerRegistrations.values())
       .filter(reg => reg.status === status)
       .sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime());
   }
 
-  async createPartnerRegistration(registration: InsertPartnerRegistration): Promise<PartnerRegistration> {
+  async createPartnerRegistration(registration: InsertPartnerRegistration & { userId: string }): Promise<PartnerRegistration> {
     const id = randomUUID();
     const newRegistration: PartnerRegistration = {
       ...registration,
       id,
+      ownerEmail: registration.ownerEmail ?? null,
+      gstNumber: registration.gstNumber ?? null,
       videoUrl: registration.videoUrl ?? null,
       status: "pending",
       adminNotes: null,
@@ -1303,7 +1312,7 @@ export class DatabaseStorage implements IStorage {
 
   // Partner Registration
   async getAllPartnerRegistrations(): Promise<PartnerRegistration[]> {
-    return await db.select().from(schema.partnerRegistrations);
+    return await db.select().from(schema.partnerRegistrations).orderBy(desc(schema.partnerRegistrations.submittedAt));
   }
 
   async getPartnerRegistrationById(id: string): Promise<PartnerRegistration | undefined> {
@@ -1311,17 +1320,32 @@ export class DatabaseStorage implements IStorage {
     return result[0];
   }
 
+  async getPartnerRegistrationsByUserId(userId: string): Promise<PartnerRegistration[]> {
+    return await db.select().from(schema.partnerRegistrations)
+      .where(eq(schema.partnerRegistrations.userId, userId))
+      .orderBy(desc(schema.partnerRegistrations.submittedAt));
+  }
+
   async getPartnerRegistrationsByStatus(status: string): Promise<PartnerRegistration[]> {
     return await db.select().from(schema.partnerRegistrations).where(eq(schema.partnerRegistrations.status, status));
   }
 
-  async createPartnerRegistration(registration: InsertPartnerRegistration): Promise<PartnerRegistration> {
-    const result = await db.insert(schema.partnerRegistrations).values(registration).returning();
+  async createPartnerRegistration(registration: InsertPartnerRegistration & { userId: string }): Promise<PartnerRegistration> {
+    const result = await db.insert(schema.partnerRegistrations).values({
+      ...registration,
+      ownerEmail: registration.ownerEmail ?? null,
+      gstNumber: registration.gstNumber ?? null,
+      videoUrl: registration.videoUrl ?? null,
+      status: "pending",
+    }).returning();
     return result[0];
   }
 
   async updatePartnerRegistration(id: string, update: UpdatePartnerRegistration): Promise<PartnerRegistration | undefined> {
-    const result = await db.update(schema.partnerRegistrations).set(update).where(eq(schema.partnerRegistrations.id, id)).returning();
+    const result = await db.update(schema.partnerRegistrations).set({
+      ...update,
+      reviewedAt: new Date(),
+    }).where(eq(schema.partnerRegistrations.id, id)).returning();
     return result[0];
   }
 
