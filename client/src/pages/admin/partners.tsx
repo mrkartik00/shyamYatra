@@ -1,12 +1,12 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Label } from "@/components/ui/label";
 import {
   Dialog,
   DialogContent,
@@ -28,6 +28,7 @@ import { useState } from "react";
 import { 
   Building2, 
   Bus, 
+  Car,
   CheckCircle, 
   XCircle, 
   Clock, 
@@ -40,7 +41,8 @@ import {
   ExternalLink,
   Trash2,
   Eye,
-  Users
+  Users,
+  Plus
 } from "lucide-react";
 import type { PartnerRegistration } from "@shared/schema";
 
@@ -53,15 +55,34 @@ interface PartnerStats {
   buses: number;
 }
 
+const emptyForm = {
+  businessType: "hotel",
+  businessName: "",
+  ownerName: "",
+  ownerPhone: "",
+  ownerEmail: "",
+  gstNumber: "",
+  businessAddress: "",
+  city: "",
+  state: "Rajasthan",
+  pincode: "",
+  latitude: "",
+  longitude: "",
+  videoUrl: "",
+};
+
 export default function PartnersAdmin() {
   const { toast } = useToast();
   const [selectedPartner, setSelectedPartner] = useState<PartnerRegistration | null>(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
+  const [isAddOpen, setIsAddOpen] = useState(false);
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [filterType, setFilterType] = useState<string>("all");
   const [adminNotes, setAdminNotes] = useState("");
+  const [formData, setFormData] = useState({ ...emptyForm });
+  const [editingPartner, setEditingPartner] = useState<PartnerRegistration | null>(null);
 
-  const { data: stats, isLoading: statsLoading, refetch: refetchStats } = useQuery<PartnerStats>({
+  const { data: stats, refetch: refetchStats } = useQuery<PartnerStats>({
     queryKey: ['/api/admin/partner-registrations/stats'],
     refetchInterval: 30000,
   });
@@ -69,6 +90,22 @@ export default function PartnersAdmin() {
   const { data: registrations, isLoading: registrationsLoading, refetch: refetchRegistrations } = useQuery<PartnerRegistration[]>({
     queryKey: ['/api/admin/partner-registrations'],
     refetchInterval: 10000,
+  });
+
+  const createMutation = useMutation({
+    mutationFn: async (data: typeof emptyForm) => {
+      return apiRequest('POST', '/api/admin/partner-registrations', data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/partner-registrations'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/partner-registrations/stats'] });
+      setIsAddOpen(false);
+      setFormData({ ...emptyForm });
+      toast({ title: "Success", description: "Partner registered successfully" });
+    },
+    onError: (error: any) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    },
   });
 
   const updateStatusMutation = useMutation({
@@ -84,17 +121,10 @@ export default function PartnersAdmin() {
       setIsDetailOpen(false);
       setSelectedPartner(null);
       setAdminNotes("");
-      toast({
-        title: "Success",
-        description: "Registration status updated",
-      });
+      toast({ title: "Success", description: "Registration status updated" });
     },
     onError: (error: any) => {
-      toast({
-        title: "Error",
-        description: error.message,
-        variant: "destructive",
-      });
+      toast({ title: "Error", description: error.message, variant: "destructive" });
     },
   });
 
@@ -107,47 +137,36 @@ export default function PartnersAdmin() {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/partner-registrations/stats'] });
       setIsDetailOpen(false);
       setSelectedPartner(null);
-      toast({
-        title: "Deleted",
-        description: "Registration deleted successfully",
-      });
+      toast({ title: "Deleted", description: "Registration deleted successfully" });
     },
     onError: (error: any) => {
-      toast({
-        title: "Error",
-        description: error.message,
-        variant: "destructive",
-      });
+      toast({ title: "Error", description: error.message, variant: "destructive" });
     },
   });
 
   const formatDate = (dateStr: string | Date) => {
     return new Date(dateStr).toLocaleString('en-IN', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
+      day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
     });
   };
 
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'pending':
-        return <Badge variant="secondary" className="bg-yellow-100 text-yellow-800"><Clock className="w-3 h-3 mr-1" />Pending</Badge>;
+        return <Badge variant="secondary" className="bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"><Clock className="w-3 h-3 mr-1" />Pending</Badge>;
       case 'approved':
-        return <Badge variant="secondary" className="bg-green-100 text-green-800"><CheckCircle className="w-3 h-3 mr-1" />Approved</Badge>;
+        return <Badge variant="secondary" className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"><CheckCircle className="w-3 h-3 mr-1" />Approved</Badge>;
       case 'rejected':
-        return <Badge variant="secondary" className="bg-red-100 text-red-800"><XCircle className="w-3 h-3 mr-1" />Rejected</Badge>;
+        return <Badge variant="secondary" className="bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"><XCircle className="w-3 h-3 mr-1" />Rejected</Badge>;
       default:
         return <Badge variant="secondary">{status}</Badge>;
     }
   };
 
   const getTypeBadge = (type: string) => {
-    return type === 'hotel' 
-      ? <Badge variant="outline" className="border-blue-500 text-blue-700"><Building2 className="w-3 h-3 mr-1" />Hotel</Badge>
-      : <Badge variant="outline" className="border-orange-500 text-orange-700"><Bus className="w-3 h-3 mr-1" />Bus</Badge>;
+    if (type === 'hotel') return <Badge variant="outline" className="border-blue-500 text-blue-700 dark:text-blue-300"><Building2 className="w-3 h-3 mr-1" />Hotel</Badge>;
+    if (type === 'car_rental') return <Badge variant="outline" className="border-green-500 text-green-700 dark:text-green-300"><Car className="w-3 h-3 mr-1" />Car Rental</Badge>;
+    return <Badge variant="outline" className="border-orange-500 text-orange-700 dark:text-orange-300"><Bus className="w-3 h-3 mr-1" />Bus</Badge>;
   };
 
   const openGoogleMaps = (lat: string, lng: string) => {
@@ -162,21 +181,13 @@ export default function PartnersAdmin() {
 
   const handleApprove = () => {
     if (selectedPartner) {
-      updateStatusMutation.mutate({ 
-        id: selectedPartner.id, 
-        status: 'approved', 
-        notes: adminNotes 
-      });
+      updateStatusMutation.mutate({ id: selectedPartner.id, status: 'approved', notes: adminNotes });
     }
   };
 
   const handleReject = () => {
     if (selectedPartner) {
-      updateStatusMutation.mutate({ 
-        id: selectedPartner.id, 
-        status: 'rejected', 
-        notes: adminNotes 
-      });
+      updateStatusMutation.mutate({ id: selectedPartner.id, status: 'rejected', notes: adminNotes });
     }
   };
 
@@ -186,29 +197,49 @@ export default function PartnersAdmin() {
     }
   };
 
+  const handleAddSubmit = () => {
+    if (!formData.businessName || !formData.ownerName || !formData.ownerPhone || !formData.businessAddress || !formData.city || !formData.pincode || !formData.latitude || !formData.longitude) {
+      toast({ title: "Error", description: "Please fill all required fields", variant: "destructive" });
+      return;
+    }
+    createMutation.mutate(formData);
+  };
+
+  const openAddDialog = () => {
+    setEditingPartner(null);
+    setFormData({ ...emptyForm });
+    setIsAddOpen(true);
+  };
+
   return (
     <div className="p-8">
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
         <div>
           <h1 className="text-3xl font-bold text-foreground flex items-center gap-3" data-testid="text-partners-title">
             <Users className="h-8 w-8 text-primary" />
             Partner Registrations
           </h1>
           <p className="text-muted-foreground mt-1">
-            Manage hotel and bus partner registration requests
+            Manage hotel, bus & car rental partner registrations
           </p>
         </div>
-        <Button 
-          variant="outline" 
-          onClick={() => { refetchStats(); refetchRegistrations(); }}
-          data-testid="button-refresh-partners"
-        >
-          <RefreshCw className="w-4 h-4 mr-2" />
-          Refresh
-        </Button>
+        <div className="flex gap-2">
+          <Button 
+            variant="outline" 
+            onClick={() => { refetchStats(); refetchRegistrations(); }}
+            data-testid="button-refresh-partners"
+          >
+            <RefreshCw className="w-4 h-4 mr-2" />
+            Refresh
+          </Button>
+          <Button onClick={openAddDialog} data-testid="button-add-partner">
+            <Plus className="w-4 h-4 mr-2" />
+            Add Partner
+          </Button>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
         <Card data-testid="card-stat-total">
           <CardContent className="pt-6">
             <div className="text-center">
@@ -283,6 +314,7 @@ export default function PartnersAdmin() {
                   <SelectItem value="all">All Types</SelectItem>
                   <SelectItem value="hotel">Hotels</SelectItem>
                   <SelectItem value="bus">Buses</SelectItem>
+                  <SelectItem value="car_rental">Car Rental</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -303,7 +335,7 @@ export default function PartnersAdmin() {
                     <CardContent className="pt-4">
                       <div className="flex items-start justify-between gap-4">
                         <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-2">
+                          <div className="flex flex-wrap items-center gap-2 mb-2">
                             {getTypeBadge(reg.businessType)}
                             {getStatusBadge(reg.status)}
                           </div>
@@ -356,7 +388,7 @@ export default function PartnersAdmin() {
                   </div>
                   <div>
                     <p className="text-sm font-semibold text-muted-foreground">GST Number</p>
-                    <p className="font-mono">{selectedPartner.gstNumber}</p>
+                    <p className="font-mono">{selectedPartner.gstNumber || '-'}</p>
                   </div>
                   <div>
                     <p className="text-sm font-semibold text-muted-foreground flex items-center gap-1">
@@ -370,9 +402,11 @@ export default function PartnersAdmin() {
                     <p className="text-sm font-semibold text-muted-foreground flex items-center gap-1">
                       <Mail className="w-3 h-3" /> Email
                     </p>
-                    <a href={`mailto:${selectedPartner.ownerEmail}`} className="text-primary hover:underline">
-                      {selectedPartner.ownerEmail}
-                    </a>
+                    {selectedPartner.ownerEmail ? (
+                      <a href={`mailto:${selectedPartner.ownerEmail}`} className="text-primary hover:underline">
+                        {selectedPartner.ownerEmail}
+                      </a>
+                    ) : <p className="text-muted-foreground">-</p>}
                   </div>
                 </div>
 
@@ -386,21 +420,23 @@ export default function PartnersAdmin() {
                   <p>{selectedPartner.city}, {selectedPartner.state} - {selectedPartner.pincode}</p>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <p className="text-sm font-semibold text-muted-foreground">GPS Location:</p>
-                  <Button 
-                    variant="outline" 
-                    size="sm"
-                    onClick={() => openGoogleMaps(selectedPartner.latitude, selectedPartner.longitude)}
-                    data-testid="button-view-location"
-                  >
-                    <ExternalLink className="w-3 h-3 mr-1" />
-                    View on Google Maps
-                  </Button>
-                  <span className="text-sm text-muted-foreground">
-                    ({selectedPartner.latitude?.slice(0, 10)}, {selectedPartner.longitude?.slice(0, 10)})
-                  </span>
-                </div>
+                {selectedPartner.latitude && selectedPartner.longitude && (
+                  <div className="flex items-center gap-2">
+                    <p className="text-sm font-semibold text-muted-foreground">GPS Location:</p>
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => openGoogleMaps(selectedPartner.latitude, selectedPartner.longitude)}
+                      data-testid="button-view-location"
+                    >
+                      <ExternalLink className="w-3 h-3 mr-1" />
+                      View on Google Maps
+                    </Button>
+                    <span className="text-sm text-muted-foreground">
+                      ({selectedPartner.latitude?.slice(0, 10)}, {selectedPartner.longitude?.slice(0, 10)})
+                    </span>
+                  </div>
+                )}
 
                 {selectedPartner.videoUrl && (
                   <div className="flex items-center gap-2">
@@ -477,6 +513,184 @@ export default function PartnersAdmin() {
               </DialogFooter>
             </>
           )}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Plus className="w-5 h-5" />
+              Add New Partner
+            </DialogTitle>
+            <DialogDescription>
+              Register a new hotel, bus, or car rental partner
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4 py-4">
+            <div>
+              <Label htmlFor="businessType">Business Type *</Label>
+              <Select value={formData.businessType} onValueChange={(v) => setFormData({ ...formData, businessType: v })}>
+                <SelectTrigger data-testid="select-business-type">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="hotel">Hotel</SelectItem>
+                  <SelectItem value="bus">Bus Operator</SelectItem>
+                  <SelectItem value="car_rental">Car Rental</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label htmlFor="businessName">Business Name *</Label>
+              <Input
+                id="businessName"
+                placeholder="e.g. Shyam Palace Hotel"
+                value={formData.businessName}
+                onChange={(e) => setFormData({ ...formData, businessName: e.target.value })}
+                data-testid="input-business-name"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="ownerName">Owner Name *</Label>
+                <Input
+                  id="ownerName"
+                  placeholder="Full name"
+                  value={formData.ownerName}
+                  onChange={(e) => setFormData({ ...formData, ownerName: e.target.value })}
+                  data-testid="input-owner-name"
+                />
+              </div>
+              <div>
+                <Label htmlFor="ownerPhone">Phone Number *</Label>
+                <Input
+                  id="ownerPhone"
+                  placeholder="10-digit mobile number"
+                  value={formData.ownerPhone}
+                  onChange={(e) => setFormData({ ...formData, ownerPhone: e.target.value })}
+                  data-testid="input-owner-phone"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="ownerEmail">Email (Optional)</Label>
+                <Input
+                  id="ownerEmail"
+                  type="email"
+                  placeholder="email@example.com"
+                  value={formData.ownerEmail}
+                  onChange={(e) => setFormData({ ...formData, ownerEmail: e.target.value })}
+                  data-testid="input-owner-email"
+                />
+              </div>
+              <div>
+                <Label htmlFor="gstNumber">GST Number (Optional)</Label>
+                <Input
+                  id="gstNumber"
+                  placeholder="e.g. 08AABCU9603R1ZM"
+                  value={formData.gstNumber}
+                  onChange={(e) => setFormData({ ...formData, gstNumber: e.target.value })}
+                  data-testid="input-gst-number"
+                />
+              </div>
+            </div>
+
+            <Separator />
+
+            <div>
+              <Label htmlFor="businessAddress">Business Address *</Label>
+              <Textarea
+                id="businessAddress"
+                placeholder="Full address of the business"
+                value={formData.businessAddress}
+                onChange={(e) => setFormData({ ...formData, businessAddress: e.target.value })}
+                data-testid="input-business-address"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <Label htmlFor="city">City *</Label>
+                <Input
+                  id="city"
+                  placeholder="e.g. Khatu"
+                  value={formData.city}
+                  onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+                  data-testid="input-city"
+                />
+              </div>
+              <div>
+                <Label htmlFor="state">State *</Label>
+                <Input
+                  id="state"
+                  placeholder="e.g. Rajasthan"
+                  value={formData.state}
+                  onChange={(e) => setFormData({ ...formData, state: e.target.value })}
+                  data-testid="input-state"
+                />
+              </div>
+              <div>
+                <Label htmlFor="pincode">Pincode *</Label>
+                <Input
+                  id="pincode"
+                  placeholder="e.g. 332602"
+                  value={formData.pincode}
+                  onChange={(e) => setFormData({ ...formData, pincode: e.target.value })}
+                  data-testid="input-pincode"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="latitude">Latitude *</Label>
+                <Input
+                  id="latitude"
+                  placeholder="e.g. 27.5957"
+                  value={formData.latitude}
+                  onChange={(e) => setFormData({ ...formData, latitude: e.target.value })}
+                  data-testid="input-latitude"
+                />
+              </div>
+              <div>
+                <Label htmlFor="longitude">Longitude *</Label>
+                <Input
+                  id="longitude"
+                  placeholder="e.g. 75.2854"
+                  value={formData.longitude}
+                  onChange={(e) => setFormData({ ...formData, longitude: e.target.value })}
+                  data-testid="input-longitude"
+                />
+              </div>
+            </div>
+
+            <div>
+              <Label htmlFor="videoUrl">Verification Video URL (Optional)</Label>
+              <Input
+                id="videoUrl"
+                placeholder="https://..."
+                value={formData.videoUrl}
+                onChange={(e) => setFormData({ ...formData, videoUrl: e.target.value })}
+                data-testid="input-video-url"
+              />
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsAddOpen(false)} data-testid="button-cancel-add">
+              Cancel
+            </Button>
+            <Button onClick={handleAddSubmit} disabled={createMutation.isPending} data-testid="button-submit-partner">
+              <Plus className="w-4 h-4 mr-1" />
+              {createMutation.isPending ? "Registering..." : "Register Partner"}
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

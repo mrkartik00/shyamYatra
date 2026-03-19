@@ -1633,6 +1633,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Create partner registration (Admin only)
+  app.post("/api/admin/partner-registrations", requireAuth as RequestHandler, requireAdmin as RequestHandler, async (req, res) => {
+    try {
+      const authReq = req as AuthRequest;
+      const validatedData = insertPartnerRegistrationSchema.parse(req.body);
+      const registration = await supabasePartnerStorage.create({
+        ...validatedData,
+        userId: authReq.user?.id || 'admin',
+      });
+      res.status(201).json(registration);
+    } catch (error: any) {
+      console.error("Admin partner creation error:", error);
+      res.status(400).json({ message: "Error creating partner: " + error.message });
+    }
+  });
+
   // Delete partner registration (Admin only)
   app.delete("/api/admin/partner-registrations/:id", requireAuth as RequestHandler, requireAdmin as RequestHandler, async (req, res) => {
     try {
